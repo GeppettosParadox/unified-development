@@ -1,0 +1,15 @@
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+node_modules/
+dist/
+build/
+coverage/
+.cache/
+.tmp/
+.DS_Store
+Thumbs.db
+*.log
