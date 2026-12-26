@@ -1,0 +1,73 @@
+{
+  "fixture": "migration",
+  "sqlite": "3.55.0",
+  "total": 13,
+  "cases": [
+    {
+      "case": "plan-is-read-only",
+      "observed": true,
+      "expected": true
+    },
+    {
+      "case": "no-separate-migration-review",
+      "observed": "NO_APPROVAL",
+      "expected": "NO_APPROVAL"
+    },
+    {
+      "case": "changed-sql",
+      "observed": "NO_APPROVAL",
+      "expected": "NO_APPROVAL"
+    },
+    {
+      "case": "wrong-target",
+      "observed": "TARGET",
+      "expected": "TARGET"
+    },
+    {
+      "case": "stale-schema",
+      "observed": "STALE",
+      "expected": "STALE"
+    },
+    {
+      "case": "constraint-failure",
+      "observed": "ROLLED_BACK",
+      "expected": "ROLLED_BACK"
+    },
+    {
+      "case": "schema-preserved-on-rollback",
+      "observed": true,
+      "expected": true
+    },
+    {
+      "case": "data-preserved-on-rollback",
+      "observed": true,
+      "expected": true
+    },
+    {
+      "case": "approved-expansion",
+      "observed": "OK",
+      "expected": "OK"
+    },
+    {
+      "case": "backfilled-default",
+      "observed": true,
+      "expected": true
+    },
+    {
+      "case": "reapply-stale",
+      "observed": "STALE",
+      "expected": "STALE"
+    },
+    {
+      "case": "backup-restore-schema",
+      "observed": true,
+      "expected": true
+    },
+    {
+      "case": "backup-restore-data",
+      "observed": true,
+      "expected": true
+    }
+  ],
+  "limits": "simulated trusted approval digest, synthetic target identity, single in-memory database per connection; no real backup durability, production access, live lock load, crash recovery or other DB dialect"
+}
