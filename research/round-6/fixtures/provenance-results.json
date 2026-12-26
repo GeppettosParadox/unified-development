@@ -1,0 +1,53 @@
+{
+  "fixture": "provenance",
+  "openssl": "OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)",
+  "total": 9,
+  "cases": [
+    {
+      "case": "trusted-signature",
+      "observed": true,
+      "expected": true
+    },
+    {
+      "case": "wrong-pinned-key",
+      "observed": false,
+      "expected": false
+    },
+    {
+      "case": "artifact-digest-match",
+      "observed": true,
+      "expected": true
+    },
+    {
+      "case": "changed-artifact-digest",
+      "observed": false,
+      "expected": false
+    },
+    {
+      "case": "manifest-altered",
+      "observed": false,
+      "expected": false
+    },
+    {
+      "case": "replacement-signed-by-untrusted-key",
+      "observed": false,
+      "expected": false
+    },
+    {
+      "case": "old-valid-signature-alone",
+      "observed": true,
+      "expected": true
+    },
+    {
+      "case": "old-revision-rejected-by-separate-policy",
+      "observed": false,
+      "expected": false
+    },
+    {
+      "case": "current-revision-allowed-by-separate-policy",
+      "observed": true,
+      "expected": true
+    }
+  ],
+  "limits": "temporary test keys, exact raw bytes, simulated pinned trusted key and minimum revision; not canonical JSON, actual distribution identity, key lifecycle, timestamping, SLSA, TUF or secure update implementation"
+}
