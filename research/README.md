@@ -51,3 +51,16 @@ Three local fixture scripts; 8 grouped generator checks passed, expected failed 
 - [Project A v0.1 proposed specification](../projects/development-ecosystem/SPEC-v0.1-PROPOSAL.md)
 
 Two local scripts, 22 reference/candidate validator cases and 9 HTTP cases matched expected outcomes, four DB constraint rejections and additional governance/compatibility checks. No full conformance, production security, tsc or performance benchmark.
+
+## Round 5 — Laboratory and measurement
+
+- [Round 5 entry point](round-5/README.md)
+- [Comparative methods and tools](round-5/METHODS-AND-TOOLS.md)
+- [Lab proposal](round-5/LAB-PROPOSAL.md)
+- [Measurement protocol](round-5/MEASUREMENT-PROTOCOL.md)
+- [Dependency and developer experience analysis](round-5/DEPENDENCIES-AND-DX.md)
+- [Synthesis](round-5/SYNTHESIS.md)
+- [38-document source index](round-5/SOURCE-INDEX.json)
+- [Fixtures and raw results](round-5/fixtures/README.md)
+
+Two local fixture types, two exploratory validator timing runs (528 cases each, 38 negative-control failures rejected before timing, 84 timed workers total), synthetic offline npm graph and SBOM comparison. No general validator superiority, statistically rigorous production benchmark or complete conformance/security/license audit. 238 cumulative indexed entries including overlaps.
