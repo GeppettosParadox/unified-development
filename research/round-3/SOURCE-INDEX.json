@@ -1,0 +1,430 @@
+{
+  "round": 3,
+  "date": "2026-12-26",
+  "scope": "Selected documentary sources/excerpts; not exhaustive, some prior-round overlap; not installed-version verification or license audit",
+  "sources": [
+    {
+      "id": "R3-001",
+      "label": "pnpm store layout",
+      "url": "https://pnpm.io/symlinked-node-modules-structure",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "Pin exact version before adoption"
+    },
+    {
+      "id": "R3-002",
+      "label": "pnpm deploy (newer docs)",
+      "url": "https://pnpm.io/13.x/cli/deploy",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "Not the installed version; research only"
+    },
+    {
+      "id": "R3-003",
+      "label": "pnpm offline fetch",
+      "url": "https://pnpm.io/docker",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "Pin exact version before adoption"
+    },
+    {
+      "id": "R3-004",
+      "label": "npm ci",
+      "url": "https://docs.npmjs.com/cli/commands/npm-ci/",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "Pin exact version before adoption"
+    },
+    {
+      "id": "R3-005",
+      "label": "npm manifest",
+      "url": "https://docs.npmjs.com/files/package.json/",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "Pin exact version before adoption"
+    },
+    {
+      "id": "R3-006",
+      "label": "Yarn PnP",
+      "url": "https://yarnpkg.com/concepts/pnp",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "Pin exact version before adoption"
+    },
+    {
+      "id": "R3-007",
+      "label": "Yarn workspace tooling",
+      "url": "https://yarnpkg.com/welcome",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "Pin exact version before adoption"
+    },
+    {
+      "id": "R3-008",
+      "label": "uv lock and sync",
+      "url": "https://docs.astral.sh/uv/concepts/projects/sync/",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "Pin exact version before adoption"
+    },
+    {
+      "id": "R3-009",
+      "label": "Cargo resolver",
+      "url": "https://doc.rust-lang.org/stable/cargo/reference/resolver.html",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "Pin exact version before adoption"
+    },
+    {
+      "id": "R3-010",
+      "label": "Go module selection",
+      "url": "https://go.dev/wiki/Modules",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "Pin exact version before adoption"
+    },
+    {
+      "id": "R3-011",
+      "label": "Python dependency groups",
+      "url": "https://packaging.python.org/en/latest/specifications/dependency-groups/",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "Pin exact version before adoption"
+    },
+    {
+      "id": "R3-012",
+      "label": "Bazel hermeticity",
+      "url": "https://docs.bazel.build/versions/main/hermeticity.html",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "Pin exact version before adoption"
+    },
+    {
+      "id": "R3-013",
+      "label": "Nix flakes",
+      "url": "https://nix.dev/concepts/flakes",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "Pin exact version before adoption"
+    },
+    {
+      "id": "R3-014",
+      "label": "esbuild analysis and tree shaking",
+      "url": "https://esbuild.github.io/api/",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "Pin exact version before adoption"
+    },
+    {
+      "id": "R3-015",
+      "label": "Rollup tree shaking",
+      "url": "https://rollupjs.org/configuration-options",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "Pin exact version before adoption"
+    },
+    {
+      "id": "R3-016",
+      "label": "webpack tree shaking",
+      "url": "https://webpack.js.org/guides/tree-shaking/",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "Pin exact version before adoption"
+    },
+    {
+      "id": "R3-017",
+      "label": "Node SEA (canary)",
+      "url": "https://nodejs.org/download/v8-canary/v27.0.0-v8-canary202608300bae00b618/docs/api/single-executable-applications.html",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "Not the installed version; research only"
+    },
+    {
+      "id": "R3-018",
+      "label": "Docker multistage",
+      "url": "https://docs.docker.com/build/building/multi-stage",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "Pin exact version before adoption"
+    },
+    {
+      "id": "R3-019",
+      "label": "pnpm deploy 11.x",
+      "url": "https://pnpm.io/pt/11.x/cli/deploy",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "11.x rolling docs include changes after tested 11.25.0"
+    },
+    {
+      "id": "R3-020",
+      "label": "pnpm catalogs",
+      "url": "https://pnpm.io/catalogs",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "Pin exact version before adoption"
+    },
+    {
+      "id": "R3-021",
+      "label": "npm list",
+      "url": "https://docs.npmjs.com/cli/npm-ls/",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "Pin exact version before adoption"
+    },
+    {
+      "id": "R3-022",
+      "label": "npm dedupe",
+      "url": "https://docs.npmjs.com/cli/dedupe/",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "Pin exact version before adoption"
+    },
+    {
+      "id": "R3-023",
+      "label": "Node exports",
+      "url": "https://nodejs.org/api/packages.html",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "Pin exact version before adoption"
+    },
+    {
+      "id": "R3-024",
+      "label": "npm audit",
+      "url": "https://docs.npmjs.com/cli/audit.html/",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "Pin exact version before adoption"
+    },
+    {
+      "id": "R3-025",
+      "label": "CycloneDX dependency graph",
+      "url": "https://cyclonedx.org/guides/sbom/introduction/#page=48",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "Pin exact version before adoption"
+    },
+    {
+      "id": "R3-026",
+      "label": "SPDX software",
+      "url": "https://spdx.dev/learn/areas-of-interest/software/",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "Pin exact version before adoption"
+    },
+    {
+      "id": "R3-027",
+      "label": "Reproducible builds definition",
+      "url": "https://reproducible-builds.org/docs/definition/",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "Pin exact version before adoption"
+    },
+    {
+      "id": "R3-028",
+      "label": "SLSA provenance",
+      "url": "https://slsa.dev/spec/v1.2/build-provenance",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "Pin exact version before adoption"
+    },
+    {
+      "id": "R3-029",
+      "label": "GitHub dependency review",
+      "url": "https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/reviewing-dependency-changes-in-a-pull-request",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "Pin exact version before adoption"
+    },
+    {
+      "id": "R3-030",
+      "label": "Cargo features",
+      "url": "https://doc.rust-lang.org/cargo/reference/features.html",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "Pin exact version before adoption"
+    },
+    {
+      "id": "R3-031",
+      "label": "dotnet single-file",
+      "url": "https://learn.microsoft.com/en-us/dotnet/core/deploying/single-file/",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "Pin exact version before adoption"
+    },
+    {
+      "id": "R3-032",
+      "label": "Bun compile",
+      "url": "https://bun.com/docs/compiler",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "Pin exact version before adoption"
+    },
+    {
+      "id": "R3-033",
+      "label": "Deno compile",
+      "url": "https://docs.deno.com/runtime/reference/cli/compile/",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "Pin exact version before adoption"
+    },
+    {
+      "id": "R3-034",
+      "label": "Go linker",
+      "url": "https://go.dev/cmd/link/",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "Pin exact version before adoption"
+    },
+    {
+      "id": "R3-035",
+      "label": "Git export ignore",
+      "url": "https://git-scm.com/book/en/v2/Customizing-Git-Git-Attributes",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "Pin exact version before adoption"
+    },
+    {
+      "id": "R3-036",
+      "label": "Copier migrations",
+      "url": "https://copier.readthedocs.io/en/v8.0.0/configuring/",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "Pin exact version before adoption"
+    },
+    {
+      "id": "R3-037",
+      "label": "GNU linker GC",
+      "url": "https://sourceware.org/binutils/docs/ld/Options.html",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "Pin exact version before adoption"
+    },
+    {
+      "id": "R3-038",
+      "label": "GCC section options",
+      "url": "https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "Pin exact version before adoption"
+    },
+    {
+      "id": "R3-039",
+      "label": "pnpm build script permissions",
+      "url": "https://pnpm.io/blog/releases/10.26",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "Pin exact version before adoption"
+    },
+    {
+      "id": "R3-040",
+      "label": "npm pack",
+      "url": "https://docs.npmjs.com/cli/pack/",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "Pin exact version before adoption"
+    },
+    {
+      "id": "R3-041",
+      "label": "SemVer",
+      "url": "https://semver.org/",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "Pin exact version before adoption"
+    },
+    {
+      "id": "R3-042",
+      "label": "Python wheel",
+      "url": "https://packaging.python.org/en/latest/specifications/binary-distribution-format/",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "Pin exact version before adoption"
+    },
+    {
+      "id": "R3-043",
+      "label": "pnpm import method (newer docs)",
+      "url": "https://pnpm.io/zh-TW/13.x/settings/node-modules",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "Not the installed version; research only"
+    },
+    {
+      "id": "R3-044",
+      "label": "npm lockfile",
+      "url": "https://docs.npmjs.com/files/package-lock.json.html/",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "Pin exact version before adoption"
+    },
+    {
+      "id": "R3-045",
+      "label": "pnpm list (newer docs)",
+      "url": "https://pnpm.io/13.x/cli/list",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "Not the installed version; research only"
+    },
+    {
+      "id": "R3-046",
+      "label": "Docker secrets",
+      "url": "https://docs.docker.com/reference/build-checks/secrets-used-in-arg-or-env/",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "Pin exact version before adoption"
+    },
+    {
+      "id": "R3-047",
+      "label": "Node 24 filesystem",
+      "url": "https://r2.nodejs.org/dist/latest-v24.x/docs/api/fs.html",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official documentation",
+      "licenseReview": "not performed",
+      "versionNote": "Pin exact version before adoption"
+    }
+  ]
+}
