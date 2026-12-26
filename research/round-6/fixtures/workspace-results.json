@@ -1,0 +1,178 @@
+{
+  "fixture": "workspace",
+  "cases": [
+    {
+      "case": "parent-traversal",
+      "expected": "PATH",
+      "observed": "PATH"
+    },
+    {
+      "case": "absolute",
+      "expected": "PATH",
+      "observed": "PATH"
+    },
+    {
+      "case": "embedded-parent",
+      "expected": "PATH",
+      "observed": "PATH"
+    },
+    {
+      "case": "windows-drive",
+      "expected": "PATH",
+      "observed": "PATH"
+    },
+    {
+      "case": "backslash",
+      "expected": "PATH",
+      "observed": "PATH"
+    },
+    {
+      "case": "unc",
+      "expected": "PATH",
+      "observed": "PATH"
+    },
+    {
+      "case": "reserved",
+      "expected": "PATH",
+      "observed": "PATH"
+    },
+    {
+      "case": "ads",
+      "expected": "PATH",
+      "observed": "PATH"
+    },
+    {
+      "case": "trailing-dot",
+      "expected": "PATH",
+      "observed": "PATH"
+    },
+    {
+      "case": "trailing-space",
+      "expected": "PATH",
+      "observed": "PATH"
+    },
+    {
+      "case": "empty-segment",
+      "expected": "PATH",
+      "observed": "PATH"
+    },
+    {
+      "case": "unicode-outside-subset",
+      "expected": "PATH",
+      "observed": "PATH"
+    },
+    {
+      "case": "nul",
+      "expected": "PATH",
+      "observed": "PATH"
+    },
+    {
+      "case": "existing-file",
+      "expected": "COLLISION",
+      "observed": "COLLISION"
+    },
+    {
+      "case": "case-collision",
+      "expected": "COLLISION",
+      "observed": "COLLISION"
+    },
+    {
+      "case": "symlink-parent",
+      "expected": "FILESYSTEM",
+      "observed": "FILESYSTEM"
+    },
+    {
+      "case": "symlink-final",
+      "expected": "COLLISION",
+      "observed": "COLLISION"
+    },
+    {
+      "case": "normal-new-file",
+      "expected": "OK",
+      "observed": "OK"
+    },
+    {
+      "case": "second-write",
+      "expected": "COLLISION",
+      "observed": "COLLISION"
+    },
+    {
+      "case": "duplicate-key",
+      "expected": "DUPLICATE",
+      "observed": "DUPLICATE"
+    },
+    {
+      "case": "nonfinite",
+      "expected": "NONFINITE",
+      "observed": "NONFINITE"
+    },
+    {
+      "case": "invalid-utf8",
+      "expected": "PARSE",
+      "observed": "PARSE"
+    },
+    {
+      "case": "oversize",
+      "expected": "SIZE",
+      "observed": "SIZE"
+    },
+    {
+      "case": "unexpected-agent-instruction",
+      "expected": "SHAPE",
+      "observed": "SHAPE"
+    },
+    {
+      "case": "unrecognized-operation",
+      "expected": "OPERATION",
+      "observed": "OPERATION"
+    },
+    {
+      "case": "self-approval",
+      "expected": "REVIEWER",
+      "observed": "REVIEWER"
+    },
+    {
+      "case": "untrusted-grant",
+      "expected": "GRANT",
+      "observed": "GRANT"
+    },
+    {
+      "case": "wrong-actor",
+      "expected": "ACTOR",
+      "observed": "ACTOR"
+    },
+    {
+      "case": "expired",
+      "expected": "EXPIRED",
+      "observed": "EXPIRED"
+    },
+    {
+      "case": "changed-resource",
+      "expected": "CHANGED",
+      "observed": "CHANGED"
+    },
+    {
+      "case": "changed-mode",
+      "expected": "CHANGED",
+      "observed": "CHANGED"
+    },
+    {
+      "case": "stale-revision",
+      "expected": "STALE",
+      "observed": "STALE"
+    },
+    {
+      "case": "reviewed-create",
+      "expected": "OK",
+      "observed": "OK"
+    },
+    {
+      "case": "replay",
+      "expected": "GRANT",
+      "observed": "GRANT"
+    }
+  ],
+  "total": 34,
+  "negative": 32,
+  "limits": "Linux disposable root; no concurrent rename, mount, reparse or production sandbox test; identity and approval store simulated"
+}
