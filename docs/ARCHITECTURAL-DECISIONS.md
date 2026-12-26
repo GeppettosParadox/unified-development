@@ -24,6 +24,8 @@ Status: foundation draft capturing conversation agreements. Technical mechanisms
 | ADR-0018 | Proposed | Research harness with isolated implementation variants | Define contract, fixtures, measurements and gates |
 | ADR-0019 | Proposed | Reference app: static site, then small typed full-stack retrieval flow | Start small and establish functional comparability |
 
+| ADR-0020 | Agreed | Free-to-use, personal-first, local-first core; no mandatory paid services or proprietary hosted dependencies | Accessible to individuals and potential community users; commercial comparisons are research, not procurement decisions |
+
 ## Decision rules
 
 New architecture choices should document problem, context, alternatives, trade-offs, evidence, status and consequences. The narrow MVP may omit deferred features without rejecting the vision.

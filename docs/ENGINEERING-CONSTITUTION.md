@@ -21,6 +21,8 @@ Reduce accidental complexity while preserving essential complexity, creative fre
 13. **Non-destructive automation.** Changes to databases, existing files, published contracts or production environments require appropriate explicit approval; proposal and execution are distinct.
 14. **Transparency.** Document the why, trade-offs and evidence for recommendations and exceptions.
 
+15. **Financial accessibility and local-first operation.** The core of Projects A and B must be usable without mandatory paid services, subscriptions, paid APIs, or proprietary cloud infrastructure. Users retain control of their projects and data. Optional paid integrations must remain replaceable and disabled by default. Distinguish software fees from user-provided compute, storage, and optional hosting costs. Study commercial methodologies without assuming permission to reuse proprietary implementations; assess third-party licensing before reuse. The intention is free community access, with the specific distribution license to be decided before public software release.
+
 ## Governance scope
 
 Invariants always apply; conventions may become enforced under an approved policy; preferences remain developer-controlled. A lifecycle pattern can recur across projects, engines and modules without imposing full governance ceremony on every function.
