@@ -26,3 +26,15 @@ Evidence statuses: documented (primary source), source-inspected, independently 
 - [Reproducible local demonstrations](round-2/fixtures/README.md)
 
 Initial documentary round with two narrow local fixture demonstrations; no performance benchmarks or implementation audits. Includes technology genealogy, language/platform fundamentals, framework alternatives and cross-language modularity.
+
+## Round 3 — Dependency architecture, packaging and export
+
+- [Round 3 entry point](round-3/README.md)
+- [Synthesis](round-3/SYNTHESIS.md)
+- [Dependency architecture](round-3/DEPENDENCY-ARCHITECTURE.md)
+- [Packaging and distribution](round-3/PACKAGING-AND-DISTRIBUTION.md)
+- [Project A generator/export proposal](round-3/PROJECT-A-GENERATOR-AND-EXPORT.md)
+- [Local reproducible fixtures](round-3/fixtures/README.md)
+- [47-document source index](round-3/SOURCE-INDEX.json)
+
+Three local fixture scripts; 8 grouped generator checks passed, expected failed clean rebuild of pnpm deployed artifact, relocated vendored source rebuild passed, synthetic native link size comparison. No cross-manager or runtime performance benchmark.
