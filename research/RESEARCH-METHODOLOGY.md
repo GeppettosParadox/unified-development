@@ -4,6 +4,10 @@
 
 Compare existing scaffolding, workspace tools, role conventions, portable outputs, governance and schema tooling. For each: problem, supported capabilities, architecture, limitations, relevant existing standards, dependency cost, fit against constitution, decision and confidence. Prefer official docs/source; distinguish claims from tested results. Clearly record gaps.
 
+## Expanded foundational investigation (Round 2 onward)
+
+Trace technology genealogy and historical constraints, specifications and platform primitives, framework responsibilities and cross-language roles. Distinguish original design records from modern docs; do not infer historical intent from current features. Assess remaining and shifted complexity, supported behavior, compatibility and implementation boundaries. Ask whether the least intervention suffices: retain → standardize → integrate → consolidate → reengineer → reconceptualize. A new framework/language is a hypothetical outcome only. Apply the same tests to our own work. Keep the practical MVP lane moving while deeper research continues. Evidence statuses: documentary, interpretation, hypothesis, locally tested, benchmarked; report confidence and gaps; full-source and license review before adoption.
+
 ## Decision outcomes
 
 Adopt / integrate / extend / consolidate / create, or explicitly defer. Do not create replacements solely to reduce package counts.

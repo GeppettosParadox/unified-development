@@ -16,3 +16,13 @@ Round 1 is an evidence-indexed documentary survey covering 41 technologies, stan
 - [verification-and-provenance](workstreams/verification-and-provenance.md)
 
 Evidence statuses: documented (primary source), source-inspected, independently tested, benchmarked, hypothesis. None of these entries claim independent tests in Round 1. Re-evaluate versions, licensing, security and compatibility before adoption.
+
+## Round 2 — Expanded foundational research
+
+- [Round 2 entry point](round-2/README.md)
+- [Synthesis and opportunity register](round-2/SYNTHESIS.md)
+- [Lab and knowledge gaps](round-2/LAB-AND-KNOWLEDGE-GAPS.md)
+- [63-document indexed bibliography](round-2/SOURCE-INDEX.json)
+- [Reproducible local demonstrations](round-2/fixtures/README.md)
+
+Initial documentary round with two narrow local fixture demonstrations; no performance benchmarks or implementation audits. Includes technology genealogy, language/platform fundamentals, framework alternatives and cross-language modularity.

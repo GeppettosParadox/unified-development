@@ -1,0 +1,574 @@
+{
+  "round": 2,
+  "date": "2026-12-26",
+  "scope": "Selected documentary references, not full-text audits or an exhaustive survey; some overlapping Round 1 references. Links point to documents retrieved via search results/excerpts; dynamic docs require pinning before implementation.",
+  "sources": [
+    {
+      "label": "React original rationale (2013)",
+      "url": "https://legacy.reactjs.org/blog/2013/06/05/why-react.html",
+      "id": "R2-001",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "TypeScript design goals",
+      "url": "https://github.com/microsoft/TypeScript-wiki/blob/main/TypeScript-Design-Goals.md",
+      "id": "R2-002",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "Svelte 3 original rationale (2019)",
+      "url": "https://svelte.dev/blog/svelte-3-rethinking-reactivity",
+      "id": "R2-003",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "Angular signals",
+      "url": "https://angular.dev/guide/signals",
+      "id": "R2-004",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "Solid architecture",
+      "url": "https://www.solidjs.com/about/",
+      "id": "R2-005",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "WebGPU specification",
+      "url": "https://www.w3.org/TR/webgpu/",
+      "id": "R2-006",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "HTML custom elements",
+      "url": "https://html.spec.whatwg.org/multipage/custom-elements.html",
+      "id": "R2-007",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "Angular overview",
+      "url": "https://angular.dev/overview",
+      "id": "R2-008",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "WebGPU working group charter",
+      "url": "https://www.w3.org/2025/01/gpuweb-charter.html",
+      "id": "R2-009",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "Vue rendering",
+      "url": "https://vuejs.org/guide/extras/rendering-mechanism.html",
+      "id": "R2-010",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "Lit components",
+      "url": "https://lit.dev/docs/components/overview/",
+      "id": "R2-011",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "Next server/client",
+      "url": "https://nextjs.org/docs/app/getting-started/server-and-client-components",
+      "id": "R2-012",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "Astro islands",
+      "url": "https://docs.astro.build/en/concepts/islands/",
+      "id": "R2-013",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "Qwik resumability",
+      "url": "https://qwik.dev/docs/concepts/resumable/",
+      "id": "R2-014",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "React render/commit",
+      "url": "https://react.dev/learn/render-and-commit",
+      "id": "R2-015",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "ECMAScript draft",
+      "url": "https://tc39.es/ecma262/multipage/",
+      "id": "R2-016",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "Wasm goals",
+      "url": "https://webassembly.org//docs/high-level-goals/",
+      "id": "R2-017",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "Fetch standard",
+      "url": "https://fetch.spec.whatwg.org/",
+      "id": "R2-018",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "Go rationale",
+      "url": "https://go.dev/talks/2012/simple.slide",
+      "id": "R2-019",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "Rust ownership",
+      "url": "https://doc.rust-lang.org/stable/book/ch04-01-what-is-ownership.html",
+      "id": "R2-020",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "Wasm core",
+      "url": "https://www.w3.org/TR/wasm-core/",
+      "id": "R2-021",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "Parnas modular decomposition",
+      "url": "https://experts.mcmaster.ca/scholarly-works/2169027",
+      "id": "R2-022",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "University abstract, not full paper; interpretation limited"
+    },
+    {
+      "label": "Brooks essential/accidental complexity",
+      "url": "https://courses.cs.duke.edu/fall18/compsci408/readings/no_silver_bullet.pdf#page=1",
+      "id": "R2-023",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Author text hosted by Duke; original work, not publisher copy"
+    },
+    {
+      "label": "Go spec",
+      "url": "https://go.dev/ref/spec",
+      "id": "R2-024",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "PEP 484",
+      "url": "https://peps.python.org/pep-0484/",
+      "id": "R2-025",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "Cargo targets",
+      "url": "https://doc.rust-lang.org/stable/cargo/reference/cargo-targets.html",
+      "id": "R2-026",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "Go module selection",
+      "url": "https://go.dev/wiki/Modules",
+      "id": "R2-027",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "Python packaging",
+      "url": "https://packaging.python.org/en/latest/guides/writing-pyproject-toml/",
+      "id": "R2-028",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "pnpm workspace",
+      "url": "https://pnpm.io/workspaces",
+      "id": "R2-029",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "Node package exports",
+      "url": "https://nodejs.org/download/release/v22.11.0/docs/api/packages.html",
+      "id": "R2-030",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "JVM spec",
+      "url": "https://docs.oracle.com/en/java/javase/26/docs/specs/jvms/jvms-1.html",
+      "id": "R2-031",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "CLR execution",
+      "url": "https://learn.microsoft.com/en-us/dotnet/standard/managed-execution-process",
+      "id": "R2-032",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "LLVM IR",
+      "url": "https://www.llvm.org/docs/LangRef.html",
+      "id": "R2-033",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "JSON Schema",
+      "url": "https://json-schema.org//draft/2020-12",
+      "id": "R2-034",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "Protobuf evolution",
+      "url": "https://protobuf.dev/programming-guides/proto3/",
+      "id": "R2-035",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "OpenAPI dialect",
+      "url": "https://spec.openapis.org/oas/v3.1.0.html",
+      "id": "R2-036",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "GraphQL execution",
+      "url": "https://graphql.org/learn/execution/",
+      "id": "R2-037",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "TanStack Query",
+      "url": "https://tanstack.com/query/v5",
+      "id": "R2-038",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "WebGL 2",
+      "url": "https://registry.khronos.org/webgl/specs/latest/2.0/",
+      "id": "R2-039",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "Vulkan",
+      "url": "https://github.khronos.org/Vulkan-Site/guide/latest/what_is_vulkan.html",
+      "id": "R2-040",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "SVG 2",
+      "url": "https://www.w3.org/TR/2018/CR-SVG2-20180807/",
+      "id": "R2-041",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "Canvas",
+      "url": "https://html.spec.whatwg.org/multipage/canvas.html",
+      "id": "R2-042",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "DOM",
+      "url": "https://dom.spec.whatwg.org//",
+      "id": "R2-043",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "Node event loop",
+      "url": "https://nodejs.org/learn/asynchronous-work/event-loop-timers-and-nexttick",
+      "id": "R2-044",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "Serde",
+      "url": "https://docs.rs/serde/latest/serde/",
+      "id": "R2-045",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "SQLite use cases",
+      "url": "https://www.sqlite.org/whentouse.html",
+      "id": "R2-046",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "PostgreSQL constraints",
+      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html",
+      "id": "R2-047",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "Backbone",
+      "url": "https://github.com/jashkenas/backbone",
+      "id": "R2-048",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "jQuery evolution",
+      "url": "https://blog.jquery.com/2026/01/17/jquery-4-0-0/",
+      "id": "R2-049",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "React compiler",
+      "url": "https://react.dev/blog/2024/02/15/react-labs-what-we-have-been-working-on-february-2024",
+      "id": "R2-050",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "Svelte runes",
+      "url": "https://svelte.dev/docs/svelte/what-are-runes",
+      "id": "R2-051",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "Astro migration",
+      "url": "https://docs.astro.build/en/guides/migrate-to-astro/from-nextjs/",
+      "id": "R2-052",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "JetStream",
+      "url": "https://github.com/WebKit/JetStream/blob/main/in-depth.html",
+      "id": "R2-053",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "Speedometer",
+      "url": "https://www.browserbench.org/Speedometer3.1/about.html",
+      "id": "R2-054",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "WIT",
+      "url": "https://component-model.bytecodealliance.org/design/wit.html",
+      "id": "R2-055",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "Linux driver binding",
+      "url": "https://docs.kernel.org/6.10/driver-api/driver-model/binding.html",
+      "id": "R2-056",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "Java ServiceLoader",
+      "url": "https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/ServiceLoader.html",
+      "id": "R2-057",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "Cargo features",
+      "url": "https://doc.rust-lang.org/cargo/reference/features.html",
+      "id": "R2-058",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "Python entry points",
+      "url": "https://docs.python.org/3.13/library/importlib.metadata.html",
+      "id": "R2-059",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "TC39 signals proposal",
+      "url": "https://github.com/tc39/proposal-signals",
+      "id": "R2-060",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "npm package fields",
+      "url": "https://docs.npmjs.com/cli/configuring-npm/package-json/",
+      "id": "R2-061",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "SQLite architecture",
+      "url": "https://sqlite.org/zipvfs/doc/trunk/www/howitworks.wiki",
+      "id": "R2-062",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    },
+    {
+      "label": "Zod",
+      "url": "https://zod.dev/",
+      "id": "R2-063",
+      "accessed": "2026-12-26",
+      "evidence": "documentary",
+      "license_review": "not performed",
+      "notes": "Official project/specification or maintainer documentation; not independently tested"
+    }
+  ]
+}
