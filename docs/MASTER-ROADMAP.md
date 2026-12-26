@@ -5,7 +5,7 @@ No delivery dates are commitments; scope and evidence determine progression.
 | Phase | Deliverable | Status |
 | --- | --- | --- |
 | 1 | Foundation, constitution, charters, decisions | Merged |
-| 2 | Foundational research and workspace topology | Rounds 1–4 merged, Round 5 prepared; topology pending |
+| 2 | Foundational research and workspace topology | Rounds 1–5 merged, Round 6 prepared; topology pending |
 | 3 | Canonical schema and lifecycle specification | Round 4 research merged; specification approval pending |
 | 4 | Project A prototype: init/create/inspect/validate/status | Pending |
 | 5 | Usability testing and lightweight dashboard | Pending |
@@ -23,11 +23,13 @@ First usable delivery: Project A v0.1.0. Research is time-boxed for initial deci
 2. Genealogy, foundational primitives, frameworks, cross-language architecture (initial pass merged; open gaps).
 3. Dependency/packaging architecture and narrow Project A generator/export fixtures (initial pass merged; full verification pending).
 4. Schema, data, transport and communication (initial pass merged; conformance and design review pending).
-5. Laboratory and benchmark implementation (initial pass prepared; representative benchmarks and lab implementation pending).
-6. Security, governance and evolution.
+5. Laboratory and benchmark implementation (initial pass merged; representative benchmarks and lab implementation pending).
+6. Security, governance and evolution (initial pass prepared; implementation/security review pending).
 7. Human and agent developer experience.
 8. Cross-domain synthesis and remaining gaps.
 
 This research roadmap is provisional; the first usable delivery need not wait for all eight rounds. See [Round 2](../research/round-2/README.md), [Round 3](../research/round-3/README.md), [Round 4](../research/round-4/README.md) and [Project A v0.1 proposal](../projects/development-ecosystem/SPEC-v0.1-PROPOSAL.md).
 
 See [Round 5](../research/round-5/README.md) for the proposed evidence protocol and exploratory results.
+
+See [Round 6](../research/round-6/README.md) for the threat model, proposed release gates and isolated defensive demonstrations.
