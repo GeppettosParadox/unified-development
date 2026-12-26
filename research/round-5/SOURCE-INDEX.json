@@ -1,0 +1,273 @@
+{
+  "round": 5,
+  "accessed": "2026-12-26",
+  "scope": "Documentary search excerpts and primary documentation/publication references; not full-source or license audit. Some sources overlap prior rounds.",
+  "sources": [
+    {
+      "id": "R5-01",
+      "title": "SPEC CPU 2017 run rules",
+      "url": "https://spec.org/cpu2017/docs/runrules.html",
+      "relevance": "Controlled workloads and repeatability; not running SPEC",
+      "status": "documentary"
+    },
+    {
+      "id": "R5-02",
+      "title": "Kalibera and Jones: Rigorous Benchmarking in Reasonable Time",
+      "url": "https://kar.kent.ac.uk/33611/",
+      "relevance": "Nested repetitions, precision and evidence",
+      "status": "documentary"
+    },
+    {
+      "id": "R5-03",
+      "title": "Google Benchmark user guide",
+      "url": "https://github.com/google/benchmark/blob/main/docs/user_guide.md",
+      "relevance": "Native microbenchmark controls and outputs",
+      "status": "documentary"
+    },
+    {
+      "id": "R5-04",
+      "title": "Google Benchmark random interleaving",
+      "url": "https://google.github.io/benchmark/random_interleaving.html",
+      "relevance": "Interleaved test order",
+      "status": "documentary"
+    },
+    {
+      "id": "R5-05",
+      "title": "OpenJDK JMH",
+      "url": "https://github.com/openjdk/jmh/",
+      "relevance": "JVM harness and independent setup",
+      "status": "documentary"
+    },
+    {
+      "id": "R5-06",
+      "title": "pyperf run benchmark",
+      "url": "https://pyperf.readthedocs.io/en/latest/run_benchmark.html",
+      "relevance": "Warmups and independent workers",
+      "status": "documentary"
+    },
+    {
+      "id": "R5-07",
+      "title": "pyperf commands",
+      "url": "https://pyperf.readthedocs.io/en/latest/cli.html",
+      "relevance": "Analysis, effect and comparison",
+      "status": "documentary"
+    },
+    {
+      "id": "R5-08",
+      "title": "Hyperfine",
+      "url": "https://github.com/sharkdp/hyperfine",
+      "relevance": "CLI subprocess timing and raw JSON",
+      "status": "documentary"
+    },
+    {
+      "id": "R5-09",
+      "title": "Node 24 perf_hooks",
+      "url": "https://nodejs.org/download/release/latest-v24.x/docs/api/perf_hooks.html",
+      "relevance": "Timer, event loop measurement",
+      "status": "documentary"
+    },
+    {
+      "id": "R5-10",
+      "title": "Node 24 process API",
+      "url": "https://nodejs.org/download/release/v24.24.0/docs/api/process.html",
+      "relevance": "Resource and memory counters",
+      "status": "documentary"
+    },
+    {
+      "id": "R5-11",
+      "title": "Brendan Gregg USE method",
+      "url": "https://www.brendangregg.com/usemethod.html",
+      "relevance": "Utilization, saturation and errors",
+      "status": "documentary"
+    },
+    {
+      "id": "R5-12",
+      "title": "HdrHistogram",
+      "url": "https://hdrhistogram.github.io/HdrHistogram/",
+      "relevance": "Latency distribution and precision",
+      "status": "documentary"
+    },
+    {
+      "id": "R5-13",
+      "title": "k6 open versus closed models",
+      "url": "https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/open-vs-closed/",
+      "relevance": "Workload model and coordinated omission",
+      "status": "documentary"
+    },
+    {
+      "id": "R5-14",
+      "title": "k6 constant arrival rate",
+      "url": "https://grafana.com/docs/k6/latest/using-k6/scenarios/executors/constant-arrival-rate/",
+      "relevance": "Arrival-driven workloads",
+      "status": "documentary"
+    },
+    {
+      "id": "R5-15",
+      "title": "JSON Schema Test Suite",
+      "url": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+      "relevance": "Language-neutral conformance cases",
+      "status": "documentary"
+    },
+    {
+      "id": "R5-16",
+      "title": "Bowtie",
+      "url": "https://docs.bowtie.report/en/stable/",
+      "relevance": "Cross-validator harness protocol",
+      "status": "documentary"
+    },
+    {
+      "id": "R5-17",
+      "title": "fast-check property testing",
+      "url": "https://fast-check.dev/docs/introduction/why-property-based/",
+      "relevance": "Properties and reproducible seed",
+      "status": "documentary"
+    },
+    {
+      "id": "R5-18",
+      "title": "fast-check test reports",
+      "url": "https://fast-check.dev/docs/tutorials/quick-start/read-test-reports",
+      "relevance": "Counterexample shrinking and replay",
+      "status": "documentary"
+    },
+    {
+      "id": "R5-19",
+      "title": "Hypothesis settings",
+      "url": "https://hypothesis.readthedocs.io/en/latest/settings.html",
+      "relevance": "Test settings and reproduction limits",
+      "status": "documentary"
+    },
+    {
+      "id": "R5-20",
+      "title": "Stryker mutation testing",
+      "url": "https://stryker-mutator.io/docs/",
+      "relevance": "Deliberate faults and test adequacy",
+      "status": "documentary"
+    },
+    {
+      "id": "R5-21",
+      "title": "LLVM libFuzzer",
+      "url": "https://llvm.org/docs/LibFuzzer.html",
+      "relevance": "Coverage-guided native fuzzing",
+      "status": "documentary"
+    },
+    {
+      "id": "R5-22",
+      "title": "CycloneDX overview",
+      "url": "https://www.cyclonedx.org/specification/overview/",
+      "relevance": "Dependency graph inventory",
+      "status": "documentary"
+    },
+    {
+      "id": "R5-23",
+      "title": "npm sbom",
+      "url": "https://docs.npmjs.com/cli/commands/npm-sbom/",
+      "relevance": "Dependency BOM command",
+      "status": "documentary"
+    },
+    {
+      "id": "R5-24",
+      "title": "npm explain (v8 documentation)",
+      "url": "https://docs.npmjs.com/cli/v8/commands/npm-explain/",
+      "relevance": "Dependency paths; version-specific behavior recheck",
+      "status": "documentary"
+    },
+    {
+      "id": "R5-25",
+      "title": "Knip internals",
+      "url": "https://knip.dev/explanations/how-knip-works",
+      "relevance": "Static reachability",
+      "status": "documentary"
+    },
+    {
+      "id": "R5-26",
+      "title": "Knip reported issues",
+      "url": "https://knip.dev/guides/handling-issues",
+      "relevance": "False positives and configuration limits",
+      "status": "documentary"
+    },
+    {
+      "id": "R5-27",
+      "title": "OpenTelemetry signals",
+      "url": "https://opentelemetry.io/docs/concepts/signals/",
+      "relevance": "Observability vocabulary",
+      "status": "documentary"
+    },
+    {
+      "id": "R5-28",
+      "title": "OpenTelemetry semantic conventions",
+      "url": "https://opentelemetry.io/docs/specs/semconv/",
+      "relevance": "Common telemetry schema",
+      "status": "documentary"
+    },
+    {
+      "id": "R5-29",
+      "title": "Reproducible Builds definition",
+      "url": "https://reproducible-builds.org/docs/definition/",
+      "relevance": "Byte-for-byte artifact reproduction",
+      "status": "documentary"
+    },
+    {
+      "id": "R5-30",
+      "title": "SOURCE_DATE_EPOCH",
+      "url": "https://reproducible-builds.org/specs/source-date-epoch/",
+      "relevance": "Portable timestamp convention",
+      "status": "documentary"
+    },
+    {
+      "id": "R5-31",
+      "title": "SLSA build provenance v1.2",
+      "url": "https://slsa.dev/spec/v1.2/build-provenance",
+      "relevance": "Artifact provenance model",
+      "status": "documentary"
+    },
+    {
+      "id": "R5-32",
+      "title": "Chrome DevTools performance",
+      "url": "https://developer.chrome.com/docs/devtools/performance/reference",
+      "relevance": "Browser runtime profiling",
+      "status": "documentary"
+    },
+    {
+      "id": "R5-33",
+      "title": "Core Web Vitals thresholds",
+      "url": "https://web.dev/articles/defining-core-web-vitals-thresholds?authuser=5&hl=en",
+      "relevance": "Field user experience metrics",
+      "status": "documentary"
+    },
+    {
+      "id": "R5-34",
+      "title": "Lighthouse variability",
+      "url": "https://github.com/GoogleChrome/lighthouse/blob/main/docs/variability.md",
+      "relevance": "Browser performance measurement noise",
+      "status": "documentary"
+    },
+    {
+      "id": "R5-35",
+      "title": "DORA measurement framework comparison",
+      "url": "https://dora.dev/research/2025/measurement-frameworks/",
+      "relevance": "Multidimensional developer experience measurement",
+      "status": "documentary"
+    },
+    {
+      "id": "R5-36",
+      "title": "Microsoft MSAL.NET performance testing",
+      "url": "https://learn.microsoft.com/en-us/entra/msal/dotnet/advanced/performance-testing",
+      "relevance": "BenchmarkDotNet example",
+      "status": "documentary"
+    },
+    {
+      "id": "R5-37",
+      "title": "pnpm architecture overview",
+      "url": "https://pnpm.io/",
+      "relevance": "Store and shared links",
+      "status": "documentary"
+    },
+    {
+      "id": "R5-38",
+      "title": "Maven reproducible builds guide",
+      "url": "https://maven.apache.org/guides/mini/guide-reproducible-builds.html",
+      "relevance": "Independent artifact comparison",
+      "status": "documentary"
+    }
+  ]
+}
