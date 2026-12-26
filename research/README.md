@@ -38,3 +38,16 @@ Initial documentary round with two narrow local fixture demonstrations; no perfo
 - [47-document source index](round-3/SOURCE-INDEX.json)
 
 Three local fixture scripts; 8 grouped generator checks passed, expected failed clean rebuild of pnpm deployed artifact, relocated vendored source rebuild passed, synthetic native link size comparison. No cross-manager or runtime performance benchmark.
+
+## Round 4 — Schema, data and communication
+
+- [Round 4 entry point](round-4/README.md)
+- [Schema and projection architecture](round-4/SCHEMA-AND-PROJECTIONS.md)
+- [Transport/data/persistence](round-4/DATA-AND-COMMUNICATION.md)
+- [Lifecycle and compatibility](round-4/LIFECYCLE-AND-COMPATIBILITY.md)
+- [Synthesis](round-4/SYNTHESIS.md)
+- [Fixtures](round-4/fixtures/README.md)
+- [49-document source index](round-4/SOURCE-INDEX.json)
+- [Project A v0.1 proposed specification](../projects/development-ecosystem/SPEC-v0.1-PROPOSAL.md)
+
+Two local scripts, 22 reference/candidate validator cases and 9 HTTP cases matched expected outcomes, four DB constraint rejections and additional governance/compatibility checks. No full conformance, production security, tsc or performance benchmark.

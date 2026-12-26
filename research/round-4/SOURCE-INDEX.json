@@ -1,0 +1,399 @@
+{
+  "round": 4,
+  "date": "2026-12-26",
+  "scope": "Selected documentary excerpts, some earlier-round overlap; not source audits or installed-version verification",
+  "sources": [
+    {
+      "id": "R4-001",
+      "label": "JSON Schema earlier core draft",
+      "url": "https://json-schema.org/draft/2020-12/draft-bhutton-json-schema-00",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-002",
+      "label": "combining schemas",
+      "url": "https://json-schema.org/understanding-json-schema/reference/combining",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-003",
+      "label": "null vs absent",
+      "url": "https://json-schema.org/understanding-json-schema/reference/null",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-004",
+      "label": "Bowtie introduction",
+      "url": "https://json-schema.org/blog/posts/bowtie-intro",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-005",
+      "label": "Ajv compilation",
+      "url": "https://ajv.js.org/guide/getting-started",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-006",
+      "label": "Ajv data modification",
+      "url": "https://ajv.js.org/guide/modifying-data.html",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-007",
+      "label": "Zod conversion",
+      "url": "https://zod.dev/json-schema",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-008",
+      "label": "TypeScript assertions",
+      "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-009",
+      "label": "OpenAPI 3.1.0",
+      "url": "https://spec.openapis.org/oas/v3.1.0.html",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-010",
+      "label": "GraphQL spec Oct 2021",
+      "url": "https://spec.graphql.org/October2021/",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-011",
+      "label": "Protobuf evolution",
+      "url": "https://protobuf.dev/programming-guides/proto3/",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-012",
+      "label": "Buf rules",
+      "url": "https://buf.build/docs//breaking/rules/",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-013",
+      "label": "Pact consumer tests",
+      "url": "https://docs.pact.io/implementation_guides/python/docs/consumer",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-014",
+      "label": "Deno type check",
+      "url": "https://docs.deno.com/runtime/reference/cli/check/",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-015",
+      "label": "Drizzle push",
+      "url": "https://orm.drizzle.team/docs/drizzle-kit-push",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-016",
+      "label": "Prisma Migrate v6",
+      "url": "https://www.prisma.io/docs/orm/v6/prisma-migrate/workflows/development-and-production",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-017",
+      "label": "JSON Schema validation 2020-12",
+      "url": "https://json-schema.org/draft/2020-12/json-schema-validation",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-018",
+      "label": "JSON Schema core 2020-12",
+      "url": "https://json-schema.org/draft/2020-12/json-schema-core",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-019",
+      "label": "Ajv standalone",
+      "url": "https://ajv.js.org/standalone",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-020",
+      "label": "modular schemas",
+      "url": "https://json-schema.org//understanding-json-schema/structuring",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-021",
+      "label": "JSON Schema test suite metadata",
+      "url": "https://github.com/json-schema-org/JSON-Schema-Test-Suite/blob/main/package.json",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-022",
+      "label": "RFC8785 canonical JSON",
+      "url": "https://www.rfc-editor.org/rfc/rfc8785.html",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-023",
+      "label": "RFC8259 index",
+      "url": "https://www.rfc-editor.org/info/std90/",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-024",
+      "label": "HTTP semantics RFC9110",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-025",
+      "label": "Problem Details RFC9457",
+      "url": "https://www.rfc-editor.org/rfc/rfc9457.html",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-026",
+      "label": "schema annotations",
+      "url": "https://json-schema.org//understanding-json-schema/reference/metadata",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-027",
+      "label": "SQLite STRICT",
+      "url": "https://www3.sqlite.org/stricttables.html",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-028",
+      "label": "SQLite foreign keys",
+      "url": "https://sqlite.org/foreignkeys.html",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-029",
+      "label": "PostgreSQL constraints",
+      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-030",
+      "label": "SQLite ALTER TABLE",
+      "url": "https://sqlite.org/lang_altertable.html",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-031",
+      "label": "PostgreSQL transaction characteristics",
+      "url": "https://www.postgresql.org/docs/current/sql-set-transaction.html",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-032",
+      "label": "Drizzle generate",
+      "url": "https://orm.drizzle.team/docs/drizzle-kit-generate",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-033",
+      "label": "GraphQL Codegen",
+      "url": "https://the-guild.dev/graphql/codegen/docs/getting-started/installation",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-034",
+      "label": "Typia compiler",
+      "url": "https://typia.io/",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-035",
+      "label": "tRPC",
+      "url": "https://trpc.io/docs",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-036",
+      "label": "TypeBox",
+      "url": "https://github.com/sinclairzx81/typebox/blob/main/readme.md",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-037",
+      "label": "JSON Schema tooling registry",
+      "url": "https://json-schema.org/tools",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-038",
+      "label": "JSON Schema TS generator discussion",
+      "url": "https://github.com/bcherny/json-schema-to-typescript/issues/533",
+      "accessed": "2026-12-26",
+      "evidence": "project issue discussion; not normative",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-039",
+      "label": "OWASP property authorization",
+      "url": "https://api-security.owasp.org/editions/2023/en/0xa3-broken-object-property-level-authorization/",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-040",
+      "label": "OWASP input validation",
+      "url": "https://devguide.owasp.org/en/04-design/02-web-app-checklist/05-validate-inputs/",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-041",
+      "label": "OWASP SQL parameterization",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-042",
+      "label": "TanStack query invalidation",
+      "url": "https://tanstack.com/query/latest/docs/framework/preact/guides/query-invalidation",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-043",
+      "label": "GraphQL authorization",
+      "url": "https://graphql.org/learn/authorization/",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-044",
+      "label": "JTD RFC8927",
+      "url": "https://datatracker.ietf.org/doc/html/rfc8927",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-045",
+      "label": "Node SQLite v23 docs",
+      "url": "https://nodejs.org/download/docs/v23.9.0/api/sqlite.html",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-046",
+      "label": "Python JSON",
+      "url": "https://docs.python.org/3.12/library/json.html",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-047",
+      "label": "Python jsonschema registry",
+      "url": "https://python-jsonschema.readthedocs.io/_/downloads/en/stable/pdf/#page=39",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-048",
+      "label": "Bowtie CLI",
+      "url": "https://github.com/bowtie-json-schema/bowtie/blob/main/docs/index.rst",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    },
+    {
+      "id": "R4-049",
+      "label": "Liquibase checksum",
+      "url": "https://docs.liquibase.com/oss/user-guide-4-33/what-is-a-changeset-checksum",
+      "accessed": "2026-12-26",
+      "evidence": "documentary excerpts/official or maintainer source",
+      "licenseReview": "not performed"
+    }
+  ]
+}
