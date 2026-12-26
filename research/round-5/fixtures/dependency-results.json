@@ -1,0 +1,55 @@
+{
+  "npm": "11.21.3",
+  "direct": [
+    "ud-demo-left",
+    "ud-demo-right"
+  ],
+  "unique_name_version_pairs": [
+    [
+      "ud-demo-leaf",
+      "1.0.0"
+    ],
+    [
+      "ud-demo-left",
+      "1.0.0"
+    ],
+    [
+      "ud-demo-right",
+      "1.0.0"
+    ]
+  ],
+  "logical_edges": [
+    [
+      "ud-demo-app",
+      "ud-demo-left"
+    ],
+    [
+      "ud-demo-left",
+      "ud-demo-leaf"
+    ],
+    [
+      "ud-demo-app",
+      "ud-demo-right"
+    ],
+    [
+      "ud-demo-right",
+      "ud-demo-leaf"
+    ]
+  ],
+  "physical_leaf_copies": 1,
+  "sbom_components": [
+    [
+      "ud-demo-leaf",
+      "1.0.0"
+    ],
+    [
+      "ud-demo-left",
+      "1.0.0"
+    ],
+    [
+      "ud-demo-right",
+      "1.0.0"
+    ]
+  ],
+  "method": "local tarballs, offline, lifecycle scripts disabled, temporary directory"
+}
