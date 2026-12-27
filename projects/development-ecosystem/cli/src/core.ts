@@ -1,3 +1,4 @@
+import { PROFILES, isProfile } from './catalog.ts';
 import { createHash } from 'node:crypto';
 import { lstatSync, openSync, fstatSync, readSync, closeSync, constants } from 'node:fs';
 
@@ -12,7 +13,7 @@ export const plain = (x: unknown): x is Dict => x !== null && typeof x === 'obje
 export const id = (x: unknown): x is string => typeof x === 'string' && /^[a-z][a-z0-9-]{0,47}$/.test(x) && !/^(con|prn|aux|nul|com[0-9]|lpt[0-9])$/.test(x);
 export const relative = (x: unknown): x is string => typeof x === 'string' && x.length <= 200 && x.split('/').every(p => /^[A-Za-z0-9_][A-Za-z0-9_.-]*$/.test(p) && !p.endsWith('.') && !/^(con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\.|$)/i.test(p));
 const MODE = ['prototype', 'draft', 'production'];
-const CAP = ['static-web'];
+
 const MAX = 65536;
 export const canonical = (x: unknown): string => JSON.stringify(x, null, 2) + '\n';
 export const hash = (x: unknown): string => createHash('sha256').update(canonical(x)).digest('hex');
@@ -94,9 +95,17 @@ export function validateDescriptor(x: unknown, kind: string): Dict {
     }
   } else {
     exact(x,['manifestVersion','projectId','profileId','profileRevision','roles','capabilities','mode','contractPins']);
-    if(!id(x.projectId)||x.profileId!=='static-web'||x.profileRevision!==0||!plain(x.roles)||!Array.isArray(x.capabilities)||x.capabilities.length!==1||!CAP.includes(x.capabilities[0])||!MODE.includes(x.mode as string)||!Array.isArray(x.contractPins))fail('CONFIG_SHAPE',2,'Invalid or unsupported project descriptor.');
-    const roles=x.roles as Dict; exact(roles,['entry']);
-    if(!relative(roles.entry)||!(roles.entry as string).endsWith('.html'))fail('ROLE_PATH',1,'Entry role requires a project-relative HTML path.');
+    if(!id(x.projectId)||!isProfile(x.profileId)||!plain(x.roles)||!Array.isArray(x.capabilities)||!MODE.includes(x.mode as string)||!Array.isArray(x.contractPins))fail('CONFIG_SHAPE',2,'Invalid or unsupported project descriptor.');
+    const spec=PROFILES[x.profileId as keyof typeof PROFILES];
+    if(x.profileRevision!==spec.revision||JSON.stringify(x.capabilities)!==JSON.stringify(spec.capabilities))fail('CONFIG_SHAPE',2,'Invalid profile revision or capabilities.');
+    const roles=x.roles as Dict; exact(roles,Object.keys(spec.roles));
+    const seen=new Set<string>();
+    for(const [key, value] of Object.entries(roles)){
+      const expected=Object.entries(spec.roles).find(([k])=>k===key)![1];
+      const suffix=expected.slice(expected.lastIndexOf('.'));
+      if(!relative(value)||!(value as string).endsWith(suffix)||seen.has((value as string).toLowerCase()))fail('ROLE_PATH',1,'Role requires a distinct project-relative path with its expected extension.');
+      seen.add((value as string).toLowerCase());
+    }
     if(x.contractPins.length!==0)fail('PIN_UNSUPPORTED',1,'Contract pin verification is not implemented.');
     if(x.mode==='production')fail('PRODUCTION_UNSUPPORTED',1,'Production admission is not implemented.');
   }
