@@ -1,0 +1,479 @@
+{
+  "round": 7,
+  "scope": "Human and agent developer experience",
+  "references": 59,
+  "sources": [
+    {
+      "id": "devex",
+      "title": "DevEx: What Actually Drives Productivity",
+      "url": "https://michaelagreiler.com/pages/publications/media/DevEx-WhatDrivesProductivity.pdf#page=8",
+      "query": "ACM developer experience DevEx what actually drives productivity feedback loops cognitive load flow state",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "dora",
+      "title": "DORA | Capabilities: Documentation quality",
+      "url": "https://dora.dev/capabilities/documentation-quality/",
+      "query": "DORA research developer experience documentation quality",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "cognitive",
+      "title": "Usability Analysis of Visual Programming Environments: A ‘Cognitive Dimensions’ Framework - ScienceDirect",
+      "url": "https://www.sciencedirect.com/science/article/pii/S1045926X96900099",
+      "query": "cognitive dimensions of notations Green Petre programming viscosity visibility",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "onboarding",
+      "title": "A Case Study of Onboarding in Software Teams: Tasks and Strategies | IEEE Conference Publication | IEEE Xplore",
+      "url": "https://ieeexplore.ieee.org/document/9401978/",
+      "query": "software developer onboarding research microsoft new developers tasks",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "information",
+      "title": "How programmers debug, revisited: An information foraging theory perspective",
+      "url": "https://research.ibm.com/publications/how-programmers-debug-revisited-an-information-foraging-theory-perspective",
+      "query": "information scent programmer navigation source code information foraging software engineering",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "heuristics",
+      "title": "10 Usability Heuristics for User Interface Design - NN/G",
+      "url": "https://www.nngroup.com/articles/ten-usability-heuristics/?trk=article-ssr-frontend-pulse_x-social-details_comments-action_comment-text",
+      "query": "Nielsen Norman usability heuristics recognition rather than recall error recovery",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "progressive",
+      "title": "Progressive Disclosure - NN/G",
+      "url": "https://www.nngroup.com/articles/progressive-disclosure/",
+      "query": "Nielsen Norman progressive disclosure interaction design",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "tree",
+      "title": "Tree Testing: Evaluate Menu Labels and Categories - NN/G",
+      "url": "https://www.nngroup.com/articles/tree-testing/?trk=article-ssr-frontend-pulse_little-text-block",
+      "query": "Nielsen Norman tree testing information architecture",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "card",
+      "title": "Card Sorting: Uncover Users' Mental Models - NN/G",
+      "url": "https://www.nngroup.com/articles/card-sorting-definition/",
+      "query": "Nielsen Norman card sorting information architecture",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "s-us",
+      "title": "System Usability Scale (SUS) | Finding the “Perfect” Scale",
+      "url": "https://hriscaledatabase.psychology.gmu.edu/usability/2025/01/13/SUS.html",
+      "query": "System Usability Scale Brooke usability questionnaire 10 items",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "no-color",
+      "title": "no_color/index.md at master · jcs/no_color · GitHub",
+      "url": "https://github.com/jcs/no_color/blob/master/index.md",
+      "query": "NO_COLOR command line standard environment variable",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "cobra",
+      "title": "Shell Completion | Cobra: A Commander for Modern CLI Apps",
+      "url": "https://cobra.dev/docs/how-to-guides/shell-completion/",
+      "query": "Cobra CLI user guide shell completion help",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "powershell",
+      "title": "Approved Verbs for PowerShell Commands - PowerShell | Microsoft Learn",
+      "url": "https://learn.microsoft.com/en-us/powershell/scripting/developer/cmdlet/approved-verbs-for-windows-powershell-commands?view=powershell-7",
+      "query": "Microsoft PowerShell about command syntax verb noun naming",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "npm",
+      "title": "Scripts | npm Docs",
+      "url": "https://docs.npmjs.com/using-npm/scripts/",
+      "query": "npm scripts package json official documentation",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "rust",
+      "title": "Package Layout - The Cargo Book",
+      "url": "https://doc.rust-lang.org/cargo/guide/project-layout.html?highlight=Example",
+      "query": "Cargo project layout guide official",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "python",
+      "title": "src layout vs flat layout - Python Packaging User Guide",
+      "url": "https://packaging.python.org/en/latest/discussions/src-layout-vs-flat-layout/?highlight=src",
+      "query": "PyPA src layout vs flat layout packaging documentation",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "dotnet",
+      "title": "dotnet publish command - .NET CLI | Microsoft Learn",
+      "url": "https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-publish?WT.mc_id=DT-MVP-5001507",
+      "query": "Microsoft dotnet solution project file conventions CLI",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "next",
+      "title": "Project structure and organization",
+      "url": "https://nextjs.org/docs/app/getting-started/project-structure",
+      "query": "Next.js project structure file conventions app router official",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "arch",
+      "title": "ArchUnit User Guide",
+      "url": "https://www.archunit.org/userguide/html/000_Index.html?trk=public_post_comment-text",
+      "query": "ArchUnit user guide architecture rules dependencies",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "dependency",
+      "title": "dependency-cruiser/doc/rules-tutorial.md at main · sverweij/dependency-cruiser · GitHub",
+      "url": "https://github.com/sverweij/dependency-cruiser/blob/main/doc/rules-tutorial.md",
+      "query": "dependency-cruiser rules architecture documentation",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "diataxis",
+      "title": "Diátaxis",
+      "url": "https://diataxis.fr/?trk=public_post_comment-text",
+      "query": "Diataxis documentation framework tutorials how-to reference explanation",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "adr",
+      "title": "Documenting Architecture Decisions",
+      "url": "https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions",
+      "query": "Michael Nygard documenting architecture decisions ADR",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "readme",
+      "title": "About the repository README file - GitHub Docs",
+      "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes?c=coisadenerd",
+      "query": "GitHub about READMEs documentation project",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "tree-sitter",
+      "title": "tree-sitter/README.md at master · tree-sitter/tree-sitter · GitHub",
+      "url": "https://github.com/tree-sitter/tree-sitter/blob/master/README.md",
+      "query": "tree-sitter incremental parsing official documentation",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "agents",
+      "title": "AGENTS.md",
+      "url": "https://agents.md/?trk=public_post_main-feed-card-text",
+      "query": "AGENTS.md specification coding agents instructions",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "copilot",
+      "title": "Copilot customization cheat sheet - GitHub Docs",
+      "url": "https://docs.github.com/en/copilot/reference/customization-cheat-sheet",
+      "query": "GitHub Copilot custom instructions repository AGENTS.md docs",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "claude",
+      "title": "Give Claude context: CLAUDE.md and better prompts | Claude Help Center",
+      "url": "https://support.claude.com/en/articles/14553240-give-claude-context-claude-md-and-better-prompts",
+      "query": "Claude Code memory CLAUDE.md documentation",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "gemini",
+      "title": "gemini-cli/docs/reference/configuration.md at main · google-gemini/gemini-cli · GitHub",
+      "url": "https://github.com/google-gemini/gemini-cli/blob/main/docs/reference/configuration.md",
+      "query": "Gemini CLI GEMINI.md context documentation",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "mcp",
+      "title": "Overview - Model Context Protocol",
+      "url": "https://modelcontextprotocol.io/specification/2025-03-26/basic/index",
+      "query": "model context protocol resources tools prompts specification",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "swe",
+      "title": "SWE-bench: Can Language Models Resolve Real-world Github Issues?",
+      "url": "https://proceedings.iclr.cc/paper_files/paper/2024/hash/edac78c3e300629acfe6cbe9ca88fb84-Abstract-Conference.html",
+      "query": "SWE-bench paper real-world github issues benchmark",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "sweagent",
+      "title": "SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering",
+      "url": "https://arxiv.org/abs/2405.15793",
+      "query": "SWE-agent agent computer interface paper software engineering",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "repoqa",
+      "title": "RepoQA: Evaluating Long Context Code Understanding",
+      "url": "https://arxiv.org/abs/2406.06025",
+      "query": "RepoQA benchmark long context code understanding paper",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "lost",
+      "title": "Lost in the Middle: How Language Models Use Long Contexts",
+      "url": "https://arxiv.org/abs/2307.03172",
+      "query": "Lost in the Middle How Language Models Use Long Contexts paper",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "repomap",
+      "title": "Repository map | aider",
+      "url": "https://aider.chat/docs/repomap.html",
+      "query": "Aider repository map documentation tree sitter token budget",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "metre",
+      "title": "Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity",
+      "url": "https://arxiv.org/abs/2507.09089",
+      "query": "METR early 2025 AI experienced open source developer productivity randomized study",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "sarif",
+      "title": "Static Analysis Results Interchange Format (SARIF) Version 2.1.0 - OASIS Open",
+      "url": "https://www.oasis-open.org/standard/sarifv2-1-os/",
+      "query": "OASIS SARIF static analysis results interchange format",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "problem",
+      "title": "Problem Details for HTTP APIs",
+      "url": "https://www.rfc-editor.org/info/rfc9457/",
+      "query": "RFC 9457 problem details HTTP APIs machine readable",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "semver",
+      "title": "GitHub - semver/semver: Semantic Versioning Specification · GitHub",
+      "url": "https://github.com/semver/semver",
+      "query": "semantic versioning specification public API",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "json",
+      "title": "JSON Schema",
+      "url": "https://json-schema.org/understanding-json-schema/reference/annotations",
+      "query": "JSON Schema documentation annotations descriptions",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "twelve",
+      "title": "The Twelve-Factor App",
+      "url": "https://12factor.net/dev-prod-parity?source=post_page---------------------------",
+      "query": "12 factor app dev prod parity configuration",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "git",
+      "title": "Git - git-worktree Documentation",
+      "url": "https://git-scm.com/docs/git-worktree?s=09",
+      "query": "Git documentation git worktree separate working trees",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "editor",
+      "title": "EditorConfig",
+      "url": "https://editorconfig.org/index",
+      "query": "EditorConfig specification properties code editors",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "space-original",
+      "title": "The SPACE of Developer Productivity: There’s more to it than you think",
+      "url": "https://www.microsoft.com/en-us/research/publication/the-space-of-developer-productivity-theres-more-to-it-than-you-think/?msockid=115fb720d83d62ad12f8a380d9876328&ocid=biafy25h1_30daysofia_webpage_azuremktg",
+      "query": "site:microsoft.com/en-us/research/publication the space of developer productivity",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "cli-primary",
+      "title": "Command Line Interface Guidelines",
+      "url": "https://clig.dev/",
+      "query": "site:clig.dev command line interface guidelines JSON stdout stderr",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "gnu-primary",
+      "title": "Chapter 4: Program Behavior for All Programs 12",
+      "url": "https://www.gnu.org/prep/standards/standards.pdf#page=16",
+      "query": "site:gnu.org/prep/standards command line interfaces --help --version",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "clap-primary",
+      "title": "clap::_derive::_tutorial - Rust",
+      "url": "https://docs.rs/clap/latest/clap/_derive/_tutorial/",
+      "query": "site:docs.rs/clap/latest/clap derive tutorial command line",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "python-parser",
+      "title": "argparse — Parser for command-line options, arguments and subcommands — Documentazione Python 3.12.16",
+      "url": "https://docs.python.org/it/3.12/library/argparse.html",
+      "query": "site:docs.python.org/3.12/library/argparse.html argparse",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "node-parser",
+      "title": "Util | Node.js v24.24.0 Documentation",
+      "url": "https://r2.nodejs.org/dist/latest-v24.x/docs/api/util.html",
+      "query": "site:nodejs.org/download/release/v24.24.0/docs/api/util.html parseArgs",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "lsp-primary",
+      "title": "Official page for Language Server Protocol",
+      "url": "https://microsoft.github.io/language-server-protocol//",
+      "query": "site:microsoft.github.io/language-server-protocol specifications workspace symbol",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "go-primary",
+      "title": "Organizing a Go module - The Go Programming Language",
+      "url": "https://go.dev/doc/modules/layout",
+      "query": "site:go.dev/doc/modules/layout organizing a Go module",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "wcag-primary",
+      "title": "Understanding Success Criterion 1.4.1: Use of Color | WAI | W3C",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html?trk=public_post_comment-text",
+      "query": "site:w3.org/TR/WCAG22 use of color error identification",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "usability",
+      "title": "Usability-Testing-101_SizeA4",
+      "url": "https://media.nngroup.com/media/articles/attachments/Usability-Testing-101_SizeA4.pdf#page=1",
+      "query": "site:nngroup.com usability testing task scenarios",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "dx-history",
+      "title": "What Improves Developer Productivity at Google? Code Quality.",
+      "url": "https://research.google/pubs/what-improves-developer-productivity-at-google-code-quality/",
+      "query": "site:research.google/pubs developer productivity framework",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "cli-framework",
+      "title": "Command Flags | oclif: The Open CLI Framework",
+      "url": "https://oclif.io/docs/flags/",
+      "query": "site:oclif.io docs help commands flags CLI",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "ripgrep",
+      "title": "GitHub - BurntSushi/ripgrep: ripgrep recursively searches directories for a regex pattern while respecting your gitignore · GitHub",
+      "url": "https://github.com/BurntSushi/ripgrep",
+      "query": "site:github.com/BurntSushi/ripgrep README recursive search gitignore",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "devcontainers",
+      "title": "Overview",
+      "url": "https://containers.dev/overview",
+      "query": "site:containers.dev overview development containers specification",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "openapi",
+      "title": "OpenAPI Specification v3.1.0",
+      "url": "https://spec.openapis.org/oas/v3.1.0.html",
+      "query": "site:spec.openapis.org oas 3.1 operationId descriptions",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "backstage",
+      "title": "System Model | Backstage Software Catalog and Developer Platform",
+      "url": "https://backstage.io/docs/features/software-catalog/system-model/",
+      "query": "site:backstage.io docs features software catalog system model",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    },
+    {
+      "id": "nx",
+      "title": "Explore your Workspace | Nx",
+      "url": "https://nx.dev/docs/features/explore-graph",
+      "query": "site:nx.dev project graph workspace project configuration",
+      "accessed": "2026-12-26",
+      "evidence": "source retrieval; not a reproduced benchmark"
+    }
+  ]
+}
