@@ -64,3 +64,17 @@ Two local scripts, 22 reference/candidate validator cases and 9 HTTP cases match
 - [Fixtures and raw results](round-5/fixtures/README.md)
 
 Two local fixture types, two exploratory validator timing runs (528 cases each, 38 negative-control failures rejected before timing, 84 timed workers total), synthetic offline npm graph and SBOM comparison. No general validator superiority, statistically rigorous production benchmark or complete conformance/security/license audit. 238 cumulative indexed entries including overlaps.
+
+## Round 6 — Security, governance and evolution
+
+- [Round 6 entry point](round-6/README.md)
+- [Threat model](round-6/THREAT-MODEL.md)
+- [Governance and capability policy](round-6/GOVERNANCE.md)
+- [Supply chain and secrets](round-6/SUPPLY-CHAIN.md)
+- [Data evolution and recovery](round-6/DATA-EVOLUTION.md)
+- [Agent and adapter isolation](round-6/AGENTS-AND-ISOLATION.md)
+- [Synthesis and release gates](round-6/SYNTHESIS.md)
+- [57-document source index](round-6/SOURCE-INDEX.json)
+- [Fixtures and results](round-6/fixtures/README.md)
+
+Three disposable local scripts, 56 named checks matched expected outcomes (34 workspace and mock approval, 13 SQLite migration/recovery, 9 OpenSSL artifact signature and version checks). No live security audit, agent sandbox or production database operation, actual identity/approval, Windows test or license audit. 295 cumulative indexed entries including overlaps.

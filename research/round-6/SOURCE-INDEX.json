@@ -1,0 +1,406 @@
+{
+  "round": 6,
+  "accessed": "2026-12-26",
+  "scope": "Documentary search excerpts and primary sources, version/edition notes where relevant; overlaps prior rounds; not full source, security or license audit.",
+  "sources": [
+    {
+      "id": "R6-nist-ssdf",
+      "title": "Secure Software Development Framework (SSDF) Version 1.1: Recommendations for Mitigating the Risk of Software Vulnerabilities",
+      "url": "https://csrc.nist.gov/pubs/sp/800/218/final",
+      "relevance": "NIST SP 800-218 secure software development framework SSDF",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-cisa",
+      "title": "TLP:CLEARSHIFTING THE BALANCE OF",
+      "url": "https://www.cisa.gov/sites/default/files/2023-10/Shifting-the-Balance-of-Cybersecurity-Risk-Principles-and-Approaches-for-Secure-by-Design-Software.pdf#page=9",
+      "relevance": "CISA secure by design principles default secure",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-asvs",
+      "title": "Overview | OWASP Application Security Verification Standard",
+      "url": "https://asvs.owasp.org/",
+      "relevance": "OWASP ASVS application security verification standard",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-sammm",
+      "title": "OWASP SAMM | OWASP Foundation",
+      "url": "https://owasp.org/projects/samm",
+      "relevance": "OWASP SAMM software assurance maturity model",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-threat",
+      "title": "Threat Modeling - OWASP Cheat Sheet Series",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html",
+      "relevance": "OWASP threat modeling cheat sheet",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-auth",
+      "title": "Authorization Patterns - OWASP Cheat Sheet Series",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Patterns_Cheat_Sheet.html",
+      "relevance": "OWASP authorization cheat sheet deny by default validate permissions every request",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-input",
+      "title": "Input Validation - OWASP Cheat Sheet Series",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html",
+      "relevance": "OWASP input validation cheat sheet allowlist",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-secrets",
+      "title": "Secrets Management - OWASP Cheat Sheet Series",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet",
+      "relevance": "OWASP secrets management cheat sheet",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-logging",
+      "title": "Logging - OWASP Cheat Sheet Series",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet",
+      "relevance": "OWASP logging cheat sheet sensitive data",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-rest",
+      "title": "REST Security - OWASP Cheat Sheet Series",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html",
+      "relevance": "OWASP REST security cheat sheet HTTPS",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-api",
+      "title": "API3:2023 Broken Object Property Level Authorization - OWASP API Security Top 10",
+      "url": "https://api-security.owasp.org/editions/2023/en/0xa3-broken-object-property-level-authorization/",
+      "relevance": "OWASP API security top 10 broken object level authorization",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-csrf",
+      "title": "Cross-Site Request Forgery Prevention - OWASP Cheat Sheet Series",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html",
+      "relevance": "OWASP CSRF prevention cheat sheet",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-ssrf",
+      "title": "Server Side Request Forgery Prevention - OWASP Cheat Sheet Series",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html",
+      "relevance": "OWASP SSRF prevention cheat sheet",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-csp",
+      "title": "Content Security Policy - OWASP Cheat Sheet Series",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html",
+      "relevance": "OWASP content security policy cheat sheet",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-zip",
+      "title": "tarfile \u2014 Read and write tar archive files \u2014 Python 3.12.16 documentation",
+      "url": "https://docs.python.org/3.12/library/tarfile.html",
+      "relevance": "Python tarfile extraction filters documentation",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-nodefs",
+      "title": "File system | Node.js v26.13.1 Documentation",
+      "url": "https://nodejs.org/api/fs.html",
+      "relevance": "Node.js fs open O_NOFOLLOW O_EXCL documentation",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-nodeperm",
+      "title": "Permissions | Node.js v26.15.1 Documentation",
+      "url": "https://nodejs.org/download/docs/latest/api/permissions.html",
+      "relevance": "Node.js permission model limitations malicious code documentation",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-windows",
+      "title": "Reparse Points - Win32 apps | Microsoft Learn",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/fileio/reparse-points",
+      "relevance": "Microsoft Windows naming files paths reserved names reparse points",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-docker",
+      "title": "Rootless mode | Docker Docs",
+      "url": "https://docs.docker.com/engine/security/rootless/",
+      "relevance": "Docker engine security rootless security documentation",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-landlock",
+      "title": "Landlock: unprivileged access control \u2014 The Linux Kernel documentation",
+      "url": "https://www.kernel.org/doc/html/latest/userspace-api/landlock.html",
+      "relevance": "Linux kernel Landlock userspace API filesystem restrictions",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-npm",
+      "title": "npm-ci | npm Docs",
+      "url": "https://docs.npmjs.com/cli/npm-ci/",
+      "relevance": "npm ci ignore scripts documentation",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-pnpm",
+      "title": "pnpm approve-builds | pnpm",
+      "url": "https://pnpm.io/id/11.x/cli/approve-builds",
+      "relevance": "pnpm approve-builds documentation",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-osv",
+      "title": "osv-scanner/docs/scan-source.md at main \u00b7 google/osv-scanner \u00b7 GitHub",
+      "url": "https://github.com/google/osv-scanner/blob/main/docs/scan-source.md",
+      "relevance": "OSV Scanner documentation lockfile vulnerabilities",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-scorecard",
+      "title": "OpenSSF Scorecard",
+      "url": "https://scorecard.dev/",
+      "relevance": "OpenSSF Scorecard checks documentation",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-slsa",
+      "title": "SLSA \u2022 Tracks",
+      "url": "https://slsa.dev/spec/v1.2/tracks",
+      "relevance": "SLSA v1.2 build track provenance verification",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-sigstore",
+      "title": "Sigstore Quickstart with Cosign - Sigstore",
+      "url": "https://docs.sigstore.dev/quickstart/quickstart-cosign/",
+      "relevance": "Sigstore cosign verify documentation identity issuer",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-tuf",
+      "title": "Security | TUF",
+      "url": "https://theupdateframework.io/docs/security/",
+      "relevance": "The Update Framework security attacks rollback freeze specification",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-cyclone",
+      "title": "Vulnerability Exploitability eXchange (VEX) | CycloneDX",
+      "url": "https://cyclonedx.org/capabilities/vex/",
+      "relevance": "CycloneDX VEX vulnerability exploitability exchange",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-github",
+      "title": "Secure use reference - GitHub Docs",
+      "url": "https://docs.github.com/en/actions/reference/security/secure-use?learn=getting_started&learnProduct=Actions",
+      "relevance": "GitHub Actions security hardening untrusted input pinned SHA",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-branch",
+      "title": "About protected branches - GitHub Docs",
+      "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches?ref=blog.gitguardian.com",
+      "relevance": "GitHub protected branches required reviews code owners",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-oidc",
+      "title": "OpenID Connect - GitHub Docs",
+      "url": "https://docs.github.com/en/actions/concepts/security/openid-connect?ref=explainx",
+      "relevance": "GitHub Actions OIDC security hardening short lived",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-opa",
+      "title": "Open Policy Agent (OPA) | Open Policy Agent",
+      "url": "https://www.openpolicyagent.org/docs",
+      "relevance": "Open Policy Agent policy as code documentation",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-cedar",
+      "title": "Authorization | Cedar Policy Language Reference Guide",
+      "url": "https://docs.cedarpolicy.com/auth/authorization.html",
+      "relevance": "Cedar policy language authorization default deny forbid overrides",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-rego",
+      "title": "Policy Testing | Open Policy Agent",
+      "url": "https://www.openpolicyagent.org/docs/policy-testing",
+      "relevance": "OPA policy testing documentation",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-migration",
+      "title": "PostgreSQL: Documentation: 19: ALTER TABLE",
+      "url": "https://www.postgresql.org/docs/current/sql-altertable.html",
+      "relevance": "PostgreSQL ALTER TABLE locks documentation",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-sqlite",
+      "title": "Transaction",
+      "url": "https://www.sqlite.org/lang_transaction.html",
+      "relevance": "SQLite transaction rollback foreign keys pragma documentation",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-expand",
+      "title": "How to migrate data with Prisma ORM using the expand and contract pattern (Prisma ORM v7) | Prisma Documentation",
+      "url": "https://www.prisma.io/docs/guides/v7/database/data-migration",
+      "relevance": "Prisma expand and contract migration pattern documentation",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-backup",
+      "title": "PostgreSQL: Documentation: 18: 25.3.\u00a0Continuous Archiving and Point-in-Time Recovery (PITR)",
+      "url": "https://www.postgresql.org/docs/current/continuous-archiving.html",
+      "relevance": "PostgreSQL backup restore point in time recovery documentation",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-agent",
+      "title": "LLM01:2025 Prompt Injection - OWASP Gen AI Security Project",
+      "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/",
+      "relevance": "OWASP LLM prompt injection prevention cheat sheet",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-mcp",
+      "title": "Authorization Security Considerations - Model Context Protocol",
+      "url": "https://modelcontextprotocol.org/specification/2026-07-28/basic/authorization/security-considerations",
+      "relevance": "Model context protocol security best practices authorization",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-agent2",
+      "title": "LLM03:2026 Excessive Agency - OWASP Gen AI Security Project",
+      "url": "https://genai.owasp.org/llm2026/llm032026-excessive-agency/?src=ME_User_Academy",
+      "relevance": "OWASP LLM excessive agency risk",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-cwe",
+      "title": "CWE - Structured CWE Descriptions",
+      "url": "https://cwe.mitre.org/documents/structured_descriptions/index.html",
+      "relevance": "MITRE CWE 367 time of check time of use race condition",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-cap",
+      "title": "Zero Trust Architecture",
+      "url": "https://www.nist.gov/publications/zero-trust-architecture",
+      "relevance": "NIST zero trust architecture SP 800-207",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-rfc",
+      "title": "RFC 8785: JSON Canonicalization Scheme (JCS)",
+      "url": "https://www.rfc-editor.org/rfc/rfc8785.html",
+      "relevance": "RFC 8785 JSON canonicalization scheme",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-json",
+      "title": "RFC 8259 JSON duplicate object names",
+      "url": "https://www.ietf.org/ietf-ftp/rfc/rfc8259.html",
+      "relevance": "RFC 8259 JSON duplicate object names",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-license",
+      "title": "SPDX License List | Software Package Data Exchange (SPDX)",
+      "url": "https://spdx.org/licenses/",
+      "relevance": "SPDX license list official",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-paths",
+      "title": "Naming Files, Paths, and Namespaces - Win32 apps | Microsoft Learn",
+      "url": "https://learn.microsoft.com/en-ca/windows/win32/fileio/naming-a-file",
+      "relevance": "site:learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file naming files paths namespaces",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-fd",
+      "title": "os \u2014 Miscellaneous operating system interfaces \u2014 Python 3.12.16 documentation",
+      "url": "https://docs.python.org/3.12/library/os.html",
+      "relevance": "site:docs.python.org/3.12/library/os.html dir_fd O_NOFOLLOW",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-gitignore",
+      "title": "Git - gitignore Documentation",
+      "url": "https://git-scm.com/docs/gitignore.html",
+      "relevance": "site:git-scm.com docs gitignore tracked files",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-gitleaks",
+      "title": "GitHub - gitleaks/gitleaks: Find secrets with Gitleaks \ud83d\udd11 \u00b7 GitHub",
+      "url": "https://github.com/gitleaks/gitleaks",
+      "relevance": "site:github.com/gitleaks/gitleaks secret scanner",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-secret-scope",
+      "title": "Secret scanning detection scope - GitHub Docs",
+      "url": "https://docs.github.com/en/code-security/reference/secret-security/secret-scanning-scope",
+      "relevance": "site:docs.github.com secret scanning push protection",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-sqlite-backup",
+      "title": "SQLite Backup API",
+      "url": "https://www2.sqlite.org/backup.html",
+      "relevance": "site:sqlite.org backup API online backup",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-sca",
+      "title": "OWASP Dependency-Check | OWASP Foundation",
+      "url": "https://owasp.org/projects/dependency-check",
+      "relevance": "site:owasp.org dependency check false positives",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-object-auth",
+      "title": "API1:2019 Broken Object Level Authorization - OWASP API Security Top 10",
+      "url": "https://api-security.owasp.org/editions/2019/en/0xa1-broken-object-level-authorization/",
+      "relevance": "OWASP API security top 10 broken object level authorization",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-sqlite-pragma",
+      "title": "Pragma statements supported by SQLite",
+      "url": "https://www.sqlite.org/pragma.html",
+      "relevance": "SQLite transaction rollback foreign keys pragma documentation",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-agent-cheat",
+      "title": "LLM Prompt Injection Prevention - OWASP Cheat Sheet Series",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html",
+      "relevance": "OWASP LLM prompt injection prevention cheat sheet",
+      "status": "documentary"
+    },
+    {
+      "id": "R6-slsa-levels",
+      "title": "SLSA \u2022 Build: Track Basics",
+      "url": "https://slsa.dev/spec/v1.2/build-track-basics",
+      "relevance": "SLSA v1.2 build track provenance verification",
+      "status": "documentary"
+    }
+  ]
+}
