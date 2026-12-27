@@ -1,17 +1,17 @@
 import { canonical, Failure, fail, type Result } from './core.ts';
-import { inspect, makePlan, applyPlan } from './workspace.ts';
-const HELP='ud local alpha 0.0.2\nUsage: ud init ID --plan | --apply --digest SHA256\n       ud create ID --profile static-web [--workspace PATH] [--mode prototype|draft] --plan | --apply --digest SHA256\n       ud register ID --workspace PATH --plan | --apply --digest SHA256\n       ud inspect|validate|status PATH [--check-files] [--json]\nAll commands accept --json. Plan/inspection read-only; writes Linux only, trusted local directories. No install, network or production admission.\n';
+import { inspect, makePlan, applyPlan, exportPlan, applyExport } from './workspace.ts';
+const HELP='ud local alpha 0.0.3\nUsage: ud init ID --plan | --apply --digest SHA256\n       ud create ID --profile static-web|react-ts [--workspace PATH] [--mode prototype|draft] --plan | --apply --digest SHA256\n       ud register ID --workspace PATH --plan | --apply --digest SHA256\n       ud export SOURCE --to DEST --plan | --apply --digest SHA256\n       ud inspect|validate|status PATH [--check-files] [--json]\nAll commands accept --json. Plan/inspection read-only; writes Linux only, trusted local directories. No install, network or production admission.\n';
 function run(args:string[]):void {
   if(args.length===1&&args[0]==='--help'){process.stdout.write(HELP);return;}
-  if(args.length===1&&args[0]==='--version'){console.log('0.0.2-alpha');return;}
+  if(args.length===1&&args[0]==='--version'){console.log('0.0.3-alpha');return;}
   const [command,target,...flags]=args;
   const json=flags.includes('--json');
   const seen=new Set<string>();
-  let profile:string|undefined,workspace:string|undefined,mode:string|undefined,digest:string|undefined;
+  let profile:string|undefined,workspace:string|undefined,mode:string|undefined,digest:string|undefined,destination:string|undefined;
   let planned=false,apply=false,checkFiles=false;
-  const mutation=['init','create','register'].includes(command);
+  const mutation=['init','create','register','export'].includes(command);
   try {
-    if(!target||target.startsWith('--')||!['init','create','register','inspect','validate','status'].includes(command))fail('USAGE',2,'Invalid command or missing target; use --help.');
+    if(!target||target.startsWith('--')||!['init','create','register','export','inspect','validate','status'].includes(command))fail('USAGE',2,'Invalid command or missing target; use --help.');
     for(let i=0;i<flags.length;i++){
       const flag=flags[i];if(seen.has(flag))fail('USAGE',2,'Duplicate flag.');seen.add(flag);
       if(flag==='--json')continue;
@@ -19,6 +19,7 @@ function run(args:string[]):void {
       if(flag==='--apply'&&mutation){apply=true;continue;}
       if(flag==='--check-files'&&!mutation){checkFiles=true;continue;}
       if(flags[i+1]&&!flags[i+1].startsWith('--')){
+        if(flag==='--to'&&command==='export'){destination=flags[++i];continue;}
         if(flag==='--profile'&&command==='create'){profile=flags[++i];continue;}
         if(flag==='--workspace'&&['create','register'].includes(command)){workspace=flags[++i];continue;}
         if(flag==='--mode'&&command==='create'){mode=flags[++i];continue;}
@@ -28,9 +29,11 @@ function run(args:string[]):void {
     }
     if(mutation&&(planned===apply||(!apply&&digest)|| (apply&&!/^[0-9a-f]{64}$/.test(digest||''))))fail('USAGE',2,'Choose --plan or --apply with the exact reviewed --digest.');
     if(command==='register'&&!workspace)fail('USAGE',2,'Register requires --workspace PATH.');
+    if(command==='export'&&!destination)fail('USAGE',2,'Export requires --to DEST.');
     const options={command,name:target,profile,workspace,mode};
     let result:Result;
     if(!mutation)result=inspect(target,checkFiles);
+    else if(command==='export')result=apply?applyExport(target,destination!,digest!):{code:'PLAN_ONLY',detail:'Review source hashes, exclusions and destination; no files written.',data:exportPlan(target,destination!)};
     else if(apply)result=applyPlan(options,digest!);
     else result={code:'PLAN_ONLY',detail:'Review target, files, membership update and digest. No files written.',data:makePlan(options)};
     if(json)console.log(JSON.stringify({format:1,exit:0,...result}));
