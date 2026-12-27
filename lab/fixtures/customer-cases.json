@@ -1,0 +1,239 @@
+[
+  {
+    "id": "minimal",
+    "value": {
+      "id": "c-1",
+      "name": "Alex",
+      "status": "active"
+    },
+    "expected": true
+  },
+  {
+    "id": "note-null",
+    "value": {
+      "id": "c-1",
+      "name": "Alex",
+      "status": "active",
+      "note": null
+    },
+    "expected": true
+  },
+  {
+    "id": "note-empty",
+    "value": {
+      "id": "c-1",
+      "name": "Alex",
+      "status": "active",
+      "note": ""
+    },
+    "expected": true
+  },
+  {
+    "id": "note-text",
+    "value": {
+      "id": "c-1",
+      "name": "Alex",
+      "status": "active",
+      "note": "Example"
+    },
+    "expected": true
+  },
+  {
+    "id": "alternate-status",
+    "value": {
+      "id": "c-1",
+      "name": "Alex",
+      "status": "pending"
+    },
+    "expected": true
+  },
+  {
+    "id": "inactive",
+    "value": {
+      "id": "c-1",
+      "name": "Alex",
+      "status": "inactive"
+    },
+    "expected": true
+  },
+  {
+    "id": "id-boundary",
+    "value": {
+      "id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "name": "Alex",
+      "status": "active"
+    },
+    "expected": true
+  },
+  {
+    "id": "name-unicode-boundary",
+    "value": {
+      "id": "c-1",
+      "name": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+      "status": "active"
+    },
+    "expected": true
+  },
+  {
+    "id": "note-boundary",
+    "value": {
+      "id": "c-1",
+      "name": "Alex",
+      "status": "active",
+      "note": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    "expected": true
+  },
+  {
+    "id": "missing-id",
+    "value": {
+      "name": "Alex",
+      "status": "active"
+    },
+    "expected": false
+  },
+  {
+    "id": "missing-name",
+    "value": {
+      "id": "c-1",
+      "status": "active"
+    },
+    "expected": false
+  },
+  {
+    "id": "missing-status",
+    "value": {
+      "id": "c-1",
+      "name": "Alex"
+    },
+    "expected": false
+  },
+  {
+    "id": "id-empty",
+    "value": {
+      "id": "",
+      "name": "Alex",
+      "status": "active"
+    },
+    "expected": false
+  },
+  {
+    "id": "id-too-long",
+    "value": {
+      "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "name": "Alex",
+      "status": "active"
+    },
+    "expected": false
+  },
+  {
+    "id": "id-numeric",
+    "value": {
+      "id": 1,
+      "name": "Alex",
+      "status": "active"
+    },
+    "expected": false
+  },
+  {
+    "id": "name-empty",
+    "value": {
+      "id": "c-1",
+      "name": "",
+      "status": "active"
+    },
+    "expected": false
+  },
+  {
+    "id": "name-null",
+    "value": {
+      "id": "c-1",
+      "name": null,
+      "status": "active"
+    },
+    "expected": false
+  },
+  {
+    "id": "name-too-long",
+    "value": {
+      "id": "c-1",
+      "name": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+      "status": "active"
+    },
+    "expected": false
+  },
+  {
+    "id": "status-unknown",
+    "value": {
+      "id": "c-1",
+      "name": "Alex",
+      "status": "other"
+    },
+    "expected": false
+  },
+  {
+    "id": "status-number",
+    "value": {
+      "id": "c-1",
+      "name": "Alex",
+      "status": 1
+    },
+    "expected": false
+  },
+  {
+    "id": "unknown-private",
+    "value": {
+      "id": "c-1",
+      "name": "Alex",
+      "status": "active",
+      "private": "sentinel"
+    },
+    "expected": false
+  },
+  {
+    "id": "note-object",
+    "value": {
+      "id": "c-1",
+      "name": "Alex",
+      "status": "active",
+      "note": {}
+    },
+    "expected": false
+  },
+  {
+    "id": "note-too-long",
+    "value": {
+      "id": "c-1",
+      "name": "Alex",
+      "status": "active",
+      "note": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    "expected": false
+  },
+  {
+    "id": "array",
+    "value": [
+      {
+        "id": "c-1",
+        "name": "Alex",
+        "status": "active"
+      }
+    ],
+    "expected": false
+  },
+  {
+    "id": "null",
+    "value": null,
+    "expected": false
+  },
+  {
+    "id": "prototype-key",
+    "value": {
+      "id": "c-1",
+      "name": "Alex",
+      "status": "active",
+      "__proto__": {}
+    },
+    "expected": false
+  }
+]
