@@ -2,7 +2,7 @@
 
 A modular development ecosystem and foundational engineering research initiative.
 
-**Status:** early design and research; no production release yet.
+**Status:** initial research blueprint prepared; architecture choices pending review; no production release yet.
 
 ## Two complementary projects
 
@@ -17,6 +17,7 @@ Project A remains useful independently of experimental results. Project B evalua
 - [Engineering constitution](docs/ENGINEERING-CONSTITUTION.md)
 - [Architectural decisions](docs/ARCHITECTURAL-DECISIONS.md)
 - [Master roadmap](docs/MASTER-ROADMAP.md)
+- [Round 8 master blueprint (proposed)](research/round-8/README.md)
 - [Research methodology](research/RESEARCH-METHODOLOGY.md)
 - [Preliminary market landscape](research/MARKET-LANDSCAPE.md)
 - [AI collaboration instructions](AGENTS.md)
