@@ -1,6 +1,6 @@
-# Project A — CLI local alpha (private, 0.0.2-alpha)
+# Project A — CLI local alpha (private, 0.0.3-alpha)
 
-M1 adds a functional, deliberately narrow static workspace writer to the M0 read-only preview. Node 24, no runtime dependencies, no install or network required. Writes are enabled only on Linux in trusted local directories; Windows/macOS write support is **not** verified or enabled. Native TypeScript stripping is not a compiler type check. Not v0.1, not an npm release, not approved for production.
+M2 adds the pinned React/TypeScript profile and independent source export to M1. Node 24; the CLI has no runtime dependencies and performs no implicit install or network operation. Native project builds require their own explicitly installed dependencies. Writes are enabled only on Linux in trusted local directories; Windows/macOS write support is **not** verified or enabled. Native TypeScript stripping remains the CLI execution path; actual tsc checks are now available via npm ci and npm run typecheck. Not v0.1, not an npm release, not approved for production.
 
 ## Try it
 
@@ -30,15 +30,54 @@ demo/
 
 Add further projects with distinct IDs; choose `--mode draft` for draft metadata, or omit it for prototype. These are metadata labels only; no schema enforcement/promotion is implemented. Standalone generation uses the same create command without --workspace. Existing complete projects directly under demo/projects/ may be registered explicitly with `register ID --workspace demo --plan` and a separately reviewed `--apply --digest DIGEST`. No files are moved or imported. Noncanonical projectsRoot mappings are readable but not writable in this alpha.
 
-Run tests from this CLI directory with `npm test` (Node 24). No npm install is needed.
+Run CLI functional tests from this directory with `npm test` (Node 24); no npm install is needed for those tests. For actual compiler checking, run `npm ci --ignore-scripts --no-audit --no-fund` then `npm run typecheck`.
+
+
+## React + TypeScript
+
+From the same disposable parent directory:
+
+```sh
+node "$CLI" create ui --profile react-ts --workspace demo --mode draft --plan
+node "$CLI" create ui --profile react-ts --workspace demo --mode draft --apply --digest DIGEST
+node "$CLI" validate demo/projects/ui --check-files
+cd demo/projects/ui
+npm ci --ignore-scripts --no-audit --no-fund
+npm run check
+npm run build
+npm run dev
+```
+
+Use the URL printed by Vite; keep development local. The project has React and React DOM as runtime dependencies, TypeScript, Vite and the two React type packages as development dependencies. Versions and transitive integrity are in the generated npm lock. No Project A or B runtime, backend, ORM, query client, validator, CSS library or paid service is required. The CLI does not run npm or Vite. Profile revision 1; static profile revision 0 is unchanged.
+
+## Independent source export (deliberately limited)
+
+From outside the source project (existing destination parent, fresh destination named with a lowercase ID):
+
+```sh
+node "$CLI" export demo/projects/ui --to delivered-ui --plan
+node "$CLI" export demo/projects/ui --to delivered-ui --apply --digest DIGEST
+cd delivered-ui
+npm ci --ignore-scripts --no-audit --no-fund
+npm run build
+npm run preview
+```
+
+Export copies the exact UTF-8 bytes of canonical profile files, including the local project descriptor and lock, without workspace membership or framework runtime. The preview shows only paths, byte lengths, SHA-256 content hashes and actual excluded paths (no source contents). The digest also binds source/target identity. It never copies node_modules, dist, .git, .ud-lock, .env or .env.* paths; never traverses those exclusions. Unknown files or directories fail closed rather than being silently dropped. Canonical role mapping, exact generated native configuration (including lock and .gitignore), and all required files must be present. The current per-file limit is 64 KiB. Edits to known source/HTML files are supported, but arbitrary imports or external resources are not analyzed. A successful export is not proof of arbitrary source closure; native rebuild is required. No embedded secret scanning: review the source itself before sharing, and do not publish path-bearing plans. Project ID remains unchanged even if the destination folder has a different name.
+
+## Native integration and Windows
+
+On Linux, after a pinned npm lock install, `npm run test:native` uses disposable directories, actual compiler checks (including a deliberate type error), native Vite builds, independent relocation, HTTP preview, and Chromium browser smoke. It explicitly installs dependencies into the fixtures; use `UD_OFFLINE=1` for a previously warmed cache, or omit it for registry access. Set `UD_CHROMIUM=/path/to/chromium` if needed. `UD_SKIP_BROWSER=1` intentionally skips browser checks and must be reported as such. `UD_CHROMIUM_NO_SANDBOX=1` is only for a disposable test container running the known generated fixture, not normal browsing. No browser dependency is part of the generated project or CLI package.
+
+Windows/macOS writes are intentionally blocked; the real Windows gate remains open. On Windows, Node 24 users can try the read-only CLI and run `npm ci --ignore-scripts --no-audit --no-fund`, `npm run typecheck`, `npm test` from this directory; Linux-specific write tests skip. This is an instruction, not evidence that Windows was tested. To test a native React project on Windows, use a Linux-generated/exported copy and run its ordinary npm commands, then verify filesystem/reparse and interrupted-write behavior on Windows before enabling CLI writes.
 
 ## Plans and trust boundaries
 
 The plan contains the target and existing directory identity, full generated text, proposed membership update and the exact-byte hash of the prior manifest when applicable. Digest is bound to the local path and current state, not a signature or authorization. Review anew after moving the workspace, changing membership, or editing a registered project descriptor. Plan/inspection are read-only. The planned writes field is zero (writes performed by the preview); directories/files/memberUpdate describe intended writes. JSON result envelope is version 1; plan payload is version 2. Do not publish private path-bearing plans. Exit 0 success, 1 validation/policy, 2 usage/config, 3 filesystem/recovery uncertainty.
 
-New project roots never overwrite existing names, including case aliases. Managed writes use a workspace lock, exclusive creation, fsync and a staged manifest rename after checking the prior bytes. Membership is the declared authority, not directory enumeration. Atomic manifest replacement is not a transaction spanning every file. No hostile filesystem sandbox, defense against noncooperating concurrent path renames or manifest edits, or power-loss certification. Use owner-controlled local Linux directories only, not shared/network/cloud-synced directories. No automatic deletions. No real contract pin admission, database migrations, production mode, full-stack generation, independent source export or native compiler validation yet.
+New project roots never overwrite existing names, including case aliases. Managed writes use a workspace lock, exclusive creation, fsync and a staged manifest rename after checking the prior bytes. Membership is the declared authority, not directory enumeration. Atomic manifest replacement is not a transaction spanning every file. No hostile filesystem sandbox, defense against noncooperating concurrent path renames or manifest edits, or power-loss certification. Use owner-controlled local Linux directories only, not shared/network/cloud-synced directories. No automatic deletions. No real contract pin admission, database migrations, production mode or full-stack generation yet.
 
-Inspect/validate/status read the explicitly selected root; --check-files additionally checks the mapped entry and registered project identity/entry, not app behavior, schema or runtime compliance. A valid result may coexist with recoveryPending=true.
+Inspect/validate/status read the explicitly selected root; --check-files additionally checks all mapped role files and registered project identities/roles, not app behavior, schema or runtime compliance. A valid result may coexist with recoveryPending=true.
 
 ## Interrupted operations
 
@@ -47,4 +86,4 @@ Inspect/validate/status read the explicitly selected root; --check-files additio
 3. If membership committed, verify the member and mapped entry. If not, a complete project can be explicitly registered after recovery; a partial project must be repaired and reviewed manually or preserved under a different location before retrying. Do not register partial output. An interrupted standalone creation likewise needs manual inspection and preservation before using a new target or retrying.
 4. Only after verifying no active writer and deciding what happened, preserve the lock directory at a unique archive location outside the workspace. Obtain a **new** plan and review its digest before registration or creation. There is no automatic unlock or rollback command.
 
-See [M1 report](../../../docs/implementation/M1-REPORT.md), [reconciliation](../../../docs/implementation/RECONCILIATION.md) and [Round 8](../../../research/round-8/README.md). No distribution license selected; package remains private.
+See [M2 report](../../../docs/implementation/M2-REPORT.md), [M1 report](../../../docs/implementation/M1-REPORT.md), [reconciliation](../../../docs/implementation/RECONCILIATION.md) and [Round 8](../../../research/round-8/README.md). No distribution license selected; package remains private.
