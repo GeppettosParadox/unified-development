@@ -4,7 +4,8 @@ import { resolve, join, dirname, basename, parse, sep } from 'node:path';
 import { fail, Failure, id, canonical, hash, validateDescriptor, readDescriptor, readDescriptorBytes, exists, type Dict, type Result } from './core.ts';
 
 type Identity={path:string;dev:number;ino:number};
-type FileEntry={path:string;content:string};
+import { profileFiles, type FileEntry } from './profiles.ts';
+import { isProfile, PROFILES, type ProfileId } from './catalog.ts';
 type Member={projectId:string;path:string};
 type Options={command:string;name:string;profile?:string;workspace?:string;mode?:string};
 type Plan={
@@ -44,7 +45,7 @@ function projectAt(root:string,expected?:string):Dict {
   if(exists(join(root,'workspace.json')))fail('DESCRIPTOR_AMBIGUOUS',1,'Project root contains a workspace descriptor.');
   const d=validateDescriptor(readDescriptor(join(root,'project.json')),'project');
   if(expected!==undefined&&d.projectId!==expected)fail('MEMBER_ID_MISMATCH',1,'Project identity differs from membership.');
-  fileRole(root,(d.roles as Dict).entry as string);
+  for(const role of Object.values(d.roles as Dict))fileRole(root,role as string);
   return d;
 }
 function workspaceAt(path:string):{identity:Identity;descriptor:Dict;before:string;projects:Identity} {
@@ -80,7 +81,7 @@ export function inspect(path:string,checkFiles=false):Result {
 export function makePlan(o:Options):Plan {
   if(!['init','create','register'].includes(o.command)||((o.command==='register')&&!o.workspace)||(o.command==='init'&&o.workspace))fail('USAGE',2,'Unsupported plan operation or scope.');
   if(!id(o.name))fail('IDENTIFIER_INVALID',2,'Use a lowercase project/workspace identifier (letters, digits, hyphens).');
-  if(o.command==='create'&&o.profile!=='static-web')fail('PROFILE_UNSUPPORTED',1,'Only static-web is supported in M1.');
+  if(o.command==='create'&&!isProfile(o.profile))fail('PROFILE_UNSUPPORTED',1,'Choose static-web or react-ts.');
   if(o.mode&&o.mode!=='prototype'&&o.mode!=='draft')fail('MODE_UNSUPPORTED',1,'Only prototype and draft metadata may be created.');
   let parent=directory(process.cwd()),workspace:Identity|null=null,memberUpdate:Plan['memberUpdate']=null,registeredDescriptorDigest:string|null=null;
   const files:FileEntry[]=[],directories:string[]=[];
@@ -104,8 +105,8 @@ export function makePlan(o:Options):Plan {
       directories.push('projects');
       files.push({path:'workspace.json',content:canonical({manifestVersion:1,workspaceId:o.name,projectsRoot:'projects',members:[]})});
     }else{
-      files.push({path:'index.html',content:'<!doctype html>\n<html lang="en"><meta charset="utf-8"><title>New project</title><main><h1>New project</h1></main></html>\n'});
-      files.push({path:'project.json',content:canonical({manifestVersion:1,projectId:o.name,profileId:'static-web',profileRevision:0,roles:{entry:'index.html'},capabilities:['static-web'],mode:o.mode||'prototype',contractPins:[]})});
+      const profile=profileFiles(o.profile as ProfileId,o.name,o.mode||'prototype');
+      files.push(...profile.files);directories.push(...profile.directories);
     }
   }
   const payload={version:2 as const,operation:o.command,target,parent,workspace,files,directories,memberUpdate,registeredDescriptorDigest,writes:0,applySupported:process.platform==='linux'};
@@ -119,7 +120,7 @@ function newFile(path:string,content:string):void {
   const fd=openSync(path,constants.O_WRONLY|constants.O_CREAT|constants.O_EXCL|constants.O_NOFOLLOW,0o600);
   try{writeFileSync(fd,content,'utf8');fsyncSync(fd);}finally{closeSync(fd);}
 }
-function writeTree(p:Plan,checkpoint:(name:string)=>void):void {
+function writeTree(p:Pick<Plan,'parent'|'target'|'files'|'directories'>,checkpoint:(name:string)=>void):void {
   sameDirectory(p.parent);absent(p.parent.path,basename(p.target));
   mkdirSync(p.target,{mode:0o700});syncDir(p.parent.path);
   checkpoint('directory-created');
@@ -189,4 +190,57 @@ export function applyPlan(o:Options,reviewed:string,checkpoint:(name:string)=>vo
     }
   }
   return {code:'APPLIED',detail:'Reviewed plan applied; no dependencies installed or production admission performed.',data:{target:reviewedPlan.target,operation:o.command,digest:reviewed,registered:!!reviewedPlan.memberUpdate}};
+}
+
+// Source export is intentionally closed to the two canonical profile file trees.
+// Unknown non-excluded paths require a future explicit closure review.
+const EXCLUDED=new Set(['node_modules','dist','.git','.env','.ud-lock']);
+const excluded=(name:string)=>EXCLUDED.has(name.toLowerCase())||name.toLowerCase().startsWith('.env.');
+type ExportPlan={version:1;operation:'export';source:Identity;parent:Identity;target:string;files:{path:string;sha256:string;bytes:number}[];directories:string[];excluded:string[];writes:number;applySupported:boolean;digest:string};
+function snapshotExport(source:string,destination:string):{plan:ExportPlan;files:FileEntry[]} {
+  const root=directory(source),target=resolve(destination),parent=directory(dirname(target));
+  if(!id(basename(target)))fail('IDENTIFIER_INVALID',2,'Export destination must end in a lowercase project identifier.');
+  if(target===root.path||target.startsWith(root.path+sep))fail('EXPORT_SCOPE',1,'Export target must be outside the source project.');
+  absent(parent.path,basename(target));
+  const d=projectAt(root.path);
+  const profile=d.profileId as ProfileId;
+  const generated=profileFiles(profile,d.projectId as string,d.mode as string);
+  const spec=PROFILES[profile];
+  if(Object.entries(spec.roles).some(([key,value])=>(d.roles as Dict)[key]!==value))fail('EXPORT_LAYOUT',1,'Export supports canonical profile role mappings only.');
+  const paths=new Set(generated.files.map(f=>f.path));
+  const dirs=new Set(generated.directories);
+  const skipped:string[]=[];
+  function walk(dir:string,prefix:string):void {
+    for(const name of readdirSync(dir).sort()){
+      const rel=prefix+name;
+      if(excluded(name)){skipped.push(rel);continue;}
+      if(dirs.has(rel)){directory(join(dir,name));walk(join(dir,name),rel+'/');}
+      else if(!paths.has(rel))fail('EXPORT_UNKNOWN_PATH',1,'Unknown source path; export refuses to silently omit potential dependencies.');
+    }
+  }
+  walk(root.path,'');
+  const files:FileEntry[]=[],fingerprints:ExportPlan['files']=[];
+  for(const entry of generated.files){
+    const path=join(root.path,...entry.path.split('/'));
+    directory(dirname(path));
+    if(!exists(path))fail('EXPORT_MISSING_FILE',1,'Required profile file is missing.');
+    // Reuse M1 bounded regular-file reader. No symlink/hardlink traversal.
+    const bytes=readDescriptorBytes(path);
+    const content=bytes.toString('utf8');
+    if(!Buffer.from(content,'utf8').equals(bytes))fail('EXPORT_ENCODING',1,'Export supports UTF-8 text files only.');
+    if(['package.json','package-lock.json','tsconfig.json','.gitignore'].includes(entry.path)&&content!==entry.content)fail('EXPORT_CONFIG_DRIFT',1,'Native configuration changed; this alpha exports the pinned canonical configuration only.');
+    files.push({path:entry.path,content});
+    fingerprints.push({path:entry.path,sha256:digestBytes(bytes),bytes:bytes.length});
+  }
+  const payload={version:1 as const,operation:'export' as const,source:root,parent,target,files:fingerprints,directories:generated.directories,excluded:skipped,writes:0,applySupported:process.platform==='linux'};
+  return {plan:{...payload,digest:hash(payload)},files};
+}
+export function exportPlan(source:string,destination:string):ExportPlan{return snapshotExport(source,destination).plan;}
+export function applyExport(source:string,destination:string,reviewed:string):Result{
+  if(process.platform!=='linux')fail('PLATFORM_UNVERIFIED',1,'Writes are enabled only on tested Linux; use a read-only plan elsewhere.');
+  const {plan,files}=snapshotExport(source,destination);
+  if(plan.digest!==reviewed)fail('PLAN_CHANGED',1,'Export digest does not match the current source and target; review again.');
+  try{writeTree({...plan,files},()=>{});}
+  catch(e){if(e instanceof Failure)throw e;fail('APPLY_INCOMPLETE',3,'Export interrupted; inspect and preserve partial destination before retrying.');}
+  return {code:'EXPORTED',detail:'Reviewed source files copied; no install, native build or secret scan performed.',data:{target:plan.target,digest:reviewed,files:plan.files,excluded:plan.excluded}};
 }
