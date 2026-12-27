@@ -2,7 +2,7 @@
 
 ## Resume here
 
-Phase 1 and research Rounds 1–7 merged. Round 8 master synthesis and architectural blueprint prepared for review. Initial research cycle complete at proposal level; Project A v0.1 implementation scope, topology, profiles, package manager and supported contract subset pending approval.
+Phase 1 and research Rounds 1–8 merged. Owner agreed to proceed with React/TypeScript/Node/npm, customer reference app and SQLite first, PostgreSQL later, modular npm toolkit and optional workspace CLI. Post-research reconciliation and first read-only CLI/lab foundation prepared on a review branch. No production implementation or release yet.
 
 - [x] Two complementary projects and personal-first mission agreed
 - [x] Shared philosophy, necessity-driven flexibility and progressive adoption agreed
@@ -17,7 +17,9 @@ Phase 1 and research Rounds 1–7 merged. Round 8 master synthesis and architect
 - [x] Round 6 initial security/governance/evolution research and local defensive demonstrations
 - [x] Round 7 initial human and agent developer experience research and local discovery/CLI demonstrations
 - [x] Round 8 cross-domain synthesis, master blueprint and implementation proposals (document verification only)
-- [ ] Owner review and approve first implementation decisions
+- [x] Owner approved initial stack/reference/distribution direction; detailed mechanisms still subject to gates
+- [x] First CLI plan/metadata preview and independent customer fixture oracle (Linux local tests)
+- [ ] Merge first development slice after review
 - [ ] Production-grade lab/conformance harness and representative reference builds
 - [ ] Finalize workspace topology and first stack profiles
 - [ ] Implement and test Project A v0.1.0
@@ -26,7 +28,7 @@ Phase 1 and research Rounds 1–7 merged. Round 8 master synthesis and architect
 
 ## Next action
 
-Review [Round 8 entry point](research/round-8/README.md), [master synthesis](research/round-8/MASTER-SYNTHESIS.md), [architecture](research/round-8/ARCHITECTURE-BLUEPRINT.md), [Project A first release proposal](research/round-8/PROJECT-A-v0.1.md) and [decision register](research/round-8/DECISIONS-AND-RISKS.md). Approve/refine M0 choices before coding. Then start M1 safe static workflow, followed by M2 native TS and source export. Project B and the lab have separate milestones. No need to complete all future research before personal use. Previous proposals remain unapproved; no new accepted ADR. See [delivery roadmap](research/round-8/DELIVERY-ROADMAP.md) for gates.
+Review [post-research reconciliation](docs/implementation/RECONCILIATION.md), [first slice report](docs/implementation/FIRST-SLICE-REPORT.md), [CLI preview](projects/development-ecosystem/cli/README.md) and [laboratory foundation](lab/README.md). Next: actual tsc/native dependency availability, safe apply and member transaction, Windows and native independent export. Build conventional full-stack retrieval reference when exact dependencies can be installed and pinned. Project B standalone contract package starts against independent labeled workload, separate from A. No npm release before licensing and gates. No dashboard publication yet.
 
 ## Blockers and open decisions
 
@@ -53,3 +55,6 @@ No production Project A/B implementation has been verified. Rounds 2–7 isolate
 
 
 2026-12-26: Round 8 synthesis prepared: seven merged rounds' indexes verified, 354 entries / 334 literal distinct URL strings (not distinct publications), 14 proposed decision records, 10 unverified gates, 10 planned workloads, 6 evidence trace recommendations, 28 relative document links verified. 17 consolidation opportunities and candidate blueprints for A/B/lab; no extra sources, new runtime experiments, actual architecture approval, implementation or production release. Document verifier passed on local staged retrieved files. M0 owner review next.
+
+
+2026-12-26: Post-research M0 reconciliation and first development slice: 19 Node CLI tests passed on Linux (type stripping, not actual tsc), 26 customer JSON output cases matched independent Python jsonschema 4.26.0 oracle, repeated oracle output identical. Node v24.24.0/npm 11.21.3; tsc unavailable, no external dependencies installed. Read-only init/create plans and descriptor metadata inspection/validation/status, no apply or membership mutation, contract admission, real app, engine, Windows or performance measurement. Reference stack and independent scenarios planned; implementation gates pending. Review branch only.
