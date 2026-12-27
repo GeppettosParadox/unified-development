@@ -1,0 +1,415 @@
+{
+  "version": 1,
+  "status": "proposal",
+  "date": "2026-12-26",
+  "research": {
+    "rounds": [
+      {
+        "round": 1,
+        "entries": 41,
+        "index": "research/RESEARCH-INDEX.json",
+        "synthesis": "research/ROUND-1-SYNTHESIS.md"
+      },
+      {
+        "round": 2,
+        "entries": 63,
+        "index": "research/round-2/SOURCE-INDEX.json",
+        "synthesis": "research/round-2/SYNTHESIS.md"
+      },
+      {
+        "round": 3,
+        "entries": 47,
+        "index": "research/round-3/SOURCE-INDEX.json",
+        "synthesis": "research/round-3/SYNTHESIS.md"
+      },
+      {
+        "round": 4,
+        "entries": 49,
+        "index": "research/round-4/SOURCE-INDEX.json",
+        "synthesis": "research/round-4/SYNTHESIS.md"
+      },
+      {
+        "round": 5,
+        "entries": 38,
+        "index": "research/round-5/SOURCE-INDEX.json",
+        "synthesis": "research/round-5/SYNTHESIS.md"
+      },
+      {
+        "round": 6,
+        "entries": 57,
+        "index": "research/round-6/SOURCE-INDEX.json",
+        "synthesis": "research/round-6/SYNTHESIS.md"
+      },
+      {
+        "round": 7,
+        "entries": 59,
+        "index": "research/round-7/SOURCE-INDEX.json",
+        "synthesis": "research/round-7/SYNTHESIS.md"
+      }
+    ],
+    "totalEntries": 354,
+    "distinctLiteralUrls": 334,
+    "repeatedUrlGroups": 18,
+    "duplicateOccurrences": 20
+  },
+  "decisions": [
+    {
+      "id": "D01",
+      "status": "proposed",
+      "document": "research/round-8/DECISIONS-AND-RISKS.md"
+    },
+    {
+      "id": "D02",
+      "status": "proposed",
+      "document": "research/round-8/DECISIONS-AND-RISKS.md"
+    },
+    {
+      "id": "D03",
+      "status": "proposed",
+      "document": "research/round-8/DECISIONS-AND-RISKS.md"
+    },
+    {
+      "id": "D04",
+      "status": "proposed",
+      "document": "research/round-8/DECISIONS-AND-RISKS.md"
+    },
+    {
+      "id": "D05",
+      "status": "proposed",
+      "document": "research/round-8/DECISIONS-AND-RISKS.md"
+    },
+    {
+      "id": "D06",
+      "status": "proposed",
+      "document": "research/round-8/DECISIONS-AND-RISKS.md"
+    },
+    {
+      "id": "D07",
+      "status": "proposed",
+      "document": "research/round-8/DECISIONS-AND-RISKS.md"
+    },
+    {
+      "id": "D08",
+      "status": "proposed",
+      "document": "research/round-8/DECISIONS-AND-RISKS.md"
+    },
+    {
+      "id": "D09",
+      "status": "proposed",
+      "document": "research/round-8/DECISIONS-AND-RISKS.md"
+    },
+    {
+      "id": "D10",
+      "status": "proposed",
+      "document": "research/round-8/DECISIONS-AND-RISKS.md"
+    },
+    {
+      "id": "D11",
+      "status": "proposed",
+      "document": "research/round-8/DECISIONS-AND-RISKS.md"
+    },
+    {
+      "id": "D12",
+      "status": "proposed",
+      "document": "research/round-8/DECISIONS-AND-RISKS.md"
+    },
+    {
+      "id": "D13",
+      "status": "proposed",
+      "document": "research/round-8/DECISIONS-AND-RISKS.md"
+    },
+    {
+      "id": "D14",
+      "status": "proposed",
+      "document": "research/round-8/DECISIONS-AND-RISKS.md"
+    }
+  ],
+  "gates": [
+    {
+      "id": "G01",
+      "status": "unverified",
+      "document": "research/round-8/DELIVERY-ROADMAP.md"
+    },
+    {
+      "id": "G02",
+      "status": "unverified",
+      "document": "research/round-8/DELIVERY-ROADMAP.md"
+    },
+    {
+      "id": "G03",
+      "status": "unverified",
+      "document": "research/round-8/DELIVERY-ROADMAP.md"
+    },
+    {
+      "id": "G04",
+      "status": "unverified",
+      "document": "research/round-8/DELIVERY-ROADMAP.md"
+    },
+    {
+      "id": "G05",
+      "status": "unverified",
+      "document": "research/round-8/DELIVERY-ROADMAP.md"
+    },
+    {
+      "id": "G06",
+      "status": "unverified",
+      "document": "research/round-8/DELIVERY-ROADMAP.md"
+    },
+    {
+      "id": "G07",
+      "status": "unverified",
+      "document": "research/round-8/DELIVERY-ROADMAP.md"
+    },
+    {
+      "id": "G08",
+      "status": "unverified",
+      "document": "research/round-8/DELIVERY-ROADMAP.md"
+    },
+    {
+      "id": "G09",
+      "status": "unverified",
+      "document": "research/round-8/DELIVERY-ROADMAP.md"
+    },
+    {
+      "id": "G10",
+      "status": "unverified",
+      "document": "research/round-8/DELIVERY-ROADMAP.md"
+    }
+  ],
+  "workloads": [
+    {
+      "id": "W01",
+      "status": "planned",
+      "document": "research/round-8/LAB-AND-PROMOTION.md"
+    },
+    {
+      "id": "W02",
+      "status": "planned",
+      "document": "research/round-8/LAB-AND-PROMOTION.md"
+    },
+    {
+      "id": "W03",
+      "status": "planned",
+      "document": "research/round-8/LAB-AND-PROMOTION.md"
+    },
+    {
+      "id": "W04",
+      "status": "planned",
+      "document": "research/round-8/LAB-AND-PROMOTION.md"
+    },
+    {
+      "id": "W05",
+      "status": "planned",
+      "document": "research/round-8/LAB-AND-PROMOTION.md"
+    },
+    {
+      "id": "W06",
+      "status": "planned",
+      "document": "research/round-8/LAB-AND-PROMOTION.md"
+    },
+    {
+      "id": "W07",
+      "status": "planned",
+      "document": "research/round-8/LAB-AND-PROMOTION.md"
+    },
+    {
+      "id": "W08",
+      "status": "planned",
+      "document": "research/round-8/LAB-AND-PROMOTION.md"
+    },
+    {
+      "id": "W09",
+      "status": "planned",
+      "document": "research/round-8/LAB-AND-PROMOTION.md"
+    },
+    {
+      "id": "W10",
+      "status": "planned",
+      "document": "research/round-8/LAB-AND-PROMOTION.md"
+    }
+  ],
+  "recommendations": [
+    {
+      "id": "T01",
+      "topic": "Local CLI and independently buildable native projects",
+      "adrs": [
+        "ADR-0001",
+        "ADR-0003",
+        "ADR-0004",
+        "ADR-0020"
+      ],
+      "rounds": [
+        1,
+        2,
+        3
+      ],
+      "decisions": [
+        "D01",
+        "D03",
+        "D04"
+      ],
+      "gates": [
+        "G04",
+        "G05",
+        "G08"
+      ],
+      "workloads": [
+        "W01",
+        "W02"
+      ],
+      "status": "recommendation"
+    },
+    {
+      "id": "T02",
+      "topic": "Semantic mapping and safe adoption",
+      "adrs": [
+        "ADR-0002",
+        "ADR-0005",
+        "ADR-0017"
+      ],
+      "rounds": [
+        1,
+        3,
+        7
+      ],
+      "decisions": [
+        "D02",
+        "D05",
+        "D06"
+      ],
+      "gates": [
+        "G01",
+        "G02",
+        "G03",
+        "G07"
+      ],
+      "workloads": [
+        "W01",
+        "W03",
+        "W07",
+        "W08"
+      ],
+      "status": "recommendation"
+    },
+    {
+      "id": "T03",
+      "topic": "Logical contract authority with supported projection and explicit pins",
+      "adrs": [
+        "ADR-0009",
+        "ADR-0010",
+        "ADR-0011",
+        "ADR-0016"
+      ],
+      "rounds": [
+        2,
+        4,
+        6
+      ],
+      "decisions": [
+        "D07",
+        "D08",
+        "D09"
+      ],
+      "gates": [
+        "G06",
+        "G09"
+      ],
+      "workloads": [
+        "W04",
+        "W05",
+        "W10"
+      ],
+      "status": "recommendation"
+    },
+    {
+      "id": "T04",
+      "topic": "Independent candidate comparison and progressive promotion",
+      "adrs": [
+        "ADR-0006",
+        "ADR-0007",
+        "ADR-0008",
+        "ADR-0012",
+        "ADR-0013",
+        "ADR-0018",
+        "ADR-0019"
+      ],
+      "rounds": [
+        1,
+        2,
+        4,
+        5,
+        6
+      ],
+      "decisions": [
+        "D10"
+      ],
+      "gates": [
+        "G09",
+        "G10"
+      ],
+      "workloads": [
+        "W04",
+        "W05",
+        "W06",
+        "W07",
+        "W10"
+      ],
+      "status": "recommendation"
+    },
+    {
+      "id": "T05",
+      "topic": "Public research, local accessible tooling, optional documentation portal",
+      "adrs": [
+        "ADR-0014",
+        "ADR-0015",
+        "ADR-0020"
+      ],
+      "rounds": [
+        1,
+        5,
+        7
+      ],
+      "decisions": [
+        "D11",
+        "D13"
+      ],
+      "gates": [
+        "G07",
+        "G08"
+      ],
+      "workloads": [
+        "W08"
+      ],
+      "status": "recommendation"
+    },
+    {
+      "id": "T06",
+      "topic": "Human and agent shared diagnostics, no required agent runtime",
+      "adrs": [
+        "ADR-0001",
+        "ADR-0013",
+        "ADR-0020"
+      ],
+      "rounds": [
+        6,
+        7
+      ],
+      "decisions": [
+        "D12",
+        "D14"
+      ],
+      "gates": [
+        "G02",
+        "G06",
+        "G07"
+      ],
+      "workloads": [
+        "W03",
+        "W07",
+        "W08",
+        "W09"
+      ],
+      "status": "recommendation"
+    }
+  ]
+}
