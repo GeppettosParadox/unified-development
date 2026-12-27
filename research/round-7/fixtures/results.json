@@ -1,0 +1,231 @@
+{
+  "checks": {
+    "apply_not_implemented": true,
+    "deterministic": true,
+    "help": true,
+    "human_success": true,
+    "invalid_json": true,
+    "json_success": true,
+    "missing_manifest": true,
+    "missing_role": true,
+    "missing_target": true,
+    "original_restored": true,
+    "outside_root": true,
+    "plan_no_write": true,
+    "stale_digest": true,
+    "unknown_command": true,
+    "unsupported_profile": true,
+    "validate": true,
+    "version": true
+  },
+  "format": 1,
+  "rows": [
+    {
+      "early_scan": {
+        "bytes": 537,
+        "reads": 2
+      },
+      "full_scan": {
+        "bytes": 13719,
+        "reads": 28
+      },
+      "layout": "native-web",
+      "role": "entry",
+      "role_map": {
+        "bytes": 764,
+        "reads": 2
+      }
+    },
+    {
+      "early_scan": {
+        "bytes": 270,
+        "reads": 1
+      },
+      "full_scan": {
+        "bytes": 13719,
+        "reads": 28
+      },
+      "layout": "native-web",
+      "role": "contract",
+      "role_map": {
+        "bytes": 767,
+        "reads": 2
+      }
+    },
+    {
+      "early_scan": {
+        "bytes": 13451,
+        "reads": 27
+      },
+      "full_scan": {
+        "bytes": 13719,
+        "reads": 28
+      },
+      "layout": "native-web",
+      "role": "test",
+      "role_map": {
+        "bytes": 763,
+        "reads": 2
+      }
+    },
+    {
+      "early_scan": {
+        "bytes": 13719,
+        "reads": 28
+      },
+      "full_scan": {
+        "bytes": 13719,
+        "reads": 28
+      },
+      "layout": "native-web",
+      "role": "config",
+      "role_map": {
+        "bytes": 765,
+        "reads": 2
+      }
+    },
+    {
+      "early_scan": {
+        "bytes": 267,
+        "reads": 1
+      },
+      "full_scan": {
+        "bytes": 13719,
+        "reads": 28
+      },
+      "layout": "legacy",
+      "role": "entry",
+      "role_map": {
+        "bytes": 762,
+        "reads": 2
+      }
+    },
+    {
+      "early_scan": {
+        "bytes": 1071,
+        "reads": 4
+      },
+      "full_scan": {
+        "bytes": 13719,
+        "reads": 28
+      },
+      "layout": "legacy",
+      "role": "contract",
+      "role_map": {
+        "bytes": 765,
+        "reads": 2
+      }
+    },
+    {
+      "early_scan": {
+        "bytes": 533,
+        "reads": 2
+      },
+      "full_scan": {
+        "bytes": 13719,
+        "reads": 28
+      },
+      "layout": "legacy",
+      "role": "test",
+      "role_map": {
+        "bytes": 761,
+        "reads": 2
+      }
+    },
+    {
+      "early_scan": {
+        "bytes": 801,
+        "reads": 3
+      },
+      "full_scan": {
+        "bytes": 13719,
+        "reads": 28
+      },
+      "layout": "legacy",
+      "role": "config",
+      "role_map": {
+        "bytes": 763,
+        "reads": 2
+      }
+    },
+    {
+      "early_scan": {
+        "bytes": 803,
+        "reads": 3
+      },
+      "full_scan": {
+        "bytes": 13719,
+        "reads": 28
+      },
+      "layout": "nested",
+      "role": "entry",
+      "role_map": {
+        "bytes": 799,
+        "reads": 2
+      }
+    },
+    {
+      "early_scan": {
+        "bytes": 270,
+        "reads": 1
+      },
+      "full_scan": {
+        "bytes": 13719,
+        "reads": 28
+      },
+      "layout": "nested",
+      "role": "contract",
+      "role_map": {
+        "bytes": 802,
+        "reads": 2
+      }
+    },
+    {
+      "early_scan": {
+        "bytes": 536,
+        "reads": 2
+      },
+      "full_scan": {
+        "bytes": 13719,
+        "reads": 28
+      },
+      "layout": "nested",
+      "role": "test",
+      "role_map": {
+        "bytes": 798,
+        "reads": 2
+      }
+    },
+    {
+      "early_scan": {
+        "bytes": 13719,
+        "reads": 28
+      },
+      "full_scan": {
+        "bytes": 13719,
+        "reads": 28
+      },
+      "layout": "nested",
+      "role": "config",
+      "role_map": {
+        "bytes": 800,
+        "reads": 2
+      }
+    }
+  ],
+  "tasks": 12,
+  "totals": {
+    "early_scan": {
+      "bytes": 45977,
+      "reads": 102
+    },
+    "full_scan": {
+      "bytes": 164628,
+      "reads": 336
+    },
+    "role_map": {
+      "bytes": 9309,
+      "reads": 24
+    }
+  }
+}

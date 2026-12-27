@@ -2,7 +2,7 @@
 
 ## Resume here
 
-Phase 1 and research Rounds 1–5 merged. Round 6 security/governance/evolution research, defensive fixtures and release gate proposal prepared for review. Project A v0.1 specification, workspace topology and supported schema subset pending approval.
+Phase 1 and research Rounds 1–6 merged. Round 7 human and agent developer experience research, semantic discovery and CLI fixtures prepared for review. Project A v0.1 specification, workspace topology and supported schema subset pending approval.
 
 - [x] Two complementary projects and personal-first mission agreed
 - [x] Shared philosophy, necessity-driven flexibility and progressive adoption agreed
@@ -15,6 +15,7 @@ Phase 1 and research Rounds 1–5 merged. Round 6 security/governance/evolution 
 - [x] Round 4 initial contract/data/communication research, narrow local fixtures and v0.1 design proposal
 - [x] Round 5 initial documentary lab pass and exploratory local experiments
 - [x] Round 6 initial security/governance/evolution research and local defensive demonstrations
+- [x] Round 7 initial human and agent developer experience research and local discovery/CLI demonstrations
 - [ ] Production-grade lab/conformance harness and representative reference builds
 - [ ] Finalize workspace topology and first stack profiles
 - [ ] Implement and test Project A v0.1.0
@@ -23,11 +24,11 @@ Phase 1 and research Rounds 1–5 merged. Round 6 security/governance/evolution 
 
 ## Next action
 
-Review [Round 4 synthesis](research/round-4/SYNTHESIS.md), [lifecycle proposal](research/round-4/LIFECYCLE-AND-COMPATIBILITY.md) and [Project A v0.1 specification proposal](projects/development-ecosystem/SPEC-v0.1-PROPOSAL.md). Review [Round 5 synthesis](research/round-5/SYNTHESIS.md) and [lab proposal](research/round-5/LAB-PROPOSAL.md). Next formalize first profiles and CLI contract after review; implement narrow MVP and representative laboratory workloads, validate true TypeScript checking and Windows. Review [Round 6 synthesis](research/round-6/SYNTHESIS.md) and security acceptance proposal. Round 7 human and agent developer experience can proceed alongside MVP; scope and profile approval still pending. No final native tool or profile selected.
+Review [Round 4 synthesis](research/round-4/SYNTHESIS.md), [lifecycle proposal](research/round-4/LIFECYCLE-AND-COMPATIBILITY.md) and [Project A v0.1 specification proposal](projects/development-ecosystem/SPEC-v0.1-PROPOSAL.md). Review [Round 5 synthesis](research/round-5/SYNTHESIS.md) and [lab proposal](research/round-5/LAB-PROPOSAL.md). Next formalize first profiles and CLI contract after review; implement narrow MVP and representative laboratory workloads, validate true TypeScript checking and Windows. Review [Round 6 synthesis](research/round-6/SYNTHESIS.md) and security acceptance proposal. Review [Round 7 synthesis](research/round-7/SYNTHESIS.md) and evaluation protocol. Next: Round 8 cross-domain synthesis and remaining gaps, alongside MVP specification review; scope and profile approval still pending. No final native tool or profile selected.
 
 ## Blockers and open decisions
 
-No production Project A/B implementation has been verified. Rounds 2–6 isolated research demonstrations passed their stated checks, including deliberate negative export, contract, DB and HTTP cases. Canonical schema format and subset, role mapping syntax, dependency profile definitions, CLI interfaces, license, and publication of source documents remain open. Raw prior specification documents have not been published; a summary is retained in this repo.
+No production Project A/B implementation has been verified. Rounds 2–7 isolated research demonstrations passed their stated checks, including deliberate negative export, contract, DB and HTTP cases. Canonical schema format and subset, role mapping syntax, dependency profile definitions, CLI interfaces, license, and publication of source documents remain open. Raw prior specification documents have not been published; a summary is retained in this repo.
 
 ## Development log
 
@@ -44,3 +45,6 @@ No production Project A/B implementation has been verified. Rounds 2–6 isolate
 2026-12-26: Round 5 initial pass: 38 documentary references, proposed measurement/lab protocol, two local fixture types. Two same-host validator runs each had 528 labeled cases agree across generic reference/fixed-schema candidate, 38 deliberate mutant mismatches (not timed), 42 measured workers per run. Synthetic offline npm graph: two direct dependencies, three unique dependency name/version pairs, four edges and one physical leaf copy; SBOM cross-check passed. Raw timings exploratory and narrow; no full conformance, statistically mature benchmark, cross-platform test, full license/security audit, production harness or Project A implementation. Review pending.
 
 2026-12-26: Round 6 initial pass: 57 documentary references, threat model, capability governance, supply chain, migration/recovery and agent isolation proposals. Three disposable local Python fixture scripts, 34 workspace/approval cases, 13 migration and recovery checks and 9 artifact signature/digest/version checks matched expectations (56 total). No real identity/approval, production sandbox, external scan, live migration or durable recovery, Windows, full license/security audit or production implementation. No new accepted ADR. Review pending.
+
+
+2026-12-26: Round 7 initial pass: 59 indexed documentary references (354 cumulative including overlaps); 12 synthetic discovery tasks, 17 CLI checks passed; repeat output matched exactly. Role-map lookup read 9,309 bytes vs 45,977 early scan and 164,628 full scan. No human/agent trial, token/latency benchmark, real repository search comparison, Windows or production implementation. New recommendations remain proposals; review pending.

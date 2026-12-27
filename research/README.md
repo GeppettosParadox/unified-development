@@ -78,3 +78,18 @@ Two local fixture types, two exploratory validator timing runs (528 cases each, 
 - [Fixtures and results](round-6/fixtures/README.md)
 
 Three disposable local scripts, 56 named checks matched expected outcomes (34 workspace and mock approval, 13 SQLite migration/recovery, 9 OpenSSL artifact signature and version checks). No live security audit, agent sandbox or production database operation, actual identity/approval, Windows test or license audit. 295 cumulative indexed entries including overlaps.
+
+
+## Round 7 — Human and agent developer experience
+
+- [Round 7 entry point](round-7/README.md)
+- [Synthesis](round-7/SYNTHESIS.md)
+- [Developer experience](round-7/DEVELOPER-EXPERIENCE.md)
+- [Project information architecture](round-7/PROJECT-INFORMATION-ARCHITECTURE.md)
+- [CLI interaction](round-7/CLI-INTERACTION.md)
+- [Agent interoperability](round-7/AGENT-INTEROPERABILITY.md)
+- [Evaluation protocol](round-7/EVALUATION-PROTOCOL.md)
+- [59-document source index](round-7/SOURCE-INDEX.json)
+- [Fixtures and raw results](round-7/fixtures/README.md)
+
+12 synthetic role discovery tasks completed across three layouts, 17 CLI checks passed, repeat results identical. No actual human or agent experiment, token/runtime latency benchmark, real repository or Windows validation. 354 cumulative indexed entries including overlaps.
