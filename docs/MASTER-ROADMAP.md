@@ -5,12 +5,12 @@ No delivery dates are commitments; scope and evidence determine progression.
 | Phase | Deliverable | Status |
 | --- | --- | --- |
 | 1 | Foundation, constitution, charters, decisions | Merged |
-| 2 | Foundational research and workspace topology | Rounds 1–7 merged, Round 8 blueprint prepared; topology pending |
+| 2 | Foundational research and workspace topology | Rounds 1–8 merged; reconciliation and first preview prepared |
 | 3 | Canonical schema and lifecycle specification | Round 4 research merged; specification approval pending |
-| 4 | Project A prototype: init/create/inspect/validate/status | Pending |
+| 4 | Project A prototype: init/create/inspect/validate/status | Read-only preview tested; apply/native profiles pending |
 | 5 | Usability testing and lightweight dashboard | Pending |
-| 6 | Conventional reference builds and repeatable benchmarks | Round 5 exploratory fixtures; representative reference pending |
-| 7 | Project B conformance harness and first candidate | Round 5 lab proposal; production harness pending |
+| 6 | Conventional reference builds and repeatable benchmarks | Independent customer shape oracle prepared; representative reference pending |
+| 7 | Project B conformance harness and first candidate | Independent fixture oracle prepared; engine candidate pending |
 | 8 | Adopt validated improvements into versioned profiles | Pending |
 
 Cross-cutting: dependency architecture, adapters, security, diagnostics, public documentation and contribution guide.
@@ -26,7 +26,7 @@ First usable delivery: Project A v0.1.0. Research is time-boxed for initial deci
 5. Laboratory and benchmark implementation (initial pass merged; representative benchmarks and lab implementation pending).
 6. Security, governance and evolution (initial pass merged; implementation/security review pending).
 7. Human and agent developer experience (initial pass merged; human/agent trials pending).
-8. Cross-domain synthesis and remaining gaps (blueprint prepared; decisions pending owner review).
+8. Cross-domain synthesis and remaining gaps (merged; reconciled initial stack and priorities).
 
 This research roadmap is provisional; the first usable delivery need not wait for all eight rounds. See [Round 2](../research/round-2/README.md), [Round 3](../research/round-3/README.md), [Round 4](../research/round-4/README.md) and [Project A v0.1 proposal](../projects/development-ecosystem/SPEC-v0.1-PROPOSAL.md).
 
@@ -39,3 +39,6 @@ See [Round 7](../research/round-7/README.md) for semantic role discovery, CLI in
 
 
 See [Round 8 master blueprint](../research/round-8/README.md) and [proposed delivery roadmap](../research/round-8/DELIVERY-ROADMAP.md). Initial research pass is ready for review. M0 review, then M1 safe static workflow and M2 native TS/source export, followed by dogfooding and release gates. No production implementation or approved new ADR yet.
+
+
+Current development sequence: [reconciliation](implementation/RECONCILIATION.md) and [first slice report](implementation/FIRST-SLICE-REPORT.md). Project A remains optional workspace tooling; B standalone data toolkit starts with contract validation/type projection, then transport, optional state and persistence research. The independent customer reference and engine package can progress in parallel with A. Actual tsc, Windows, safe apply and full-stack dependencies remain open; no npm publishing or public portal yet.
