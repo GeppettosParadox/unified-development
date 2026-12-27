@@ -93,3 +93,20 @@ Three disposable local scripts, 56 named checks matched expected outcomes (34 wo
 - [Fixtures and raw results](round-7/fixtures/README.md)
 
 12 synthetic role discovery tasks completed across three layouts, 17 CLI checks passed, repeat results identical. No actual human or agent experiment, token/runtime latency benchmark, real repository or Windows validation. 354 cumulative indexed entries including overlaps.
+
+
+## Round 8 — Architectural synthesis and implementation blueprint
+
+- [Round 8 entry point](round-8/README.md)
+- [Master synthesis](round-8/MASTER-SYNTHESIS.md)
+- [Architecture blueprint](round-8/ARCHITECTURE-BLUEPRINT.md)
+- [Project A v0.1 proposal](round-8/PROJECT-A-v0.1.md)
+- [Contract lifecycle](round-8/CONTRACT-LIFECYCLE.md)
+- [Project B blueprint](round-8/PROJECT-B.md)
+- [Lab and promotion](round-8/LAB-AND-PROMOTION.md)
+- [17 consolidation opportunities](round-8/OPPORTUNITIES.md)
+- [Delivery roadmap](round-8/DELIVERY-ROADMAP.md)
+- [Decisions and risks](round-8/DECISIONS-AND-RISKS.md)
+- [Traceability](round-8/EVIDENCE-TRACEABILITY.md) and [document verification](round-8/verification/README.md)
+
+No new external source entries. Seven indexes total 354 entries, 334 distinct literal URL strings (not unique publications). 14 proposed decisions, 10 unverified gates, 10 planned workloads; 28 document links checked. Document integrity pass, not runtime verification. Owner approval of the first implementation decisions remains pending.

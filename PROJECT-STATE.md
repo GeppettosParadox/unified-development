@@ -2,7 +2,7 @@
 
 ## Resume here
 
-Phase 1 and research Rounds 1–6 merged. Round 7 human and agent developer experience research, semantic discovery and CLI fixtures prepared for review. Project A v0.1 specification, workspace topology and supported schema subset pending approval.
+Phase 1 and research Rounds 1–7 merged. Round 8 master synthesis and architectural blueprint prepared for review. Initial research cycle complete at proposal level; Project A v0.1 implementation scope, topology, profiles, package manager and supported contract subset pending approval.
 
 - [x] Two complementary projects and personal-first mission agreed
 - [x] Shared philosophy, necessity-driven flexibility and progressive adoption agreed
@@ -16,6 +16,8 @@ Phase 1 and research Rounds 1–6 merged. Round 7 human and agent developer expe
 - [x] Round 5 initial documentary lab pass and exploratory local experiments
 - [x] Round 6 initial security/governance/evolution research and local defensive demonstrations
 - [x] Round 7 initial human and agent developer experience research and local discovery/CLI demonstrations
+- [x] Round 8 cross-domain synthesis, master blueprint and implementation proposals (document verification only)
+- [ ] Owner review and approve first implementation decisions
 - [ ] Production-grade lab/conformance harness and representative reference builds
 - [ ] Finalize workspace topology and first stack profiles
 - [ ] Implement and test Project A v0.1.0
@@ -24,7 +26,7 @@ Phase 1 and research Rounds 1–6 merged. Round 7 human and agent developer expe
 
 ## Next action
 
-Review [Round 4 synthesis](research/round-4/SYNTHESIS.md), [lifecycle proposal](research/round-4/LIFECYCLE-AND-COMPATIBILITY.md) and [Project A v0.1 specification proposal](projects/development-ecosystem/SPEC-v0.1-PROPOSAL.md). Review [Round 5 synthesis](research/round-5/SYNTHESIS.md) and [lab proposal](research/round-5/LAB-PROPOSAL.md). Next formalize first profiles and CLI contract after review; implement narrow MVP and representative laboratory workloads, validate true TypeScript checking and Windows. Review [Round 6 synthesis](research/round-6/SYNTHESIS.md) and security acceptance proposal. Review [Round 7 synthesis](research/round-7/SYNTHESIS.md) and evaluation protocol. Next: Round 8 cross-domain synthesis and remaining gaps, alongside MVP specification review; scope and profile approval still pending. No final native tool or profile selected.
+Review [Round 8 entry point](research/round-8/README.md), [master synthesis](research/round-8/MASTER-SYNTHESIS.md), [architecture](research/round-8/ARCHITECTURE-BLUEPRINT.md), [Project A first release proposal](research/round-8/PROJECT-A-v0.1.md) and [decision register](research/round-8/DECISIONS-AND-RISKS.md). Approve/refine M0 choices before coding. Then start M1 safe static workflow, followed by M2 native TS and source export. Project B and the lab have separate milestones. No need to complete all future research before personal use. Previous proposals remain unapproved; no new accepted ADR. See [delivery roadmap](research/round-8/DELIVERY-ROADMAP.md) for gates.
 
 ## Blockers and open decisions
 
@@ -48,3 +50,6 @@ No production Project A/B implementation has been verified. Rounds 2–7 isolate
 
 
 2026-12-26: Round 7 initial pass: 59 indexed documentary references (354 cumulative including overlaps); 12 synthetic discovery tasks, 17 CLI checks passed; repeat output matched exactly. Role-map lookup read 9,309 bytes vs 45,977 early scan and 164,628 full scan. No human/agent trial, token/latency benchmark, real repository search comparison, Windows or production implementation. New recommendations remain proposals; review pending.
+
+
+2026-12-26: Round 8 synthesis prepared: seven merged rounds' indexes verified, 354 entries / 334 literal distinct URL strings (not distinct publications), 14 proposed decision records, 10 unverified gates, 10 planned workloads, 6 evidence trace recommendations, 28 relative document links verified. 17 consolidation opportunities and candidate blueprints for A/B/lab; no extra sources, new runtime experiments, actual architecture approval, implementation or production release. Document verifier passed on local staged retrieved files. M0 owner review next.
