@@ -1,0 +1,142 @@
+{
+  "cases": 26,
+  "cases_sha256": "38fc50f9a4360bc83d47b11c15113ea440df24fdfc1de7e65d677ed2b4b63bdb",
+  "failures": [],
+  "passed": 26,
+  "results": [
+    {
+      "actual": true,
+      "expected": true,
+      "id": "minimal"
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "id": "note-null"
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "id": "note-empty"
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "id": "note-text"
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "id": "alternate-status"
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "id": "inactive"
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "id": "id-boundary"
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "id": "name-unicode-boundary"
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "id": "note-boundary"
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "id": "missing-id"
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "id": "missing-name"
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "id": "missing-status"
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "id": "id-empty"
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "id": "id-too-long"
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "id": "id-numeric"
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "id": "name-empty"
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "id": "name-null"
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "id": "name-too-long"
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "id": "status-unknown"
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "id": "status-number"
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "id": "unknown-private"
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "id": "note-object"
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "id": "note-too-long"
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "id": "array"
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "id": "null"
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "id": "prototype-key"
+    }
+  ],
+  "schema_sha256": "589084159a4f8be248f21b1c0a824ce7234cd73d74b736bb4395f36b0fc0a0aa",
+  "scope": "fixture-only validation reference",
+  "validator": "jsonschema Draft202012Validator",
+  "version": "4.26.0"
+}

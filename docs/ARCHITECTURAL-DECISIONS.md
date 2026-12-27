@@ -29,3 +29,8 @@ Status: foundation draft capturing conversation agreements. Technical mechanisms
 ## Decision rules
 
 New architecture choices should document problem, context, alternatives, trade-offs, evidence, status and consequences. The narrow MVP may omit deferred features without rejecting the vision.
+
+
+## Post-research implementation direction (owner agreed)
+
+See [reconciliation](implementation/RECONCILIATION.md). React/TypeScript/Node/npm; synthetic customer reference; SQLite initially and PostgreSQL later; standalone modular npm toolkit plus optional Project A workspace CLI. Project B's first useful toolkit focuses on data contracts, validation, type projection and typed communication; server state and compiler alternatives are later experiments. These selection decisions are recorded here without changing the original ADR identifiers/statuses (detailed schema, descriptor, harness and reference mechanisms remain proposed). Individual package versions, release license and promotion require separate verification/approval.

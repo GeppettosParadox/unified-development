@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 32},
+    "name": {"type": "string", "minLength": 1, "maxLength": 80},
+    "status": {"type": "string", "enum": ["active", "pending", "inactive"]},
+    "note": {"type": ["string", "null"], "maxLength": 160}
+  },
+  "required": ["id", "name", "status"],
+  "additionalProperties": false
+}
