@@ -2,7 +2,7 @@
 
 A modular development ecosystem and foundational engineering research initiative.
 
-**Status:** initial research and M0 merged; M1 functional Linux static CLI alpha proposed for review; independent lab fixture retained; no production release yet.
+**Status:** initial research and M0 merged; M1 merged; M2 Linux native React/TS and source export alpha proposed for review; independent lab fixture retained; no production release yet.
 
 ## Two complementary projects
 
@@ -20,6 +20,7 @@ Project A remains useful independently of experimental results. Project B evalua
 - [Round 8 master blueprint (historical proposal)](research/round-8/README.md)
 - [Post-research implementation reconciliation](docs/implementation/RECONCILIATION.md)
 - [CLI local alpha](projects/development-ecosystem/cli/README.md)
+- [M2 implementation and test report](docs/implementation/M2-REPORT.md)
 - [M1 implementation and test report](docs/implementation/M1-REPORT.md)
 - [Independent laboratory](lab/README.md)
 - [Research methodology](research/RESEARCH-METHODOLOGY.md)
