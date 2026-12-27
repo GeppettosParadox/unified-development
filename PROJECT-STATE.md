@@ -1,8 +1,8 @@
-# Project state — 2026-12-26
+# Project state — 2026-12-27
 
 ## Resume here
 
-Phase 1 and research Rounds 1–8 merged. Owner agreed to proceed with React/TypeScript/Node/npm, customer reference app and SQLite first, PostgreSQL later, modular npm toolkit and optional workspace CLI. Post-research reconciliation and first read-only CLI/lab foundation prepared on a review branch. No production implementation or release yet.
+Phase 1 and research Rounds 1–8 merged. Owner agreed to proceed with React/TypeScript/Node/npm, customer reference app and SQLite first, PostgreSQL later, modular npm toolkit and optional workspace CLI. Post-research reconciliation and first read-only CLI/lab foundation merged (PR #13). M1 local Linux static workflow tested and proposed for review. No production implementation or release yet.
 
 - [x] Two complementary projects and personal-first mission agreed
 - [x] Shared philosophy, necessity-driven flexibility and progressive adoption agreed
@@ -19,7 +19,9 @@ Phase 1 and research Rounds 1–8 merged. Owner agreed to proceed with React/Typ
 - [x] Round 8 cross-domain synthesis, master blueprint and implementation proposals (document verification only)
 - [x] Owner approved initial stack/reference/distribution direction; detailed mechanisms still subject to gates
 - [x] First CLI plan/metadata preview and independent customer fixture oracle (Linux local tests)
-- [ ] Merge first development slice after review
+- [x] Merge first development slice after review
+- [x] M1 local Linux reviewed static generation, registration, and recovery tests
+- [ ] Review and merge M1; native compiler and Windows gates remain open
 - [ ] Production-grade lab/conformance harness and representative reference builds
 - [ ] Finalize workspace topology and first stack profiles
 - [ ] Implement and test Project A v0.1.0
@@ -28,11 +30,11 @@ Phase 1 and research Rounds 1–8 merged. Owner agreed to proceed with React/Typ
 
 ## Next action
 
-Review [post-research reconciliation](docs/implementation/RECONCILIATION.md), [first slice report](docs/implementation/FIRST-SLICE-REPORT.md), [CLI preview](projects/development-ecosystem/cli/README.md) and [laboratory foundation](lab/README.md). Next: actual tsc/native dependency availability, safe apply and member transaction, Windows and native independent export. Build conventional full-stack retrieval reference when exact dependencies can be installed and pinned. Project B standalone contract package starts against independent labeled workload, separate from A. No npm release before licensing and gates. No dashboard publication yet.
+Review [post-research reconciliation](docs/implementation/RECONCILIATION.md), [first slice report](docs/implementation/FIRST-SLICE-REPORT.md), [CLI preview](projects/development-ecosystem/cli/README.md) and [laboratory foundation](lab/README.md). See [M1 report](docs/implementation/M1-REPORT.md). Next: review M1, actual tsc/native dependency availability, Windows writes and native independent export. Build conventional full-stack retrieval reference when exact dependencies can be installed and pinned. Project B standalone contract package starts against independent labeled workload, separate from A. No npm release before licensing and gates. No dashboard publication yet.
 
 ## Blockers and open decisions
 
-No production Project A/B implementation has been verified. Rounds 2–7 isolated research demonstrations passed their stated checks, including deliberate negative export, contract, DB and HTTP cases. Canonical schema format and subset, role mapping syntax, dependency profile definitions, CLI interfaces, license, and publication of source documents remain open. Raw prior specification documents have not been published; a summary is retained in this repo.
+M1 Linux static workflow verified locally, not production-ready. No production Project A/B implementation has been verified. Rounds 2–7 isolated research demonstrations passed their stated checks, including deliberate negative export, contract, DB and HTTP cases. Canonical schema format and subset, role mapping syntax, dependency profile definitions, CLI interfaces, license, and publication of source documents remain open. Raw prior specification documents have not been published; a summary is retained in this repo.
 
 ## Development log
 
@@ -58,3 +60,5 @@ No production Project A/B implementation has been verified. Rounds 2–7 isolate
 
 
 2026-12-26: Post-research M0 reconciliation and first development slice: 19 Node CLI tests passed on Linux (type stripping, not actual tsc), 26 customer JSON output cases matched independent Python jsonschema 4.26.0 oracle, repeated oracle output identical. Node v24.24.0/npm 11.21.3; tsc unavailable, no external dependencies installed. Read-only init/create plans and descriptor metadata inspection/validation/status, no apply or membership mutation, contract admission, real app, engine, Windows or performance measurement. Reference stack and independent scenarios planned; implementation gates pending. Review branch only.
+
+2026-12-27: M1 local Linux alpha: 38/38 Node test groups passed, 26/26 independent customer oracle cases reproduced byte-identically. Reviewed static init/create/register, explicit membership, staged manifest and manual recovery; no Windows/macOS writes, tsc, React/native build, actual export, engine or performance benchmark. Proposed for owner review; next M2 native tooling and independent source export.

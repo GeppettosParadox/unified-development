@@ -5,9 +5,9 @@ No delivery dates are commitments; scope and evidence determine progression.
 | Phase | Deliverable | Status |
 | --- | --- | --- |
 | 1 | Foundation, constitution, charters, decisions | Merged |
-| 2 | Foundational research and workspace topology | Rounds 1–8 merged; reconciliation and first preview prepared |
+| 2 | Foundational research and workspace topology | Rounds 1–8 and M0 merged; M1 Linux alpha proposed |
 | 3 | Canonical schema and lifecycle specification | Round 4 research merged; specification approval pending |
-| 4 | Project A prototype: init/create/inspect/validate/status | Read-only preview tested; apply/native profiles pending |
+| 4 | Project A prototype: init/create/inspect/validate/status | M1 static init/create/register/inspection tested on Linux; review and native profiles pending |
 | 5 | Usability testing and lightweight dashboard | Pending |
 | 6 | Conventional reference builds and repeatable benchmarks | Independent customer shape oracle prepared; representative reference pending |
 | 7 | Project B conformance harness and first candidate | Independent fixture oracle prepared; engine candidate pending |
@@ -38,7 +38,7 @@ See [Round 6](../research/round-6/README.md) for the threat model, proposed rele
 See [Round 7](../research/round-7/README.md) for semantic role discovery, CLI interaction, agent interoperability and proposed usability evaluation.
 
 
-See [Round 8 master blueprint](../research/round-8/README.md) and [proposed delivery roadmap](../research/round-8/DELIVERY-ROADMAP.md). Initial research pass is ready for review. M0 review, then M1 safe static workflow and M2 native TS/source export, followed by dogfooding and release gates. No production implementation or approved new ADR yet.
+See [Round 8 master blueprint](../research/round-8/README.md) and [proposed delivery roadmap](../research/round-8/DELIVERY-ROADMAP.md). Initial research pass is ready for review. M0 merged, M1 safe static workflow tested locally and proposed for review, then M2 native TS/source export, followed by dogfooding and release gates. No production implementation or approved new ADR yet.
 
 
-Current development sequence: [reconciliation](implementation/RECONCILIATION.md) and [first slice report](implementation/FIRST-SLICE-REPORT.md). Project A remains optional workspace tooling; B standalone data toolkit starts with contract validation/type projection, then transport, optional state and persistence research. The independent customer reference and engine package can progress in parallel with A. Actual tsc, Windows, safe apply and full-stack dependencies remain open; no npm publishing or public portal yet.
+Current development sequence: [reconciliation](implementation/RECONCILIATION.md) and [first slice report](implementation/FIRST-SLICE-REPORT.md). Project A remains optional workspace tooling; B standalone data toolkit starts with contract validation/type projection, then transport, optional state and persistence research. The independent customer reference and engine package can progress in parallel with A. [M1 report](implementation/M1-REPORT.md): Linux-only safe static apply within documented trusted-directory model. Actual tsc, Windows, independent source export and full-stack dependencies remain open; no npm publishing or public portal yet.

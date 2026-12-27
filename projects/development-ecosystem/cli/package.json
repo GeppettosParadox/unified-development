@@ -1,6 +1,6 @@
 {
   "name": "unified-development-cli-preview",
-  "version": "0.0.1",
+  "version": "0.0.2-alpha",
   "private": true,
   "type": "module",
   "engines": { "node": ">=24 <25" },
