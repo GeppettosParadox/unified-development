@@ -1,0 +1,105 @@
+import { createHash } from 'node:crypto';
+import { lstatSync, openSync, fstatSync, readSync, closeSync, constants } from 'node:fs';
+
+export type Dict = Record<string, unknown>;
+export type Result = { code: string; detail: string; data?: unknown };
+export class Failure extends Error {
+  code: string; exit: number;
+  constructor(code: string, exit: number, detail: string) { super(detail); this.code = code; this.exit = exit; }
+}
+export function fail(code: string, exit: number, detail: string): never { throw new Failure(code, exit, detail); }
+export const plain = (x: unknown): x is Dict => x !== null && typeof x === 'object' && !Array.isArray(x);
+export const id = (x: unknown): x is string => typeof x === 'string' && /^[a-z][a-z0-9-]{0,47}$/.test(x) && !/^(con|prn|aux|nul|com[0-9]|lpt[0-9])$/.test(x);
+export const relative = (x: unknown): x is string => typeof x === 'string' && x.length <= 200 && x.split('/').every(p => /^[A-Za-z0-9_][A-Za-z0-9_.-]*$/.test(p) && !p.endsWith('.') && !/^(con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\.|$)/i.test(p));
+const MODE = ['prototype', 'draft', 'production'];
+const CAP = ['static-web'];
+const MAX = 65536;
+export const canonical = (x: unknown): string => JSON.stringify(x, null, 2) + '\n';
+export const hash = (x: unknown): string => createHash('sha256').update(canonical(x)).digest('hex');
+
+function exact(x: Dict, keys: string[]): void {
+  if (Object.keys(x).some(k => !keys.includes(k)) || keys.some(k => !Object.hasOwn(x,k))) fail('CONFIG_FIELDS',2,'Unexpected or missing descriptor fields.');
+}
+// Strict JSON scanner rejects duplicate keys (including escaped equivalents) and excessive nesting.
+// Native JSON.parse remains responsible for token/value semantics.
+function strictJson(s: string): unknown {
+  let i = 0;
+  const ws = () => { while (i < s.length && /[ \r\n\t]/.test(s[i])) i++; };
+  const str = (): string => {
+    const start = i++;
+    while (i < s.length) {
+      const c=s[i++];
+      if (c === '\\') { i++; continue; }
+      if (c === '"') return JSON.parse(s.slice(start,i));
+    }
+    return fail('CONFIG_JSON',2,'Unterminated JSON string.');
+  };
+  const value = (depth: number): void => {
+    if(depth>32) fail('CONFIG_DEPTH',2,'Descriptor nesting limit exceeded.');
+    ws();
+    if(s[i]==='"') { str(); return; }
+    if(s[i]==='{') {
+      i++; ws(); const keys=new Set<string>();
+      if(s[i]==='}') {i++; return;}
+      for (;;) {
+        ws(); if(s[i]!=='"') fail('CONFIG_JSON',2,'Expected object key.');
+        const key=str(); if(keys.has(key)) fail('CONFIG_DUPLICATE',2,'Duplicate object key.'); keys.add(key);
+        ws(); if(s[i++]!==':') fail('CONFIG_JSON',2,'Expected colon.'); value(depth+1);
+        ws(); const sep=s[i++]; if(sep==='}')return; if(sep!==',')fail('CONFIG_JSON',2,'Expected object separator.');
+      }
+    }
+    if(s[i]==='[') {i++;ws();if(s[i]===']'){i++;return;}for(;;){value(depth+1);ws();const sep=s[i++];if(sep===']')return;if(sep!==',')fail('CONFIG_JSON',2,'Expected array separator.');}}
+    const m=/^(?:true|false|null|-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)/.exec(s.slice(i));
+    if(!m) fail('CONFIG_JSON',2,'Malformed JSON value.');
+    i+=m![0].length;
+  };
+  try {value(0); ws(); if(i!==s.length) fail('CONFIG_JSON',2,'Trailing JSON content.'); return JSON.parse(s);}
+  catch(e){if(e instanceof Failure)throw e;return fail('CONFIG_JSON',2,'Malformed JSON.');}
+}
+
+export function readDescriptorBytes(path: string): Buffer {
+  const st=lstatSync(path);
+  if(st.isSymbolicLink() || !st.isFile() || st.nlink !== 1) fail('DESCRIPTOR_UNSAFE',1,'Descriptor must be a regular file.');
+  if(st.size>MAX) fail('CONFIG_SIZE',2,'Descriptor exceeds byte limit.');
+  const fd=openSync(path,constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0));
+  try {
+    const current=fstatSync(fd);
+    if(!current.isFile() || current.size>MAX || current.nlink !== 1 || current.dev !== st.dev || current.ino !== st.ino) fail('DESCRIPTOR_UNSAFE',1,'Descriptor changed or is not a bounded regular file.');
+    const buf=Buffer.alloc(MAX+1); let n=0;
+    while(n<=MAX) {const read=readSync(fd,buf,n,buf.length-n,null);if(!read)break;n+=read;}
+    if(n>MAX) fail('CONFIG_SIZE',2,'Descriptor exceeds byte limit.');
+    return buf.subarray(0,n);
+  } finally {closeSync(fd);}
+}
+export function readDescriptor(path: string): unknown {
+  const bytes=readDescriptorBytes(path);
+  let raw: string;
+  try {raw=new TextDecoder('utf-8',{fatal:true}).decode(bytes);}catch{return fail('CONFIG_ENCODING',2,'Descriptor is not UTF-8.');}
+  return strictJson(raw);
+}
+export function validateDescriptor(x: unknown, kind: string): Dict {
+  if(!plain(x)) return fail('CONFIG_SHAPE',2,'Descriptor must be an object.');
+  if(x.manifestVersion!==1)fail('CONFIG_VERSION',2,'Unsupported descriptor version.');
+  if(kind==='workspace'){
+    exact(x,['manifestVersion','workspaceId','projectsRoot','members']);
+    if(!id(x.workspaceId)||!relative(x.projectsRoot)||!Array.isArray(x.members))fail('CONFIG_SHAPE',2,'Invalid workspace descriptor.');
+    const ids=new Set(), paths=new Set();
+    for(const m of x.members as unknown[]){
+      if(!plain(m))fail('CONFIG_SHAPE',2,'Invalid member.');
+      const obj=m as Dict; exact(obj,['projectId','path']);
+      if(!id(obj.projectId)||!relative(obj.path)||!(obj.path as string).startsWith((x.projectsRoot as string)+'/'))fail('CONFIG_SHAPE',2,'Invalid member identity or path.');
+      const lower=(obj.path as string).toLowerCase();
+      if(ids.has(obj.projectId)||paths.has(lower))fail('CONFIG_COLLISION',1,'Duplicate member identity or path.');
+      ids.add(obj.projectId);paths.add(lower);
+    }
+  } else {
+    exact(x,['manifestVersion','projectId','profileId','profileRevision','roles','capabilities','mode','contractPins']);
+    if(!id(x.projectId)||x.profileId!=='static-web'||x.profileRevision!==0||!plain(x.roles)||!Array.isArray(x.capabilities)||x.capabilities.length!==1||!CAP.includes(x.capabilities[0])||!MODE.includes(x.mode as string)||!Array.isArray(x.contractPins))fail('CONFIG_SHAPE',2,'Invalid or unsupported project descriptor.');
+    const roles=x.roles as Dict; exact(roles,['entry']);
+    if(!relative(roles.entry)||!(roles.entry as string).endsWith('.html'))fail('ROLE_PATH',1,'Entry role requires a project-relative HTML path.');
+    if(x.contractPins.length!==0)fail('PIN_UNSUPPORTED',1,'Contract pin verification is not implemented.');
+    if(x.mode==='production')fail('PRODUCTION_UNSUPPORTED',1,'Production admission is not implemented.');
+  }
+  return x;
+}
+export function exists(p:string):boolean {try{lstatSync(p);return true;}catch(e){if((e as NodeJS.ErrnoException).code==='ENOENT')return false;throw e;}}
