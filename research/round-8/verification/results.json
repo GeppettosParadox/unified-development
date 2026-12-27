@@ -1,0 +1,24 @@
+{
+  "accepted_adr_count": 16,
+  "decision_records": 14,
+  "distinct_literal_urls": 334,
+  "duplicate_occurrences": 20,
+  "indexed_entries": 354,
+  "planned_workloads": 10,
+  "proposed_adr_count": 4,
+  "recommendation_records": 6,
+  "relative_document_links_checked": 28,
+  "repeated_url_groups": 18,
+  "scope": "documentation integrity only",
+  "source_entries": [
+    41,
+    63,
+    47,
+    49,
+    38,
+    57,
+    59
+  ],
+  "status": "pass",
+  "unverified_gate_records": 10
+}
