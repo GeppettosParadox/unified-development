@@ -1,8 +1,8 @@
-# Project state — 2026-12-27
+# Project state — 2026-12-28
 
 ## Resume here
 
-Phase 1 and research Rounds 1–8 merged. Owner agreed to proceed with React/TypeScript/Node/npm, customer reference app and SQLite first, PostgreSQL later, modular npm toolkit and optional workspace CLI. Post-research reconciliation and first read-only CLI/lab foundation merged (PR #13). M1 local Linux static workflow merged (PR #14); M2 native React/TypeScript and source export tested locally and proposed for review. No production implementation or release yet.
+Phase 1 and research Rounds 1–8 merged. Owner agreed to proceed with React/TypeScript/Node/npm, customer reference app and SQLite first, PostgreSQL later, modular npm toolkit and optional workspace CLI. Post-research reconciliation and first read-only CLI/lab foundation merged (PR #13). M1 local Linux static workflow merged (PR #14); M2 native React/TypeScript and source export tested on Linux and merged (PR #15); Windows writer/platform and owner trial remain open. No production implementation or release yet.
 
 - [x] Two complementary projects and personal-first mission agreed
 - [x] Shared philosophy, necessity-driven flexibility and progressive adoption agreed
@@ -23,7 +23,10 @@ Phase 1 and research Rounds 1–8 merged. Owner agreed to proceed with React/Typ
 - [x] M1 local Linux reviewed static generation, registration, and recovery tests
 - [x] Review and merge M1 (PR #14)
 - [x] M2 Linux typed profile, tsc, native build, independent source export, static/React browser smoke
-- [ ] Review M2; Windows writer/platform and owner dogfood gates remain open
+- [x] Review and merge M2 (PR #15; Linux alpha, not cross-platform acceptance)
+- [x] Supplementary discussion synthesis and proposed owner pilot prepared
+- [ ] Windows native filesystem verification and writer design
+- [ ] M3 owner dogfood trial and review
 - [ ] Production-grade lab/conformance harness and representative reference builds
 - [ ] Finalize workspace topology and first stack profiles
 - [ ] Implement and test Project A v0.1.0
@@ -32,7 +35,7 @@ Phase 1 and research Rounds 1–8 merged. Owner agreed to proceed with React/Typ
 
 ## Next action
 
-Review [post-research reconciliation](docs/implementation/RECONCILIATION.md), [first slice report](docs/implementation/FIRST-SLICE-REPORT.md), [CLI preview](projects/development-ecosystem/cli/README.md) and [laboratory foundation](lab/README.md). See [M1 report](docs/implementation/M1-REPORT.md). See [M2 report](docs/implementation/M2-REPORT.md). Next: review M2, Windows native filesystem verification/writer design, M3 owner trial; independent full-stack reference and Project B contract work remain separate. Build conventional full-stack retrieval reference when exact dependencies can be installed and pinned. Project B standalone contract package starts against independent labeled workload, separate from A. No npm release before licensing and gates. No dashboard publication yet.
+Review [post-research reconciliation](docs/implementation/RECONCILIATION.md), [first slice report](docs/implementation/FIRST-SLICE-REPORT.md), [CLI preview](projects/development-ecosystem/cli/README.md) and [laboratory foundation](lab/README.md). See [M1 report](docs/implementation/M1-REPORT.md). See [M2 report](docs/implementation/M2-REPORT.md). Next: [first-use pilot guide](docs/implementation/M3-OWNER-PILOT.md) (Windows plans only; Linux native full trial), Windows native filesystem verification/writer design, M3 owner trial; independent full-stack reference and Project B contract work remain separate. Build conventional full-stack retrieval reference when exact dependencies can be installed and pinned. Project B standalone contract package starts against independent labeled workload, separate from A. No npm release before licensing and gates. No dashboard publication yet. [Supplementary synthesis](research/supplementary/HUMAN-CENTRIC-ENGINEERING.md) and [verification/interface proposals](research/supplementary/VERIFICATION-AND-INTERFACE-FOUNDATIONS.md) preserve the discussion without adding a project, changing accepted ADRs or expanding the immediate roadmap.
 
 ## Blockers and open decisions
 
@@ -66,3 +69,5 @@ M1 merged and M2 Linux native workflow verified locally, not production-ready. N
 2026-12-27: M1 local Linux alpha: 38/38 Node test groups passed, 26/26 independent customer oracle cases reproduced byte-identically. Reviewed static init/create/register, explicit membership, staged manifest and manual recovery; no Windows/macOS writes, tsc, React/native build, actual export, engine or performance benchmark. Proposed for owner review; next M2 native tooling and independent source export.
 
 2026-12-27: M2 Linux alpha: 49/49 CLI grouped tests passed; actual tsc 5.9.3 CLI and React profile, intentional TS2322 negative, Vite 8.4.6 native build, reviewed allowlist export and fresh offline npm ci/build after source removed, HTTP preview and Chromium static/React heading smoke. 26/26 independent customer oracle byte-identical. Initial Vite 7.3.1 advisory audit failed; repinned and audited final locks with zero reported advisories. Windows/macOS writes blocked, no native Windows test, arbitrary export closure, production certification or Project B engine; M2 review pending.
+
+2026-12-28: M2 merge verified (PR #15), supplementary design/engineering discussion distilled into developer-owned AI-independent workflow, human maintainability/reversibility, knowledge handoff/reintegration, evidence-driven interaction verification and optional interface research. Proposed first-use guide distinguishes Windows read-only plans from Linux writes. Documentation-only change, no new tests, dependencies, accepted ADR, release or roadmap expansion; user trial not yet run.
