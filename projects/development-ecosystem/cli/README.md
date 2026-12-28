@@ -4,6 +4,8 @@ M2 adds the pinned React/TypeScript profile and independent source export to M1.
 
 ## Try it
 
+Start with the [first-use owner pilot](../../../docs/implementation/M3-OWNER-PILOT.md) for Windows PowerShell read-only plans and the separate Linux generate/build/export exercise. Native Windows writes remain deliberately blocked.
+
 Use an absolute path to the checked-out CLI, and run these commands from an empty, disposable directory outside the repository. Replace the path and each DIGEST with the value shown in the corresponding reviewed plan. Do not blindly pipe a plan into apply.
 
 ```sh
