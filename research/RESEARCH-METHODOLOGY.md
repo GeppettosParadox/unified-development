@@ -23,3 +23,7 @@ Pin reference versions, commands, environment, datasets, workloads, architecture
 ## Report template
 
 Hypothesis; existing solutions; requirements; implementation; test coverage; measurements and reproducibility; trade-offs; limitations; security; maintenance/license review; recommendation. Publish failures as well as successes; do not infer market demand or universal superiority from a single experiment.
+
+## Supplementary observations
+
+[Developer-owned human-centric engineering](supplementary/HUMAN-CENTRIC-ENGINEERING.md) and [verification/interface foundations](supplementary/VERIFICATION-AND-INTERFACE-FOUNDATIONS.md) are later discussion syntheses, not a ninth research round or adopted standards. Distinguish user intent, executable evidence, human review, and subjective style/real usability. Test manual and AI-assisted workflows only when relevant; do not claim unmeasured token savings or treat a generated test as an independent oracle.
