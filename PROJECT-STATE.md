@@ -1,4 +1,4 @@
-# Project state — 2026-12-28
+# Project state — 2026-12-29
 
 ## Resume here
 
@@ -25,6 +25,7 @@ Phase 1 and research Rounds 1–8 merged. Owner agreed to proceed with React/Typ
 - [x] M2 Linux typed profile, tsc, native build, independent source export, static/React browser smoke
 - [x] Review and merge M2 (PR #15; Linux alpha, not cross-platform acceptance)
 - [x] Supplementary discussion synthesis and proposed owner pilot prepared
+- [x] Native Windows read-only CLI regression, Linux abrupt-exit recovery regression (proposed M3 slice; no writer enablement)
 - [ ] Windows native filesystem verification and writer design
 - [ ] M3 owner dogfood trial and review
 - [ ] Production-grade lab/conformance harness and representative reference builds
@@ -35,7 +36,7 @@ Phase 1 and research Rounds 1–8 merged. Owner agreed to proceed with React/Typ
 
 ## Next action
 
-Review [post-research reconciliation](docs/implementation/RECONCILIATION.md), [first slice report](docs/implementation/FIRST-SLICE-REPORT.md), [CLI preview](projects/development-ecosystem/cli/README.md) and [laboratory foundation](lab/README.md). See [M1 report](docs/implementation/M1-REPORT.md). See [M2 report](docs/implementation/M2-REPORT.md). Next: [first-use pilot guide](docs/implementation/M3-OWNER-PILOT.md) (Windows plans only; Linux native full trial), Windows native filesystem verification/writer design, M3 owner trial; independent full-stack reference and Project B contract work remain separate. Build conventional full-stack retrieval reference when exact dependencies can be installed and pinned. Project B standalone contract package starts against independent labeled workload, separate from A. No npm release before licensing and gates. No dashboard publication yet. [Supplementary synthesis](research/supplementary/HUMAN-CENTRIC-ENGINEERING.md) and [verification/interface proposals](research/supplementary/VERIFICATION-AND-INTERFACE-FOUNDATIONS.md) preserve the discussion without adding a project, changing accepted ADRs or expanding the immediate roadmap.
+Review [post-research reconciliation](docs/implementation/RECONCILIATION.md), [first slice report](docs/implementation/FIRST-SLICE-REPORT.md), [CLI preview](projects/development-ecosystem/cli/README.md) and [laboratory foundation](lab/README.md). See [M1 report](docs/implementation/M1-REPORT.md). See [M2 report](docs/implementation/M2-REPORT.md). Next: review [M3 read-only and recovery evidence](docs/implementation/M3-READONLY-RECOVERY-REPORT.md) alongside draft PR #17; [first-use pilot guide](docs/implementation/M3-OWNER-PILOT.md) (Windows plans only; Linux native full trial), Windows native filesystem verification/writer design, M3 owner trial; independent full-stack reference and Project B contract work remain separate. Build conventional full-stack retrieval reference when exact dependencies can be installed and pinned. Project B standalone contract package starts against independent labeled workload, separate from A. No npm release before licensing and gates. No dashboard publication yet. [Supplementary synthesis](research/supplementary/HUMAN-CENTRIC-ENGINEERING.md) and [verification/interface proposals](research/supplementary/VERIFICATION-AND-INTERFACE-FOUNDATIONS.md) preserve the discussion without adding a project, changing accepted ADRs or expanding the immediate roadmap.
 
 ## Blockers and open decisions
 
@@ -71,3 +72,5 @@ M1 merged and M2 Linux native workflow verified locally, not production-ready. N
 2026-12-27: M2 Linux alpha: 49/49 CLI grouped tests passed; actual tsc 5.9.3 CLI and React profile, intentional TS2322 negative, Vite 8.4.6 native build, reviewed allowlist export and fresh offline npm ci/build after source removed, HTTP preview and Chromium static/React heading smoke. 26/26 independent customer oracle byte-identical. Initial Vite 7.3.1 advisory audit failed; repinned and audited final locks with zero reported advisories. Windows/macOS writes blocked, no native Windows test, arbitrary export closure, production certification or Project B engine; M2 review pending.
 
 2026-12-28: M2 merge verified (PR #15), supplementary design/engineering discussion distilled into developer-owned AI-independent workflow, human maintainability/reversibility, knowledge handoff/reintegration, evidence-driven interaction verification and optional interface research. Proposed first-use guide distinguishes Windows read-only plans from Linux writes. Documentation-only change, no new tests, dependencies, accepted ADR, release or roadmap expansion; user trial not yet run.
+
+2026-12-29: Proposed M3 prerequisite implementation: exact-case registration, native export containment, explicit lock warning and nine new regression groups. Linux 58/58; native Windows 29 passed/29 platform skips/0 failed; Linux tsc passed; independent customer oracle 26/26 byte identical. Windows write guard and schema/plan formats unchanged. Abrupt child exits at Linux staging/commit preserve manual recovery evidence, not power-loss verification. PR #17 remains separate and unmerged; Windows writer design/verification and human pilot outstanding. See [M3 report](docs/implementation/M3-READONLY-RECOVERY-REPORT.md).
