@@ -1,4 +1,4 @@
-# Project state — 2026-12-28
+# Project state — 2026-12-29
 
 ## Resume here
 
@@ -25,6 +25,7 @@ Phase 1 and research Rounds 1–8 merged. Owner agreed to proceed with React/Typ
 - [x] M2 Linux typed profile, tsc, native build, independent source export, static/React browser smoke
 - [x] Review and merge M2 (PR #15; Linux alpha, not cross-platform acceptance)
 - [x] Supplementary discussion synthesis and proposed owner pilot prepared
+- [x] Initial native Windows/Linux filesystem observations (eight each; not writer verification)
 - [ ] Windows native filesystem verification and writer design
 - [ ] M3 owner dogfood trial and review
 - [ ] Production-grade lab/conformance harness and representative reference builds
@@ -71,3 +72,5 @@ M1 merged and M2 Linux native workflow verified locally, not production-ready. N
 2026-12-27: M2 Linux alpha: 49/49 CLI grouped tests passed; actual tsc 5.9.3 CLI and React profile, intentional TS2322 negative, Vite 8.4.6 native build, reviewed allowlist export and fresh offline npm ci/build after source removed, HTTP preview and Chromium static/React heading smoke. 26/26 independent customer oracle byte-identical. Initial Vite 7.3.1 advisory audit failed; repinned and audited final locks with zero reported advisories. Windows/macOS writes blocked, no native Windows test, arbitrary export closure, production certification or Project B engine; M2 review pending.
 
 2026-12-28: M2 merge verified (PR #15), supplementary design/engineering discussion distilled into developer-owned AI-independent workflow, human maintainability/reversibility, knowledge handoff/reintegration, evidence-driven interaction verification and optional interface research. Proposed first-use guide distinguishes Windows read-only plans from Linux writes. Documentation-only change, no new tests, dependencies, accepted ADR, release or roadmap expansion; user trial not yet run.
+
+2026-12-29: Initial native filesystem observations on Windows Node 24.22.1 and Linux Node 24.24.0 recorded in [probe report](docs/implementation/WINDOWS-FILESYSTEM-OBSERVATIONS.md). Windows returned EPERM replacing an open manifest, unlike Linux; case aliases also differed. Both probes ran eight synthetic observations, not full CLI or writer tests. Windows apply/export guard unchanged; recovery, broader path/reparse and owner pilot gates remain open. Proposed for review.
