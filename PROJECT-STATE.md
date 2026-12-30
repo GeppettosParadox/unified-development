@@ -25,7 +25,7 @@ Phase 1 and research Rounds 1–8 merged. Owner agreed to proceed with React/Typ
 - [x] M2 Linux typed profile, tsc, native build, independent source export, static/React browser smoke
 - [x] Review and merge M2 (PR #15; Linux alpha, not cross-platform acceptance)
 - [x] Supplementary discussion synthesis and proposed owner pilot prepared
-- [x] Native Windows read-only CLI regression, Linux abrupt-exit recovery regression (proposed M3 slice; no writer enablement)
+- [x] Initial native Windows/Linux filesystem observations (eight each; not writer verification)
 - [ ] Windows native filesystem verification and writer design
 - [ ] M3 owner dogfood trial and review
 - [ ] Production-grade lab/conformance harness and representative reference builds
@@ -73,4 +73,4 @@ M1 merged and M2 Linux native workflow verified locally, not production-ready. N
 
 2026-12-28: M2 merge verified (PR #15), supplementary design/engineering discussion distilled into developer-owned AI-independent workflow, human maintainability/reversibility, knowledge handoff/reintegration, evidence-driven interaction verification and optional interface research. Proposed first-use guide distinguishes Windows read-only plans from Linux writes. Documentation-only change, no new tests, dependencies, accepted ADR, release or roadmap expansion; user trial not yet run.
 
-2026-12-29: Proposed M3 prerequisite implementation: exact-case registration, native export containment, explicit lock warning and nine new regression groups. Linux 58/58; native Windows 29 passed/29 platform skips/0 failed; Linux tsc passed; independent customer oracle 26/26 byte identical. Windows write guard and schema/plan formats unchanged. Abrupt child exits at Linux staging/commit preserve manual recovery evidence, not power-loss verification. PR #17 remains separate and unmerged; Windows writer design/verification and human pilot outstanding. See [M3 report](docs/implementation/M3-READONLY-RECOVERY-REPORT.md).
+2026-12-29: Initial native filesystem observations on Windows Node 24.22.1 and Linux Node 24.24.0 recorded in [probe report](docs/implementation/WINDOWS-FILESYSTEM-OBSERVATIONS.md). Windows returned EPERM replacing an open manifest, unlike Linux; case aliases also differed. Both probes ran eight synthetic observations, not full CLI or writer tests. Windows apply/export guard unchanged; recovery, broader path/reparse and owner pilot gates remain open. Proposed for review.
