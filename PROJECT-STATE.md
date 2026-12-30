@@ -25,12 +25,8 @@ Phase 1 and research Rounds 1–8 merged. Owner agreed to proceed with React/Typ
 - [x] M2 Linux typed profile, tsc, native build, independent source export, static/React browser smoke
 - [x] Review and merge M2 (PR #15; Linux alpha, not cross-platform acceptance)
 - [x] Supplementary discussion synthesis and proposed owner pilot prepared
-- [x] Native Windows read-only CLI regression, Linux abrupt-exit recovery regression (proposed M3 slice; no writer enablement)
-- [x] Isolated native writer filesystem lab (experimental, 14/14 Linux and Windows; no writer enablement)
-- [x] Strict internal filesystem adapter and actual Linux writer fault regression; native Windows capability and guard validated (proposed)
-- [x] Native Windows directory flush feasibility: Node write-access flush and eleven synthetic checkpoints observed (not durability certification)
-- [x] Actual Windows disposable candidate writer, lossless experimental identities and process-exit recovery checks (14/14 native candidate groups)
-- [ ] Review public plan identity version upgrade; broader Windows boundary validation and owner approval
+- [x] Initial native Windows/Linux filesystem observations (eight each; not writer verification)
+- [ ] Windows native filesystem verification and writer design
 - [ ] M3 owner dogfood trial and review
 - [ ] Production-grade lab/conformance harness and representative reference builds
 - [ ] Finalize workspace topology and first stack profiles
@@ -77,12 +73,4 @@ M1 merged and M2 Linux native workflow verified locally, not production-ready. N
 
 2026-12-28: M2 merge verified (PR #15), supplementary design/engineering discussion distilled into developer-owned AI-independent workflow, human maintainability/reversibility, knowledge handoff/reintegration, evidence-driven interaction verification and optional interface research. Proposed first-use guide distinguishes Windows read-only plans from Linux writes. Documentation-only change, no new tests, dependencies, accepted ADR, release or roadmap expansion; user trial not yet run.
 
-2026-12-29: Proposed M3 prerequisite implementation: exact-case registration, native export containment, explicit lock warning and nine new regression groups. Linux 58/58; native Windows 29 passed/29 platform skips/0 failed; Linux tsc passed; independent customer oracle 26/26 byte identical. Windows write guard and schema/plan formats unchanged. Abrupt child exits at Linux staging/commit preserve manual recovery evidence, not power-loss verification. PR #17 remains separate and unmerged; Windows writer design/verification and human pilot outstanding. See [M3 report](docs/implementation/M3-READONLY-RECOVERY-REPORT.md).
-
-2026-12-29: Proposed M3 native writer lab (independent synthetic fixtures, no CLI or schema change). 14/14 Linux and 14/14 native Windows; existing CLI 58/58 Linux and 29 pass/29 skip Windows, independent oracle byte-identical. Windows directory flush and held-open replacement returned EPERM, Linux succeeded; journal/stage persisted on Windows replacement refusal. No Windows production writer, power-loss certification, broad reparse/volume verification or owner acceptance. See [M3 native writer lab report](docs/implementation/M3-NATIVE-WRITER-LAB-REPORT.md).
-
-2026-12-29: Proposed strict internal filesystem adapter. Required directory flush preflight blocks mutation if unavailable; phase/code diagnostics preserve prior recovery rules. Linux CLI 71/71, Windows 32 pass/39 intentional skips, independent lab 14/14 both, Linux tsc and 26/26 byte-identical oracle. Native Windows directory opened but fsync returned EPERM; required Linux flags absent, usability false. No Windows write enablement or changed recovery guarantee. See [adapter report](docs/implementation/M3-FILESYSTEM-ADAPTER-REPORT.md).
-
-2026-12-29: Proposed native Windows directory flush feasibility evidence. Win32 regular-file control and four directory write-access variants succeeded; read-only flush failed with Win32 5. Node O_WRONLY/O_RDWR directory flush succeeded on tested fixed NTFS volume; O_RDONLY returned EPERM. Eleven Node synthetic directory flush checkpoints completed, no dependency or production code change. Linux CLI 71/71, lab 14/14, independent oracle 26/26 byte-identical; Windows CLI 32 pass/39 skip, 0 fail. Actual writer, broader path/reparse handling, power-loss durability and owner approval remain open. See [probe report](docs/implementation/M3-WINDOWS-DURABILITY-PROBE-REPORT.md).
-
-2026-12-29: Actual Windows disposable candidate writer shares existing orchestration. Initial numeric-identity candidate passed 12 groups; subsequent fail-closed guard exposed unsafe numeric identities (10 failing groups); final lossless fixture-only version passed 14/14 Windows candidate groups. Full CLI 72 pass/13 skips on Linux and 46 pass/39 skips on native Windows, 0 fail; independent lab 14/14 both, Linux tsc and independent 26/26 oracle byte-identical. Public plan and descriptor formats unchanged; public writes remain Linux-only. Owner decision on public plan identity versioning, broader native safety verification, persistence limits and M3 owner trial remain open. See [candidate report](docs/implementation/M3-WINDOWS-WRITER-CANDIDATE-REPORT.md).
+2026-12-29: Initial native filesystem observations on Windows Node 24.22.1 and Linux Node 24.24.0 recorded in [probe report](docs/implementation/WINDOWS-FILESYSTEM-OBSERVATIONS.md). Windows returned EPERM replacing an open manifest, unlike Linux; case aliases also differed. Both probes ran eight synthetic observations, not full CLI or writer tests. Windows apply/export guard unchanged; recovery, broader path/reparse and owner pilot gates remain open. Proposed for review.
