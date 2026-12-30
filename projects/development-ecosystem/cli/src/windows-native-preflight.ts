@@ -6,10 +6,10 @@ import {lstatSync,realpathSync} from 'node:fs';
 import {dirname,basename,join,parse,sep,win32} from 'node:path';
 import {tmpdir} from 'node:os';
 import {fileURLToPath} from 'node:url';
-import {WriterFault} from './writer-fs.ts';
+import {WriterFault, type PreflightTarget} from './writer-fs.ts';
 
 type Kind='directory'|'file';
-export type NativeTarget={path:string;kind:Kind};
+export type NativeTarget=PreflightTarget;
 type Entry=NativeTarget&{ino:string;dev:string};
 export type NativeRequest={version:1;nonce:string;root:string;entries:Entry[]};
 const refuse=(code:string):never=>{throw new WriterFault('native-preflight',code);};

@@ -169,10 +169,10 @@ test('Windows candidate partial init and export are preserved and never overwrit
 }));
 // Child exits abruptly without fixture finally. Parent only removes a verified
 // direct, freshly minted fixture child under the canonical OS temp root.
-for(const phase of ['membership-staged','membership-committed']){
-  test('Windows actual writer abrupt process exit at '+phase,windows,()=>{
+for(const mode of [false,'batched'])for(const phase of ['membership-staged','membership-committed']){
+  test('Windows actual writer abrupt process exit at '+phase+' ('+mode+')',windows,()=>{
     const moduleURL=new URL('../src/workspace.ts',import.meta.url).href;
-    const code=`import { withWindowsWriterFixture,makePlan } from ${JSON.stringify(moduleURL)};import {writeSync} from 'node:fs';import {join} from 'node:path';withWindowsWriterFixture(f=>{writeSync(1,f.root+'\\n');const init={command:'init',name:'workspace'};f.apply(init,f.plan(init).digest);const o={command:'create',name:'site',profile:'static-web',workspace:join(f.root,'workspace')};f.apply(o,f.plan(o).digest,n=>{if(n===${JSON.stringify(phase)})process.exit(93)});});`;
+    const code=`import { withWindowsWriterFixture,makePlan } from ${JSON.stringify(moduleURL)};import {writeSync} from 'node:fs';import {join} from 'node:path';withWindowsWriterFixture(f=>{writeSync(1,f.root+'\\n');const init={command:'init',name:'workspace'};f.apply(init,f.plan(init).digest);const o={command:'create',name:'site',profile:'static-web',workspace:join(f.root,'workspace')};f.apply(o,f.plan(o).digest,n=>{if(n===${JSON.stringify(phase)})process.exit(93)});},{nativePreflight:${JSON.stringify(mode)}});`;
     const child=spawnSync(process.execPath,['--input-type=module','--eval',code],{encoding:'utf8',timeout:30000});
     assert.ifError(child.error);
     const root=child.stdout.trim();

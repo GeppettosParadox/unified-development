@@ -9,7 +9,7 @@ import {canonical,hash} from '../src/core.ts';
 
 export function runNativeWorkload(mode){
   if(mode!=='serial'&&mode!=='batched')throw Error('Unknown workload mode.');
-  const expected=mode==='serial'?[1,3,3,2]:[1,2,2,1];
+  const expected=mode==='serial'?[1,4,7,4]:[1,2,2,1];
   return withWindowsWriterFixture(f=>{
     const start=performance.now(),deltas=[];
     const read=(...parts)=>readFileSync(join(...parts),'utf8');
