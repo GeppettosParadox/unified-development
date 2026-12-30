@@ -1,0 +1,20 @@
+[
+  {"id":"zero","wire":"0","expected":true,"value":"0"},
+  {"id":"negative","wire":"-42","expected":true,"value":"-42"},
+  {"id":"maximum","wire":"9007199254740991","expected":true,"value":"9007199254740991"},
+  {"id":"minimum","wire":"-9007199254740991","expected":true,"value":"-9007199254740991"},
+  {"id":"above-maximum","wire":"9007199254740992","expected":false},
+  {"id":"adjacent-unsafe","wire":"9007199254740993","expected":false},
+  {"id":"below-minimum","wire":"-9007199254740992","expected":false},
+  {"id":"fraction-rounded-safe","wire":"9007199254740991.1","expected":false},
+  {"id":"small-rounded-integer","wire":"1.0000000000000001","expected":false},
+  {"id":"fraction","wire":"1.5","expected":false},
+  {"id":"exponent","wire":"1e0","expected":false},
+  {"id":"decimal-integer","wire":"1.0","expected":false},
+  {"id":"negative-zero","wire":"-0","expected":false},
+  {"id":"underflow","wire":"1e-999","expected":false},
+  {"id":"overflow","wire":"1e999","expected":false},
+  {"id":"decimal-string","wire":"\"9007199254740993\"","expected":true,"value":"9007199254740993"},
+  {"id":"adjacent-decimal-string","wire":"\"9007199254740992\"","expected":true,"value":"9007199254740992"},
+  {"id":"fraction-string","wire":"\"0.10000000000000001\"","expected":true,"value":"0.10000000000000001"}
+]
