@@ -54,6 +54,12 @@ Owner approved option B of the [admission proposal](implementation/M3-WINDOWS-WR
 
 Owner selected Option A of the [M3.14 acceptance decision packet](implementation/M3-WINDOWS-ACCEPTANCE-REVIEW.md). The Windows writer remains internal and experimental under ADR-0022/0023; no public writable occupied-workspace contract, runtime helper adoption, unsupported storage verification, macOS support or production readiness is implied. Owner-observed trial remains unperformed/pending, not waived or counted as automated evidence. Canonical schema milestone may proceed independently. ADR-0016/0017 remain proposed; this choice does not approve a dialect, subset, schema layout, package dependency, or contract lifecycle policy.
 
+| ADR-0025 | Agreed — verification and publication principle | Automate local Linux/Windows schema and registry checks; require explicit reviewed publication, protect approved baselines, keep registry local-first | Cross-platform parity and immutable authority without mandatory hosted services or automatic publication |
+
+### ADR-0025 boundary (2026-12-30)
+
+Owner agreed to incorporate the two M4.2 refinements following review: automated Windows schema validation and automated registry publication checks. Verification is repeatable and independent of hosted services; publication requires review and prior authority verification. No automatic publish, public Windows write enablement, mandatory Python runtime, hosted registry, database, or new dependency requirement. Exact candidate layout, version/compatibility policy, hash/pin representation and runtime adoption remain proposals; use the existing extended schema lab profile for verification while ADR-0016 remains proposed. See [M4.2 registry model and parity evidence](implementation/M4-CONTRACT-REGISTRY-PROPOSAL.md).
+
 ## Decision rules
 
 New architecture choices should document problem, context, alternatives, trade-offs, evidence, status and consequences. The narrow MVP may omit deferred features without rejecting the vision.
