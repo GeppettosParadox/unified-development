@@ -17,7 +17,7 @@ for(let pair=1;pair<=4;pair++){
 }
 const median=xs=>{const s=[...xs].sort((a,b)=>a-b);return (s[1]+s[2])/2;};
 const summary={
- pairs:samples.length,serialCalls:9,batchedCalls:6,
+ pairs:samples.length,serialCalls:samples[0].serial.calls,batchedCalls:samples[0].batched.calls,
  serialNativeMedianMs:median(samples.map(x=>x.serial.nativeMs)),batchedNativeMedianMs:median(samples.map(x=>x.batched.nativeMs)),
  serialWallMedianMs:median(samples.map(x=>x.serial.wallMs)),batchedWallMedianMs:median(samples.map(x=>x.batched.wallMs)),
  pairedNativeSavingsMedianMs:median(samples.map(x=>x.serial.nativeMs-x.batched.nativeMs)),

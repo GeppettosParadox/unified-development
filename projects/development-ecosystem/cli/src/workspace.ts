@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { lstatSync, readdirSync } from 'node:fs';
-import { nativeWriter, WriterFault, type WriterFilesystem } from './writer-fs.ts';
+import { nativeWriter, WriterFault, type WriterFilesystem, type PreflightTarget } from './writer-fs.ts';
 import { withWindowsFilesystemFixture, type NativeStats, type WindowsFixtureOptions } from './windows-writer-fixture.ts';
 import { resolve, join, dirname, basename, parse, sep, relative as pathRelative, isAbsolute } from 'node:path';
 import { fail, Failure, id, canonical, hash, validateDescriptor, readDescriptor, readDescriptorBytes, exists, type Dict, type Result } from './core.ts';
@@ -120,10 +120,10 @@ export function makePlan(o:Options):Plan {
 }
 // The capability test is before the first mutation, not part of a read-only
 // plan. A later sync can still fail; the existing recovery boundaries apply.
-function preflight(writer:WriterFilesystem,paths:string[],readOnly:string[]=[]):void{
+function preflight(writer:WriterFilesystem,paths:string[],readOnly:PreflightTarget[]=[]):void{
   try{
     const writable=[...new Set(paths)];
-    if(writer.preflightDirectories)writer.preflightDirectories(writable,[...new Set(readOnly)]);
+    if(writer.preflightPaths)writer.preflightPaths(writable,[...new Map(readOnly.map(item=>[item.kind+':'+item.path,item])).values()]);
     else for(const path of writable)writer.preflightDirectory(path);
   }
   catch(e){fail('FILESYSTEM_UNVERIFIED',1,'Required directory sync unavailable; no files created.'+faultDetail(e));}
@@ -165,7 +165,20 @@ export function applyPlan(o:Options,reviewed:string,checkpoint:(name:string)=>vo
 function applyPlanCore(o:Options,reviewed:string,checkpoint:(name:string)=>void,writer:WriterFilesystem):Result{
   const reviewedPlan=makePlan(o);
   checkReviewedPlan(reviewedPlan,reviewed);
-  preflight(writer,[reviewedPlan.parent.path,...(reviewedPlan.workspace?[reviewedPlan.workspace.path]:[])]);
+  // Experimental native admission covers only the declared existing inputs.
+  // Ordinary Linux writer and plan payload remain unchanged.
+  const readOnly:PreflightTarget[]=[];
+  if(writer.preflightPaths&&reviewedPlan.workspace){
+    readOnly.push({path:join(reviewedPlan.workspace.path,'workspace.json'),kind:'file'});
+    if(o.command==='register'){
+      const root=reviewedPlan.target,descriptor=projectAt(root,o.name);
+      const manifest=join(root,'project.json');
+      if(digestBytes(readDescriptorBytes(manifest))!==reviewedPlan.registeredDescriptorDigest)fail('PLAN_CHANGED',1,'Project descriptor changed; review a new plan.');
+      readOnly.push({path:root,kind:'directory'},{path:manifest,kind:'file'});
+      for(const role of Object.values(descriptor.roles as Dict))readOnly.push({path:join(root,...(role as string).split('/')),kind:'file'});
+    }
+  }
+  preflight(writer,[reviewedPlan.parent.path,...(reviewedPlan.workspace?[reviewedPlan.workspace.path]:[])],readOnly);
   if(!reviewedPlan.workspace){
     try{writeTree(reviewedPlan,checkpoint,writer);}
     catch(e){if(e instanceof Failure)throw e;return fail('APPLY_INCOMPLETE',3,'Creation failed; inspect the target. Partial files are preserved, never overwritten.'+faultDetail(e));}
@@ -262,7 +275,13 @@ export function applyExport(source:string,destination:string,reviewed:string,wri
 function applyExportCore(source:string,destination:string,reviewed:string,writer:WriterFilesystem,checkpoint:(name:string)=>void):Result{
   const {plan,files}=snapshotExport(source,destination);
   checkReviewedPlan(plan,reviewed);
-  preflight(writer,[plan.parent.path],[plan.source.path]);
+  const sourceRoot=plan.source.path;
+  const readOnly:PreflightTarget[]=[
+    {path:sourceRoot,kind:'directory'},
+    ...plan.directories.map((path):PreflightTarget=>({path:join(sourceRoot,...path.split('/')),kind:'directory'})),
+    ...plan.files.map(({path}):PreflightTarget=>({path:join(sourceRoot,...path.split('/')),kind:'file'}))
+  ];
+  preflight(writer,[plan.parent.path],readOnly);
   try{writeTree({...plan,files},checkpoint,writer);}
   catch(e){if(e instanceof Failure)throw e;fail('APPLY_INCOMPLETE',3,'Export interrupted; inspect and preserve partial destination before retrying.'+faultDetail(e));}
   return {code:'EXPORTED',detail:'Reviewed source files copied; no install, native build or secret scan performed.',data:{target:plan.target,digest:reviewed,files:plan.files,excluded:plan.excluded}};

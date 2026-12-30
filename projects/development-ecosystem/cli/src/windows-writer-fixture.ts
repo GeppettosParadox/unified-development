@@ -109,27 +109,28 @@ export function withWindowsFilesystemFixture<T>(callback:(fixture:WindowsFixture
   function preflightDirectory(path:string):void{
     nativeCheck([{path,kind:'directory'}]);syncDirectory(path);
   }
-  function preflightDirectories(writable:readonly string[],readOnly:readonly string[]):void{
+  function preflightPaths(writable:readonly string[],readOnly:readonly NativeTarget[]):void{
     if(!batchEnabled){
       // Serial reference, same admission points as batched mode. Read-only
       // source checked after reviewed digest, before any destination mutation.
-      for(const path of readOnly)nativeCheck([{path,kind:'directory'}]);
+      for(const target of readOnly)nativeCheck([target]);
       for(const path of writable)preflightDirectory(path);
       return;
     }
     // Only share ancestor observations inside this one synchronous preflight.
     // Native bridge still checks every required ancestry and all identities.
-    const paths=[...new Set([...readOnly,...writable])];
-    const before=paths.map(path=>existingDirectory(directory(path)));
-    nativeCheck(paths.map(path=>({path,kind:'directory'})));
+    const paths=[...readOnly,...writable.map((path):NativeTarget=>({path,kind:'directory'}))];
+    const identity=(item:NativeTarget):Identity=>item.kind==='file'?file(item.path):existingDirectory(directory(item.path));
+    const before=paths.map(identity);
+    nativeCheck(paths);
     // Source-only paths must never get a write-access flush.
     for(const path of writable)syncDirectory(path);
     for(let i=0;i<paths.length;i++){
-      if(!same(before[i],existingDirectory(directory(paths[i]))))fault('native-preflight','PATH_CHANGED');
+      if(!same(before[i],identity(paths[i])))fault('native-preflight','PATH_CHANGED');
     }
   }
   const writer:Readonly<WriterFilesystem>=Object.freeze({
-    preflightDirectory,...(nativeEnabled?{preflightDirectories}:{}),syncDirectory,
+    preflightDirectory,...(nativeEnabled?{preflightPaths}:{}),syncDirectory,
     createDirectory(path:string){
       const p=absent(path),before=existingDirectory(dirname(p));
       attempt('mkdir',()=>mkdirSync(p,{mode:0o700}));

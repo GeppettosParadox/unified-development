@@ -122,3 +122,20 @@ test('final directory sync failure after lock removal reports uncertainty withou
   assert.throws(()=>applyPlan(o,makePlan(o).digest,()=>{},writer),failure('RECOVERY_REQUIRED','directory-sync, EIO'));
   assert.equal(inspect(ws,true).data.recoveryPending,false);assert.equal(JSON.parse(read(ws,'workspace.json')).members[0].projectId,'site');
 }));
+
+test('experimental admission receives workspace authority, registered role files and export closure before mutation',linux,()=>withRoot(root=>{
+  const ws=workspace(root),site=project(join(ws,'projects')),dest=join(root,'delivery'),seen=[];
+  const writer={...nativeWriter,preflightPaths(writable,readOnly){seen.push({writable,readOnly});deny('native-preflight','TEST_REFUSAL');}};
+  const o={command:'register',name:'site',workspace:ws};
+  assert.throws(()=>applyPlan(o,makePlan(o).digest,()=>{},writer),failure('FILESYSTEM_UNVERIFIED','TEST_REFUSAL'));
+  assert.deepEqual(seen.shift(),{writable:[join(ws,'projects'),ws],readOnly:[
+    {path:join(ws,'workspace.json'),kind:'file'},{path:site,kind:'directory'},
+    {path:join(site,'project.json'),kind:'file'},{path:join(site,'index.html'),kind:'file'}
+  ]});
+  assert.throws(()=>applyExport(site,dest,exportPlan(site,dest).digest,writer),failure('FILESYSTEM_UNVERIFIED','TEST_REFUSAL'));
+  assert.deepEqual(seen.shift(),{writable:[root],readOnly:[{path:site,kind:'directory'},
+    {path:join(site,'index.html'),kind:'file'},{path:join(site,'project.json'),kind:'file'}
+  ]});
+  assert.equal(existsSync(join(ws,'.ud-lock')),false);assert.equal(existsSync(dest),false);
+  assert.equal(read(ws,'workspace.json'),canonical(old));assert.equal(read(site,'index.html'),'fixture html');
+}));

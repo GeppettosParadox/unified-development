@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {existsSync,readdirSync,readFileSync,mkdirSync,writeFileSync,symlinkSync,unlinkSync} from 'node:fs';
+import {existsSync,readdirSync,readFileSync,mkdirSync,writeFileSync,symlinkSync,unlinkSync,renameSync} from 'node:fs';
 import {join,parse,sep} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
@@ -65,7 +65,7 @@ function temporaryUnavailable(f,fn){
 }
 test('Windows serial and batched preflight actual init/create/register/export; same outputs and public guard',windows,()=>{
  const serial=runNativeWorkload('serial'),batch=runNativeWorkload('batched');
- assert.equal(serial.fingerprint,batch.fingerprint);assert.equal(serial.calls,9);assert.equal(batch.calls,6);
+ assert.equal(serial.fingerprint,batch.fingerprint);assert.equal(serial.calls,16);assert.equal(batch.calls,6);
  assert.ok(batch.checks<serial.checks);
  console.log('OBS native preflight paired correctness '+JSON.stringify([serial,batch]));
 });
@@ -77,8 +77,10 @@ test('Windows batched missing helper refuses managed creation before lock and ex
  writeFileSync(join(site,'index.html'),'fixture');
  const o={command:'create',name:'site',profile:'static-web',workspace:ws},p=f.plan(o);
  const dest=join(f.root,'delivery'),ep=f.exportPlan(site,dest);
+ const reg={command:'register',name:'existing',workspace:ws},rp=f.plan(reg);
  temporaryUnavailable(f,()=>{
   assert.throws(()=>f.apply(o,p.digest),e=>e.code==='FILESYSTEM_UNVERIFIED'&&/BRIDGE_UNAVAILABLE/.test(e.message));
+  assert.throws(()=>f.apply(reg,rp.digest),e=>e.code==='FILESYSTEM_UNVERIFIED'&&/BRIDGE_UNAVAILABLE/.test(e.message));
   assert.throws(()=>f.export(site,dest,ep.digest),e=>e.code==='FILESYSTEM_UNVERIFIED'&&/BRIDGE_UNAVAILABLE/.test(e.message));
   writeFileSync(join(site,'index.html'),'changed');
   assert.throws(()=>f.export(site,dest,ep.digest),e=>e.code==='PLAN_CHANGED');
@@ -118,3 +120,49 @@ for(const mode of [true,'batched'])test('Windows native helper unavailable at st
  assert.equal(read(ws,'workspace.json'),canonical(old));assert.equal(JSON.parse(read(ws,'.ud-lock','workspace.next.json')).members[0].projectId,'site');
  assert.equal(inspect(ws,true).data.recoveryPending,true);assert.ok(existsSync(join(ws,'.ud-lock','operation.json')));
 },options);});
+
+test('Windows batch admits complete typed export closure without querying excluded junction',windows,()=>withWindowsWriterFixture(f=>{
+ const ws=init(f),o={command:'create',name:'typed',profile:'react-ts',workspace:ws};
+ f.apply(o,f.plan(o).digest);const source=join(ws,'projects','typed'),dest=join(f.root,'delivery');
+ const excluded=join(source,'node_modules'),control=join(f.root,'excluded-control');mkdirSync(control);
+ writeFileSync(join(control,'sentinel'),'unchanged');symlinkSync(control,excluded,'junction');
+ try{
+  const p=f.exportPlan(source,dest),before=f.nativeStats();assert.deepEqual(p.excluded,['node_modules']);
+  assert.equal(f.export(source,dest,p.digest).code,'EXPORTED');
+  const after=f.nativeStats();assert.equal(after.calls-before.calls,1);
+  // Independent expected row count: all ancestors to source, its known
+  // nested directory and all selected files; no excluded junction row.
+  const ancestorCount=source.slice(parse(source).root.length).split(sep).length+1;
+  assert.equal(after.checks-before.checks,ancestorCount+p.directories.length+p.files.length);
+  for(const file of p.files)assert.deepEqual(readFileSync(join(source,file.path)),readFileSync(join(dest,file.path)));
+  assert.equal(existsSync(join(dest,'node_modules')),false);assert.equal(read(control,'sentinel'),'unchanged');
+  assert.equal(inspect(dest,true).code,'FILES_VALID');
+ }finally{unlinkSync(excluded);}
+},{nativePreflight:'batched'}));
+
+test('Windows native closure supports non-ASCII ordinary paths and refuses excessive target count',windows,()=>withWindowsWriterFixture(f=>{
+ const directory=join(f.root,'café'),file=join(directory,'例.txt');mkdirSync(directory);writeFileSync(file,'prior');
+ const result=nativePreflight(f.root,[{path:file,kind:'file'}]);
+ assert.equal(result.checks,file.slice(parse(file).root.length).split(sep).length+1);
+ assert.throws(()=>nativePreflight(f.root,Array.from({length:17},()=>({path:file,kind:'file'}))),fails('REQUEST_INVALID'));
+ assert.equal(read(file),'prior');
+},{nativePreflight:'batched'}));
+
+test('Windows batched stage refusal supports manual archive and fresh registration without overwriting bytes',windows,()=>withWindowsWriterFixture(f=>{
+ const ws=init(f),o={command:'create',name:'site',profile:'static-web',workspace:ws},p=f.plan(o);
+ const previous=process.env.SystemRoot;
+ try{assert.throws(()=>f.apply(o,p.digest,n=>{if(n==='membership-staged')process.env.SystemRoot=join(f.root,'missing');}),e=>e.code==='APPLY_INCOMPLETE'&&/BRIDGE_UNAVAILABLE/.test(e.message));}
+ finally{if(previous===undefined)delete process.env.SystemRoot;else process.env.SystemRoot=previous;}
+ assert.equal(inspect(ws,true).data.recoveryPending,true);
+ const site=join(ws,'projects','site'),descriptor=read(site,'project.json'),html=read(site,'index.html');
+ const lock=join(ws,'.ud-lock'),journal=read(lock,'operation.json'),stage=read(lock,'workspace.next.json'),archive=join(f.root,'recovery-archive');
+ assert.equal(read(ws,'workspace.json'),canonical(old));
+ assert.throws(()=>f.apply({command:'register',name:'site',workspace:ws},f.plan({command:'register',name:'site',workspace:ws}).digest),e=>e.code==='WORKSPACE_LOCKED');
+ renameSync(lock,archive);
+ const reg={command:'register',name:'site',workspace:ws};
+ assert.equal(f.apply(reg,f.plan(reg).digest).code,'APPLIED');
+ assert.equal(read(site,'project.json'),descriptor);assert.equal(read(site,'index.html'),html);
+ assert.equal(read(archive,'operation.json'),journal);assert.equal(read(archive,'workspace.next.json'),stage);
+ assert.deepEqual(JSON.parse(read(ws,'workspace.json')).members,[{projectId:'site',path:'projects/site'}]);
+ assert.equal(inspect(ws,true).data.recoveryPending,false);
+},{nativePreflight:'batched'}));
