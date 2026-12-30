@@ -3,12 +3,16 @@
 // mounted, formatted or written to. No network access or elevation.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {existsSync} from 'node:fs';
-import {parse,win32} from 'node:path';
+
+import {parse,win32,join} from 'node:path';
+import {randomBytes} from 'node:crypto';
+import {existsSync,mkdtempSync,mkdirSync,realpathSync,readdirSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {withWindowsWriterFixture} from '../src/workspace.ts';
-import {nativePreflight} from '../src/windows-native-preflight.ts';
+import {withWindowsWriterFixture,withWindowsWriterPilot} from '../src/workspace.ts';
+import {PILOT_ACK} from '../src/windows-writer-fixture.ts';
+import {nativePreflight,nativePilotPreflight} from '../src/windows-native-preflight.ts';
 
 if(process.platform!=='win32')throw Error('Native Windows required.');
 if(process.argv[2]!=='--observe-existing-volumes')throw Error('Explicit opt-in to read-only volume observations required.');
@@ -50,8 +54,8 @@ function inventory(){
  assert.ok(Array.isArray(v)&&v.length>0&&v.length<=64,'Inventory shape invalid');
  return v;
 }
-function direct(root,entries){
- const r=exec(['-NoLogo','-NoProfile','-NonInteractive','-File',bridge],JSON.stringify({version:1,nonce:'b'.repeat(32),root,entries}).replace(/[\u007f-\uffff]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0')));
+function direct(root,entries,scope='Fixture'){
+ const r=exec(['-NoLogo','-NoProfile','-NonInteractive','-File',bridge,'-Scope',scope],JSON.stringify({version:1,nonce:'b'.repeat(32),root,entries}).replace(/[\u007f-\uffff]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0')));
  let v;try{v=JSON.parse(r.stdout);}catch{throw Error('Native bridge protocol invalid');}
  assert.equal(r.stderr.trim().length,0,'Unexpected native diagnostic');
  return {status:r.status,ok:v.ok,code:v.code};
@@ -101,3 +105,40 @@ test('existing distinct fixed volumes refused by both fixture lexical boundaries
  }
  console.log('OBS distinct-fixed-root-scope-refusal '+JSON.stringify({ntfs,other}));
 }));
+
+test('selected-pilot form on observed fixed non-NTFS drive is refused by native-first admission',t=>{
+ // No candidate directory is created, listed, or inspected on the alternate drive.
+ // The random selected-form candidate is lexical only; the bridge should
+ // reject the drive root format before it ever needs to open that candidate.
+ const other=rows.filter(x=>x.kind==='Fixed'&&x.ready===true&&typeof x.root==='string'&&/^[A-Za-z]:\\$/.test(x.root)&&typeof x.format==='string'&&x.format!=='NTFS');
+ if(!other.length){t.skip('No ready fixed non-NTFS volume; actual format refusal not observed.');return;}
+ for(const item of other){
+  const candidate=win32.join(item.root,'ud-win-pilot-format-'+randomBytes(8).toString('hex'));
+  assert.throws(()=>withWindowsWriterPilot(candidate,PILOT_ACK,()=>assert.fail('Unexpected pilot callback')),fails('VOLUME_UNVERIFIED'));
+  // Root-only transcript independently exercises native classification. A
+  // successful response would be invalid because the selected root is absent.
+  assert.deepEqual(direct(candidate,[{path:item.root,kind:'directory'}],'Pilot'),{status:1,ok:false,code:'VOLUME_UNVERIFIED'});
+ }
+ console.log('OBS actual-fixed-non-ntfs-pilot-drive-refusal '+JSON.stringify({count:other.length,selectedDirectoryCreated:false}));
+});
+
+test('selected-pilot scope refuses real foreign fixed volume roots; admitted control remains empty',t=>{
+ const parent=mkdtempSync(join(realpathSync(tmpdir()),'ud-pilot-volume-lab-'));
+ try{
+  const root=join(parent,'ud-win-pilot-volume-control');mkdirSync(root);
+  const drive=parse(root).root,base=rows.find(x=>x.kind==='Fixed'&&x.ready===true&&typeof x.root==='string'&&x.root.toLowerCase()===drive.toLowerCase());
+  if(!base||typeof base.guid!=='string'||!base.guid){t.skip('Temp volume GUID unavailable.');return;}
+  const foreign=rows.filter(x=>x.kind==='Fixed'&&x.ready===true&&typeof x.root==='string'&&/^[A-Za-z]:\\$/.test(x.root)&&typeof x.guid==='string'&&x.guid&&x.guid.toLowerCase()!==base.guid.toLowerCase());
+  if(!foreign.length){t.skip('No distinct ready fixed volume.');return;}
+  withWindowsWriterPilot(root,PILOT_ACK,p=>{
+   assert.equal(p.root,root);
+   const control=nativePilotPreflight(root,[{path:root,kind:'directory'}]);assert.ok(control.checks>0);
+   for(const item of foreign){
+    assert.throws(()=>nativePilotPreflight(root,[{path:item.root,kind:'directory'}]),fails('PATH_OUTSIDE_FIXTURE'));
+    assert.deepEqual(direct(root,[{path:drive,kind:'directory'},{path:item.root,kind:'directory'}],'Pilot'),{status:1,ok:false,code:'PATH_OUTSIDE_FIXTURE'});
+   }
+  });
+  assert.deepEqual(readdirSync(root),[]);
+  console.log('OBS selected-pilot-distinct-root-scope-refusal '+JSON.stringify({ntfs:foreign.filter(x=>x.format==='NTFS').length,other:foreign.filter(x=>x.format!=='NTFS').length}));
+ }finally{rmSync(parent,{recursive:true,force:true});}
+});
