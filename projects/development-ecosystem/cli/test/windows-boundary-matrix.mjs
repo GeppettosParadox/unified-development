@@ -30,23 +30,51 @@ try {
   if ($principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'ELEVATED_TOKEN' }
   $section=[Security.AccessControl.AccessControlSections]::Access
   $acl=[IO.Directory]::GetAccessControl($p,$section)
-  if ($req.action -ceq 'snapshot') { $value=$acl.GetSecurityDescriptorSddlForm($section) }
+  if ($req.action -ceq 'snapshot') {
+    foreach ($existing in $acl.GetAccessRules($true,$false,[Security.Principal.SecurityIdentifier])) {
+      if ($existing.IdentityReference -eq $id.User -and $existing.AccessControlType -eq [Security.AccessControl.AccessControlType]::Deny) { throw 'EXISTING_DENY' }
+    }
+    $value=$acl.GetSecurityDescriptorSddlForm($section)
+  }
   elseif ($req.action -ceq 'deny') {
     if ($req.right -ceq 'Write') { $right=[Security.AccessControl.FileSystemRights]::Write }
     elseif ($req.right -ceq 'ReadAttributes') { $right=[Security.AccessControl.FileSystemRights]::ReadAttributes }
     else { throw 'BAD_RIGHT' }
     $rule=[Security.AccessControl.FileSystemAccessRule]::new($id.User,$right,[Security.AccessControl.AccessControlType]::Deny)
+    foreach ($existing in $acl.GetAccessRules($true,$false,[Security.Principal.SecurityIdentifier])) {
+      if ($existing.IdentityReference -eq $id.User -and $existing.AccessControlType -eq [Security.AccessControl.AccessControlType]::Deny) { throw 'EXISTING_DENY' }
+    }
     $acl.AddAccessRule($rule)
     [IO.Directory]::SetAccessControl($p,$acl)
     $value=[IO.Directory]::GetAccessControl($p,$section).GetSecurityDescriptorSddlForm($section)
   }
   elseif ($req.action -ceq 'restore') {
-    $acl.SetSecurityDescriptorSddlForm($req.sddl,$section)
+    # Remove precisely the ACE introduced on this fresh disposable leaf.
+    # Backup SDDL can be used if the targeted removal fails.
+    if ($req.right -ceq 'Write') { $right=[Security.AccessControl.FileSystemRights]::Write }
+    elseif ($req.right -ceq 'ReadAttributes') { $right=[Security.AccessControl.FileSystemRights]::ReadAttributes }
+    else { throw 'BAD_RIGHT' }
+    $rule=[Security.AccessControl.FileSystemAccessRule]::new($id.User,$right,[Security.AccessControl.AccessControlType]::Deny)
+    $acl.RemoveAccessRuleSpecific($rule)
     [IO.Directory]::SetAccessControl($p,$acl)
     $value=[IO.Directory]::GetAccessControl($p,$section).GetSecurityDescriptorSddlForm($section)
+    $original=[Security.AccessControl.RawSecurityDescriptor]::new([string]$req.sddl)
+    $restored=[Security.AccessControl.RawSecurityDescriptor]::new($value)
+    $a=New-Object byte[] $original.DiscretionaryAcl.BinaryLength; $original.DiscretionaryAcl.GetBinaryForm($a,0)
+    $b=New-Object byte[] $restored.DiscretionaryAcl.BinaryLength; $restored.DiscretionaryAcl.GetBinaryForm($b,0)
+    if ([Convert]::ToBase64String($a) -cne [Convert]::ToBase64String($b) -or
+        ($original.ControlFlags -band 4096) -ne ($restored.ControlFlags -band 4096)) {
+      $acl=[IO.Directory]::GetAccessControl($p,$section)
+      $acl.SetSecurityDescriptorSddlForm($req.sddl,$section)
+      [IO.Directory]::SetAccessControl($p,$acl)
+      $value=[IO.Directory]::GetAccessControl($p,$section).GetSecurityDescriptorSddlForm($section)
+    }
   }
   else { throw 'BAD_ACTION' }
-  [Console]::WriteLine(([ordered]@{ok=$true;sddl=$value}|ConvertTo-Json -Compress))
+  $raw=[Security.AccessControl.RawSecurityDescriptor]::new([string]$value)
+  $bytes=New-Object byte[] $raw.DiscretionaryAcl.BinaryLength
+  $raw.DiscretionaryAcl.GetBinaryForm($bytes,0)
+  [Console]::WriteLine(([ordered]@{ok=$true;sddl=$value;dacl=[Convert]::ToBase64String($bytes);protected=[bool]($raw.ControlFlags -band 4096)}|ConvertTo-Json -Compress))
 } catch {
   if ($_.Exception.Message -eq 'ELEVATED_TOKEN') { $code='ELEVATED_TOKEN' }
   else { $code='ACL_OPERATION_REFUSED' }
@@ -58,8 +86,8 @@ function acl(path,action,extra={}){
  const encoded=Buffer.from(aclScript,'utf16le').toString('base64');
  const r=run(exe,['-NoLogo','-NoProfile','-NonInteractive','-EncodedCommand',encoded],JSON.stringify({path,action,...extra}));
  let v;try{v=JSON.parse(r.stdout);}catch{throw Error('ACL_HELPER_UNAVAILABLE');}
- if(r.status!==0||v.ok!==true||typeof v.sddl!=='string')throw Error(v.code==='ELEVATED_TOKEN'?'ELEVATED_TOKEN':'ACL_OPERATION_REFUSED');
- return v.sddl;
+ if(r.status!==0||v.ok!==true||typeof v.sddl!=='string'||typeof v.dacl!=='string'||typeof v.protected!=='boolean')throw Error(v.code==='ELEVATED_TOKEN'?'ELEVATED_TOKEN':'ACL_OPERATION_REFUSED');
+ return v;
 }
 function fresh(f,name){
  const path=join(f.root,name);assert.equal(dirname(path),f.root);mkdirSync(path);
@@ -71,12 +99,17 @@ function withDeny(path,right,fn){
  const prior=acl(path,'snapshot');let attempted=false;
  try{
   attempted=true;
-  const changed=acl(path,'deny',{right});assert.ok(changed!==prior,'DACL did not change');
+  const changed=acl(path,'deny',{right});assert.ok(changed.dacl!==prior.dacl,'DACL did not change');
   return fn();
  }finally{
   // Restore Access (DACL) only, even after a failed/partial deny call.
-  if(attempted){const restored=acl(path,'restore',{sddl:prior});assert.ok(restored===prior,'DACL restore mismatch');}
+  if(attempted){const restored=acl(path,'restore',{sddl:prior.sddl,right});assert.ok(restored.dacl===prior.dacl&&restored.protected===prior.protected,'DACL binary/protection restore mismatch');console.log('OBS dacl restored; exact-sddl='+String(restored.sddl===prior.sddl));}
  }
+}
+function withDisposable(fn){
+ let root;
+ try{return withWindowsWriterFixture(f=>{root=f.root;return fn(f);},opts);}
+ finally{if(root!==undefined)assert.equal(existsSync(root),false,'Disposable fixture cleanup failed');}
 }
 function direct(root,path){
  const drive=parse(path).root,entries=[{path:drive,kind:'directory'}];let current=drive;
@@ -90,7 +123,7 @@ function direct(root,path){
 const token=run(exe,['-NoLogo','-NoProfile','-NonInteractive','-Command',"$p=[Security.Principal.WindowsPrincipal]::new([Security.Principal.WindowsIdentity]::GetCurrent()); [Console]::WriteLine($p.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator))"]);
 assert.equal(token.status,0);assert.equal(token.stdout.trim(),'False','Do not run with elevated token.');
 
-test('restrictive directory write ACL blocks create before target, then restored ACL allows reviewed apply',()=>withWindowsWriterFixture(f=>{
+test('restrictive directory write ACL blocks create before target, then restored ACL allows reviewed apply',()=>withDisposable(f=>{
  const path=fresh(f,'restricted-write'),original=process.cwd();
  try{
   process.chdir(path);const o={command:'init',name:'workspace'},p=f.plan(o);
@@ -101,26 +134,28 @@ test('restrictive directory write ACL blocks create before target, then restored
    assert.throws(()=>f.apply(o,p.digest),e=>e.code==='FILESYSTEM_UNVERIFIED'&&/directory-(open|sync), (EPERM|EACCES)/.test(e.message));
    assert.deepEqual(readdirSync(path),[]);
    assert.equal(f.plan(o).digest,p.digest);
+   console.log('OBS write-acl actual-refusal-before-target');
   });
   assert.equal(f.apply(o,f.plan(o).digest).code,'APPLIED');
   assert.ok(existsSync(join(path,'workspace','workspace.json')));
   console.log('OBS write-acl deny-before-target; dacl-restored; fresh-apply-pass');
  }finally{process.chdir(original);}
-},opts));
+}));
 
-test('restrictive directory read-attribute ACL refuses native query and restores exact DACL',()=>withWindowsWriterFixture(f=>{
+test('restrictive directory read-attribute ACL refuses native query and restores exact DACL',()=>withDisposable(f=>{
  const path=fresh(f,'restricted-attributes');
  assert.equal(direct(f.root,path).ok,true);
  withDeny(path,'ReadAttributes',()=>{
   assert.deepEqual(direct(f.root,path),{status:1,ok:false,code:'NATIVE_OPEN_REFUSED'});
   assert.throws(()=>nativePreflight(f.root,[{path,kind:'directory'}]),e=>e.code==='NATIVE_OPEN_REFUSED');
+  console.log('OBS read-attribute native-refusal');
  });
  assert.equal(direct(f.root,path).ok,true);
  assert.deepEqual(readdirSync(path),[]);
  console.log('OBS read-attributes-acl native-open-refused; dacl-restored; native-query-pass');
-},opts));
+}));
 
-test('native case-sensitive directory is refused before target without changing global settings',t=>withWindowsWriterFixture(f=>{
+test('native case-sensitive directory is refused before target without changing global settings',t=>withDisposable(f=>{
  const path=fresh(f,'case-mode'),original=process.cwd();
  const baseline=direct(f.root,path);assert.equal(baseline.ok,true);
  const enable=run(fsutil,['file','setCaseSensitiveInfo',path,'enable']);
@@ -149,4 +184,4 @@ test('native case-sensitive directory is refused before target without changing 
   assert.equal(direct(f.root,path).ok,true,'Ordinary native control after restore failed');
   console.log('OBS case-mode restored; native control-pass');
  }
-},opts));
+}));
