@@ -1,6 +1,6 @@
 # Project A — CLI local alpha (private, 0.0.3-alpha)
 
-M2 adds the pinned React/TypeScript profile and independent source export to M1. Node 24; the CLI has no runtime dependencies and performs no implicit install or network operation. Native project builds require their own explicitly installed dependencies. Writes are enabled only on Linux in trusted local directories; Windows/macOS write support is **not** verified or enabled. Native TypeScript stripping remains the CLI execution path; actual tsc checks are now available via npm ci and npm run typecheck. Not v0.1, not an npm release, not approved for production.
+M2 adds the pinned React/TypeScript profile and independent source export to M1. Node 24; the CLI has no runtime dependencies and performs no implicit install or network operation. Native project builds require their own explicitly installed dependencies. Writes are enabled only on Linux in trusted local directories; Windows/macOS public writes are **not** enabled; native Windows disposable candidate verification is not public support. Native TypeScript stripping remains the CLI execution path; actual tsc checks are now available via npm ci and npm run typecheck. Not v0.1, not an npm release, not approved for production.
 
 ## Try it
 
@@ -12,9 +12,9 @@ Use an absolute path to the checked-out CLI, and run these commands from an empt
 CLI=/absolute/path/to/unified-development/projects/development-ecosystem/cli/src/cli.ts
 node "$CLI" --help
 node "$CLI" init demo --plan
-node "$CLI" init demo --apply --digest DIGEST
+node "$CLI" init demo --apply --plan-version 3 --digest DIGEST
 node "$CLI" create site --profile static-web --workspace demo --plan
-node "$CLI" create site --profile static-web --workspace demo --apply --digest DIGEST
+node "$CLI" create site --profile static-web --workspace demo --apply --plan-version 3 --digest DIGEST
 node "$CLI" status demo --check-files
 node "$CLI" validate demo/projects/site --check-files
 ```
@@ -30,7 +30,7 @@ demo/
       index.html
 ```
 
-Add further projects with distinct IDs; choose `--mode draft` for draft metadata, or omit it for prototype. These are metadata labels only; no schema enforcement/promotion is implemented. Standalone generation uses the same create command without --workspace. Existing complete projects directly under demo/projects/ may be registered explicitly with `register ID --workspace demo --plan` and a separately reviewed `--apply --digest DIGEST`. The existing directory name must exactly match the lowercase ID; case-only aliases are rejected. No files are moved or imported. Noncanonical projectsRoot mappings are readable but not writable in this alpha.
+Add further projects with distinct IDs; choose `--mode draft` for draft metadata, or omit it for prototype. These are metadata labels only; no schema enforcement/promotion is implemented. Standalone generation uses the same create command without --workspace. Existing complete projects directly under demo/projects/ may be registered explicitly with `register ID --workspace demo --plan` and a separately reviewed `--apply --plan-version 3 --digest DIGEST`. The existing directory name must exactly match the lowercase ID; case-only aliases are rejected. No files are moved or imported. Noncanonical projectsRoot mappings are readable but not writable in this alpha.
 
 Run CLI functional tests from this directory with `npm test` (Node 24); no npm install is needed for those tests. For actual compiler checking, run `npm ci --ignore-scripts --no-audit --no-fund` then `npm run typecheck`.
 
@@ -41,7 +41,7 @@ From the same disposable parent directory:
 
 ```sh
 node "$CLI" create ui --profile react-ts --workspace demo --mode draft --plan
-node "$CLI" create ui --profile react-ts --workspace demo --mode draft --apply --digest DIGEST
+node "$CLI" create ui --profile react-ts --workspace demo --mode draft --apply --plan-version 3 --digest DIGEST
 node "$CLI" validate demo/projects/ui --check-files
 cd demo/projects/ui
 npm ci --ignore-scripts --no-audit --no-fund
@@ -58,7 +58,7 @@ From outside the source project (existing destination parent, fresh destination 
 
 ```sh
 node "$CLI" export demo/projects/ui --to delivered-ui --plan
-node "$CLI" export demo/projects/ui --to delivered-ui --apply --digest DIGEST
+node "$CLI" export demo/projects/ui --to delivered-ui --apply --plan-version 2 --digest DIGEST
 cd delivered-ui
 npm ci --ignore-scripts --no-audit --no-fund
 npm run build
@@ -71,11 +71,16 @@ Export copies the exact UTF-8 bytes of canonical profile files, including the lo
 
 On Linux, after a pinned npm lock install, `npm run test:native` uses disposable directories, actual compiler checks (including a deliberate type error), native Vite builds, independent relocation, HTTP preview, and Chromium browser smoke. It explicitly installs dependencies into the fixtures; use `UD_OFFLINE=1` for a previously warmed cache, or omit it for registry access. Set `UD_CHROMIUM=/path/to/chromium` if needed. `UD_SKIP_BROWSER=1` intentionally skips browser checks and must be reported as such. `UD_CHROMIUM_NO_SANDBOX=1` is only for a disposable test container running the known generated fixture, not normal browsing. No browser dependency is part of the generated project or CLI package.
 
-Windows/macOS writes are intentionally blocked; the real Windows gate remains open. On Windows, Node 24 users can try the read-only CLI and run `npm ci --ignore-scripts --no-audit --no-fund`, `npm run typecheck`, `npm test` from this directory; Linux-specific write tests skip. The [M3 read-only regression report](../../../docs/implementation/M3-READONLY-RECOVERY-REPORT.md) records the native Windows run (29 passed, 29 platform skips, no failures); this does not verify writes or native compiler checks. To test a native React project on Windows, use a Linux-generated/exported copy and run its ordinary npm commands, then verify filesystem/reparse and interrupted-write behavior on Windows before enabling CLI writes.
+Windows/macOS writes are intentionally blocked; the real Windows gate remains open. The [M3 plan versioning report](../../../docs/implementation/M3-PLAN-VERSIONING-REPORT.md) records current native regression evidence, including the disposable Windows candidate; it does not authorize public Windows writes. On Windows, Node 24 users can try the read-only CLI and run `npm ci --ignore-scripts --no-audit --no-fund`, `npm run typecheck`, `npm test` from this directory; Linux-specific write tests skip. The [M3 read-only regression report](../../../docs/implementation/M3-READONLY-RECOVERY-REPORT.md) records the native Windows run (29 passed, 29 platform skips, no failures); this does not verify writes or native compiler checks. To test a native React project on Windows, use a Linux-generated/exported copy and run its ordinary npm commands, then verify filesystem/reparse and interrupted-write behavior on Windows before enabling CLI writes.
 
 ## Plans and trust boundaries
 
-The plan contains the target and existing directory identity, full generated text, proposed membership update and the exact-byte hash of the prior manifest when applicable. Digest is bound to the local path and current state, not a signature or authorization. Review anew after moving the workspace, changing membership, or editing a registered project descriptor. Plan/inspection are read-only. The planned writes field is zero (writes performed by the preview); directories/files/memberUpdate describe intended writes. JSON result envelope is version 1; plan payload is version 2. Do not publish private path-bearing plans. Exit 0 success, 1 validation/policy, 2 usage/config, 3 filesystem/recovery uncertainty. On Linux only, apply checks strict directory synchronization on the existing parent/workspace before creating a target or lock. A failed check returns `FILESYSTEM_UNVERIFIED` (exit 1) without creating files; later I/O failure can still require manual recovery. `applySupported` is a platform gate, not a durability guarantee. See the [adapter report](../../../docs/implementation/M3-FILESYSTEM-ADAPTER-REPORT.md).
+### Version transition
+
+The operation-scoped version registry has one current version for each operation. Earlier versions are retired for apply; there is no legacy writer or automatic conversion of reviewed digests. When applying, pass the version printed in the reviewed plan with `--plan-version N`. A retired declared version produces `PLAN_REGENERATION_REQUIRED` (exit 1); an unknown newer version produces `PLAN_VERSION_UNSUPPORTED` (exit 1). Regenerate with the same operation and `--plan`, inspect the new payload, and use its new version and digest. The optional flag preserves existing scripts using **current** digests. Immediate predecessor numeric digests matching current state are recognized for rejection only on enabled writers; changed, older or unrecognized digests cannot be classified without their declared version and return `PLAN_CHANGED` with regeneration guidance. On Windows/macOS a current or unversioned apply still hits the platform guard first. Never relabel a retired digest or reuse a stale approval. See the [plan versioning report](../../../docs/implementation/M3-PLAN-VERSIONING-REPORT.md).
+
+
+The plan contains the target and existing directory identity, full generated text, proposed membership update and the exact-byte hash of the prior manifest when applicable. Digest is bound to the local path and current state, not a signature or authorization. Review anew after moving the workspace, changing membership, or editing a registered project descriptor. Plan/inspection are read-only. The planned writes field is zero (writes performed by the preview); directories/files/memberUpdate describe intended writes. JSON result envelope is version 1; plan payload versions are **init/create/register 3, export 2**. Device and inode values are exact decimal strings, not JavaScript numbers. Existing workspace/project descriptors and recovery journals remain version 1. Do not publish private path-bearing plans. Exit 0 success, 1 validation/policy, 2 usage/config, 3 filesystem/recovery uncertainty. On Linux only, apply checks strict directory synchronization on the existing parent/workspace before creating a target or lock. A failed check returns `FILESYSTEM_UNVERIFIED` (exit 1) without creating files; later I/O failure can still require manual recovery. `applySupported` is a platform gate, not a durability guarantee. See the [adapter report](../../../docs/implementation/M3-FILESYSTEM-ADAPTER-REPORT.md).
 
 New project roots never overwrite existing names, including case aliases. Managed writes use a workspace lock, exclusive creation, fsync and a staged manifest rename after checking the prior bytes. Membership is the declared authority, not directory enumeration. Atomic manifest replacement is not a transaction spanning every file. No hostile filesystem sandbox, defense against noncooperating concurrent path renames or manifest edits, or power-loss certification. Use owner-controlled local Linux directories only, not shared/network/cloud-synced directories. No automatic deletions. No real contract pin admission, database migrations, production mode or full-stack generation yet.
 
