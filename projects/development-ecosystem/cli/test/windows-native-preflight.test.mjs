@@ -54,7 +54,6 @@ test('native bridge cannot run on non-Windows', {skip:process.platform==='win32'
 
 const windows={skip:process.platform!=='win32'};
 const init=(f)=>{const o={command:'init',name:'workspace'};f.apply(o,f.plan(o).digest);return join(f.root,'workspace');};
-const create=(f,ws,name='site')=>{const o={command:'create',name,profile:'static-web',workspace:ws};f.apply(o,f.plan(o).digest);return join(ws,'projects',name);};
 const read=(...parts)=>readFileSync(join(...parts),'utf8');
 const old={manifestVersion:1,workspaceId:'workspace',projectsRoot:'projects',members:[]};
 function temporaryUnavailable(f,fn){

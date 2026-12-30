@@ -120,12 +120,12 @@ export function withWindowsFilesystemFixture<T>(callback:(fixture:WindowsFixture
     // Only share ancestor observations inside this one synchronous preflight.
     // Native bridge still checks every required ancestry and all identities.
     const paths=[...new Set([...readOnly,...writable])];
-    const before=paths.map(path=>directory(path));
+    const before=paths.map(path=>existingDirectory(directory(path)));
     nativeCheck(paths.map(path=>({path,kind:'directory'})));
     // Source-only paths must never get a write-access flush.
     for(const path of writable)syncDirectory(path);
     for(let i=0;i<paths.length;i++){
-      if(!same(before[i],directory(paths[i])))fault('native-preflight','PATH_CHANGED');
+      if(!same(before[i],existingDirectory(directory(paths[i]))))fault('native-preflight','PATH_CHANGED');
     }
   }
   const writer:Readonly<WriterFilesystem>=Object.freeze({
