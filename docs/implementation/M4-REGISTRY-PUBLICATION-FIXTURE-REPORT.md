@@ -36,3 +36,7 @@ These are injected synchronous exceptions inside a test process, not abrupt term
 PR #33 merged into main at `e96bea9aba0bcddfe52257f9fb3e83b26bf212c7`; PR #34 was merged into the earlier feature branch at `95c6b9206a6c5d8c98281b785e4579fcdceb4370` after PR #33. Both are parents of the consolidation commit. The next PR targets main and preserves the approved model without attempting a direct merge into main.
 
 Next, exercise actual child-process exit, contention, and a bounded recovery classification (old/new/ambiguous authority) in disposable Linux fixtures. Verify known independently pinned bytes across publication and manual recovery; do not add automatic recovery until its policy is reviewed. Before production integration, owner review canonical dialect (ADR-0016), authority location, exact pin/version semantics and the compatibility policy. No Windows public writer adoption, required external service, CI workflow or UI/UX tooling in this increment.
+
+## Follow-up evidence
+
+The [process-exit, contention and recovery fixture report](M4-REGISTRY-RECOVERY-FIXTURE-REPORT.md) adds actual SIGKILL at six named boundaries, a two-process race, conservative read-only recovery classification and an exact-pin fresh fixture salvage. The original seven tests and results above remain historical evidence. Neither increment constitutes real-workspace recovery authorization or power-loss certification.

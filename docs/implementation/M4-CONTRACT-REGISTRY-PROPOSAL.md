@@ -67,3 +67,7 @@ No new schema format adoption, dependency requirement, public write enablement, 
 ## Second evidence increment
 
 The [disposable Linux publication fixture report](M4-REGISTRY-PUBLICATION-FIXTURE-REPORT.md) supersedes the first-slice limitation that all publication was simulated in memory: it tests the existing Linux writer in self-minted temporary roots only. The portable runner now executes those seven filesystem groups on Linux and explicitly skips them on Windows. Production registry topology, compatibility, recovery and public CLI publication remain open; ADR-0016 is still proposed.
+
+## Third evidence increment
+
+The [recovery fixture report](M4-REGISTRY-RECOVERY-FIXTURE-REPORT.md) adds six actual child-process death boundaries, deterministic two-process lock contention and read-only recovery classification plus fresh fixture salvage against independently retained pins. Portable runner now reports 51 pass on Linux and 36 pass / 15 skip on Windows. Canonical authority, compatibility, persistent trust and production recovery policy still require owner review.
