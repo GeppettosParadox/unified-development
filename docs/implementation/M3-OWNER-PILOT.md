@@ -44,6 +44,18 @@ npm.cmd test
 
 Native Windows CLI and disposable writer-candidate regression results are recorded in the plan versioning report. Linux-only public write checks are skipped on Windows. The owner pilot itself remains unexecuted; record pass, fail, skip counts. No requirement to install tools, change PowerShell policy or configure remote access solely for the pilot.
 
+### Optional owner-observed internal Windows verification
+
+After M3.13 is reviewed and merged, the owner may independently run the selected-root tests and native smoke from a clone containing that revision. These are **test harnesses**, not public writer commands and not instructions to select an existing personal project. They mint their own disposable roots under OS temp and clean up their owned test parents. The smoke initially obtains pinned npm packages in its isolated cache, then rebuilds the relocated export offline. No elevation, system configuration, or global install is needed.
+
+```powershell
+# From the repository root, with native Windows and Node 24:
+node --test projects/development-ecosystem/cli/test/windows-writer-pilot.test.mjs
+node projects/development-ecosystem/cli/test/windows-native-smoke.mjs --selected-pilot
+```
+
+Record exact revision, Node version, pass/fail/skip counts and any confusing diagnostic or unexpected behavior. If a test fails, stop and retain sanitized error details; don't remove a real workspace lock, disable admission, or alter policies to make it pass. The optional smoke starts a temporary loopback HTTP server, then stops it. Automated runs do not count as owner acceptance unless separately observed and reported by the owner. See the [selected-root recovery report](M3-WINDOWS-SELECTED-PILOT-RECOVERY-REPORT.md).
+
 ## Full generate/build/export trial on Linux
 
 If a trusted native Linux machine is already available with Node 24 and npm, use a disposable locally owned directory. WSL with the Linux filesystem under its own home may be a candidate, but WSL has not been independently verified and no Windows filesystem/reparse support is implied. Avoid /mnt/c, synced folders and shared/network drives for writer trials. No WSL installation is required for this first-use exercise.
