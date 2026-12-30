@@ -12,7 +12,7 @@ public static class UdBoundaryProbe {
     public static extern SafeFileHandle CreateFile(string name, uint access, uint share, IntPtr security, uint disposition, uint flags, IntPtr template);
     [DllImport("kernel32.dll", SetLastError=true, ExactSpelling=true)]
     [return: MarshalAs(UnmanagedType.Bool)]
-    public static extern bool GetFileInformationByHandleEx(SafeFileHandle handle, int infoClass, byte[] info, uint size);
+    public static extern bool GetFileInformationByHandleEx(SafeFileHandle handle, int infoClass, [Out] byte[] info, uint size);
     [DllImport("kernel32.dll", CharSet=CharSet.Unicode, SetLastError=true, ExactSpelling=true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     public static extern bool GetVolumeInformationByHandleW(SafeFileHandle handle, StringBuilder volumeName, uint volumeNameSize, out uint serial, out uint maxComponent, out uint flags, StringBuilder filesystem, uint filesystemSize);
@@ -84,6 +84,8 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Node boundary control failed.' }
     $node = $raw | ConvertFrom-Json
     if (-not $node.root.directory -or -not $node.ordinary.directory -or -not $node.file.file -or -not $node.junction.symbolic -or -not $node.junctionFollowMatchesTarget) { throw 'Node control/junction invariant failed.' }
+    $nativeSameVolume = $native.root.idError -eq 0 -and $native.ordinary.idError -eq 0 -and $native.file.idError -eq 0 -and $native.junction.idError -eq 0 -and
+        $native.ordinary.volumeSerial -eq $native.root.volumeSerial -and $native.file.volumeSerial -eq $native.root.volumeSerial -and $native.junction.volumeSerial -eq $native.root.volumeSerial
     $idMatch = [ordered]@{}
     foreach ($key in @('root','ordinary','file','junction')) {
         $nodeKey = switch($key) { 'root' {'root'}; 'file' {'ordinary/case-check.txt'}; default {$key} }
@@ -94,12 +96,13 @@ try {
         $n.Remove('idLow'); $n.Remove('volumeSerial')
     }
     $node.PSObject.Properties.Remove('identities')
-    $candidateEvidence = $mountOk -and $driveType -eq 3 -and $native.root.volumeError -eq 0 -and $native.root.filesystem -eq 'NTFS' -and
-        $native.root.caseError -eq 0 -and $native.root.caseFlags -eq 0 -and $native.ordinary.caseError -eq 0 -and $native.ordinary.caseFlags -eq 0 -and
-        $idMatch.root -eq $true -and $idMatch.ordinary -eq $true -and $idMatch.file -eq $true
-    [ordered]@{platform='win32'; powershell=$PSVersionTable.PSVersion.ToString(); mountError=$mountError; driveType=$driveType;
-        native=$native; node=$node; exactIdMatchesNative=$idMatch; narrowControlEvidence=[bool]$candidateEvidence;
-        status='observations-only'; writerEnabled=$false} | ConvertTo-Json -Depth 7
+    $report = [ordered]@{platform='win32'; powershell=$PSVersionTable.PSVersion.ToString(); mountError=$mountError; driveType=$driveType;
+        native=$native; node=$node; nativeSameVolume=[bool]$nativeSameVolume; exactIdMatchesNative=$idMatch;
+        status='observations-only'; writerEnabled=$false}
+    $decision = ($report | ConvertTo-Json -Depth 7) | & node (Join-Path $PSScriptRoot 'windows-boundary-evidence.cjs')
+    if ($LASTEXITCODE -ne 0) { throw 'Laboratory evidence classification failed.' }
+    $report['gate'] = $decision | ConvertFrom-Json
+    $report | ConvertTo-Json -Depth 8
 } finally {
     # Explicitly remove only the link, then recursively remove the minted root.
     if ([IO.Directory]::Exists($junction)) { [IO.Directory]::Delete($junction) }
