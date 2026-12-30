@@ -16,7 +16,7 @@ type Plan={
  registeredDescriptorDigest:string|null;writes:number;applySupported:boolean;digest:string;
 };
 const digestBytes=(bytes:Buffer):string=>createHash('sha256').update(bytes).digest('hex');
-function directory(path:string):Identity {
+export function directory(path:string):Identity {
   const p=resolve(path), root=parse(p).root;
   let cur=root;
   for(const part of p.slice(root.length).split(sep).filter(Boolean)){

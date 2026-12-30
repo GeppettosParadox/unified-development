@@ -73,12 +73,14 @@ export function readDescriptorBytes(path: string): Buffer {
   } finally {closeSync(fd);}
 }
 export function readDescriptor(path: string): unknown {
-  const bytes=readDescriptorBytes(path);
+  return parseDescriptorBytes(readDescriptorBytes(path));
+}
+export function parseDescriptorBytes(bytes: Buffer): unknown {
   let raw: string;
   try {raw=new TextDecoder('utf-8',{fatal:true}).decode(bytes);}catch{return fail('CONFIG_ENCODING',2,'Descriptor is not UTF-8.');}
   return strictJson(raw);
 }
-export function validateDescriptor(x: unknown, kind: string): Dict {
+export function validateDescriptor(x: unknown, kind: string, allowPinsForReadOnlyCheck=false): Dict {
   if(!plain(x)) return fail('CONFIG_SHAPE',2,'Descriptor must be an object.');
   if(x.manifestVersion!==1)fail('CONFIG_VERSION',2,'Unsupported descriptor version.');
   if(kind==='workspace'){
@@ -106,7 +108,7 @@ export function validateDescriptor(x: unknown, kind: string): Dict {
       if(!relative(value)||!(value as string).endsWith(suffix)||seen.has((value as string).toLowerCase()))fail('ROLE_PATH',1,'Role requires a distinct project-relative path with its expected extension.');
       seen.add((value as string).toLowerCase());
     }
-    if(x.contractPins.length!==0)fail('PIN_UNSUPPORTED',1,'Contract pin verification is not implemented.');
+    if(x.contractPins.length!==0&&!allowPinsForReadOnlyCheck)fail('PIN_UNSUPPORTED',1,'Contract pin verification is not implemented.');
     if(x.mode==='production')fail('PRODUCTION_UNSUPPORTED',1,'Production admission is not implemented.');
   }
   return x;
