@@ -59,13 +59,13 @@ function strictJson(s: string): unknown {
 }
 
 export function readDescriptorBytes(path: string): Buffer {
-  const st=lstatSync(path);
-  if(st.isSymbolicLink() || !st.isFile() || st.nlink !== 1) fail('DESCRIPTOR_UNSAFE',1,'Descriptor must be a regular file.');
-  if(st.size>MAX) fail('CONFIG_SIZE',2,'Descriptor exceeds byte limit.');
+  const st=lstatSync(path,{bigint:true});
+  if(st.isSymbolicLink() || !st.isFile() || st.nlink !== 1n) fail('DESCRIPTOR_UNSAFE',1,'Descriptor must be a regular file.');
+  if(st.size>BigInt(MAX)) fail('CONFIG_SIZE',2,'Descriptor exceeds byte limit.');
   const fd=openSync(path,constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0));
   try {
-    const current=fstatSync(fd);
-    if(!current.isFile() || current.size>MAX || current.nlink !== 1 || current.dev !== st.dev || current.ino !== st.ino) fail('DESCRIPTOR_UNSAFE',1,'Descriptor changed or is not a bounded regular file.');
+    const current=fstatSync(fd,{bigint:true});
+    if(!current.isFile() || current.size>BigInt(MAX) || current.nlink !== 1n || current.dev !== st.dev || current.ino !== st.ino) fail('DESCRIPTOR_UNSAFE',1,'Descriptor changed or is not a bounded regular file.');
     const buf=Buffer.alloc(MAX+1); let n=0;
     while(n<=MAX) {const read=readSync(fd,buf,n,buf.length-n,null);if(!read)break;n+=read;}
     if(n>MAX) fail('CONFIG_SIZE',2,'Descriptor exceeds byte limit.');

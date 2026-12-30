@@ -26,6 +26,12 @@ Status: foundation draft capturing conversation agreements. Technical mechanisms
 
 | ADR-0020 | Agreed | Free-to-use, personal-first, local-first core; no mandatory paid services or proprietary hosted dependencies | Accessible to individuals and potential community users; commercial comparisons are research, not procurement decisions |
 
+| ADR-0021 | Agreed | Lossless decimal-string directory identities in all public CLI mutation plans; staged version retirement and fresh review | Native NTFS evidence showed unsafe numeric identity values; canonical operation-specific versions prevent precision loss and stale approval reuse |
+
+### ADR-0021 implementation boundary (2026-12-29)
+
+Owner approved promoting the experimental format to the central public CLI plan format. Init/create/register v3 and export v2 replace numeric v2/v1 respectively; prior plans are never applicable under the new CLI. Explicit version diagnostics and rejection-only predecessor digest recognition support transition; older or changed approvals require regeneration and review. Keep public write gating independent of version admission, with Windows/macOS still blocked. No project/workspace descriptor schema, recovery journal version, JSON result envelope, generated project or dependency change. See [verification and trade-offs](implementation/M3-PLAN-VERSIONING-REPORT.md). This approval does not extend to Windows writer enablement or production release.
+
 ## Decision rules
 
 New architecture choices should document problem, context, alternatives, trade-offs, evidence, status and consequences. The narrow MVP may omit deferred features without rejecting the vision.

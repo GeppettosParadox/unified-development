@@ -1,13 +1,14 @@
 import { canonical, Failure, fail, type Result } from './core.ts';
 import { inspect, makePlan, applyPlan, exportPlan, applyExport } from './workspace.ts';
-const HELP='ud local alpha 0.0.3\nUsage: ud init ID --plan | --apply --digest SHA256\n       ud create ID --profile static-web|react-ts [--workspace PATH] [--mode prototype|draft] --plan | --apply --digest SHA256\n       ud register ID --workspace PATH --plan | --apply --digest SHA256\n       ud export SOURCE --to DEST --plan | --apply --digest SHA256\n       ud inspect|validate|status PATH [--check-files] [--json]\nAll commands accept --json. Plan/inspection read-only; writes Linux only, trusted local directories. No install, network or production admission.\n';
+import { checkPlanVersion, type PlanOperation } from './plan-versions.ts';
+const HELP='ud local alpha 0.0.3\nUsage: ud init ID --plan | --apply [--plan-version N] --digest SHA256\n       ud create ID --profile static-web|react-ts [--workspace PATH] [--mode prototype|draft] --plan | --apply [--plan-version N] --digest SHA256\n       ud register ID --workspace PATH --plan | --apply [--plan-version N] --digest SHA256\n       ud export SOURCE --to DEST --plan | --apply [--plan-version N] --digest SHA256\n       ud inspect|validate|status PATH [--check-files] [--json]\nAll commands accept --json. Plan/inspection read-only; writes Linux only, trusted local directories. No install, network or production admission.\n';
 function run(args:string[]):void {
   if(args.length===1&&args[0]==='--help'){process.stdout.write(HELP);return;}
   if(args.length===1&&args[0]==='--version'){console.log('0.0.3-alpha');return;}
   const [command,target,...flags]=args;
   const json=flags.includes('--json');
   const seen=new Set<string>();
-  let profile:string|undefined,workspace:string|undefined,mode:string|undefined,digest:string|undefined,destination:string|undefined;
+  let profile:string|undefined,workspace:string|undefined,mode:string|undefined,digest:string|undefined,destination:string|undefined,planVersion:number|undefined;
   let planned=false,apply=false,checkFiles=false;
   const mutation=['init','create','register','export'].includes(command);
   try {
@@ -23,13 +24,15 @@ function run(args:string[]):void {
         if(flag==='--profile'&&command==='create'){profile=flags[++i];continue;}
         if(flag==='--workspace'&&['create','register'].includes(command)){workspace=flags[++i];continue;}
         if(flag==='--mode'&&command==='create'){mode=flags[++i];continue;}
+        if(flag==='--plan-version'&&mutation){const v=flags[++i];if(!/^[1-9][0-9]*$/.test(v)||!Number.isSafeInteger(Number(v)))fail('USAGE',2,'Plan version must be a positive safe integer.');planVersion=Number(v);continue;}
         if(flag==='--digest'&&mutation){digest=flags[++i];continue;}
       }
       fail('USAGE',2,'Unknown or unsupported flag.');
     }
-    if(mutation&&(planned===apply||(!apply&&digest)|| (apply&&!/^[0-9a-f]{64}$/.test(digest||''))))fail('USAGE',2,'Choose --plan or --apply with the exact reviewed --digest.');
+    if(mutation&&(planned===apply||(!apply&&(digest||planVersion!==undefined))|| (apply&&!/^[0-9a-f]{64}$/.test(digest||''))))fail('USAGE',2,'Choose --plan or --apply with the exact reviewed --digest.');
     if(command==='register'&&!workspace)fail('USAGE',2,'Register requires --workspace PATH.');
     if(command==='export'&&!destination)fail('USAGE',2,'Export requires --to DEST.');
+    if(apply&&planVersion!==undefined)checkPlanVersion(command as PlanOperation,planVersion);
     const options={command,name:target,profile,workspace,mode};
     let result:Result;
     if(!mutation)result=inspect(target,checkFiles);
