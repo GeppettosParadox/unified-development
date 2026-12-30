@@ -38,6 +38,10 @@ Owner approved promoting the experimental format to the central public CLI plan 
 
 Owner approved the isolated prototype, not a mandatory runtime dependency or public writer. The bridge uses bounded JSON over stdin, fixed script/executable arguments, native attribute handles and exact decimal identity comparisons; no configuration, ACL, volume, mount, execution-policy or installed-package changes. Prototype only in self-minted Windows writer fixtures with explicit opt-in; Linux/public CLI and default candidate path remain independent of PowerShell. Native queries qualify the proposed narrow fixed NTFS/no-reparse/case-insensitive cooperative boundary at preflight and selected commit checks, not hostile-path sandboxing or durability certification. A runtime adoption/performance choice and Windows public writer enablement remain separate decisions. See [prototype report](implementation/M3-WINDOWS-NATIVE-PREFLIGHT-REPORT.md).
 
+### ADR-0022 follow-up experimental test authorization (2026-12-29)
+
+Owner separately approved temporary directory-level ACL and case-mode experiments on self-minted disposable Windows fixtures only (M3.10). This limited authorization does not supersede the native bridge read-only boundary, permit elevation or global configuration/volume/mount changes, or authorize public Windows writes or runtime adoption. See [permission/case evidence](implementation/M3-WINDOWS-NATIVE-PERMISSION-CASE-REPORT.md).
+
 ## Decision rules
 
 New architecture choices should document problem, context, alternatives, trade-offs, evidence, status and consequences. The narrow MVP may omit deferred features without rejecting the vision.
