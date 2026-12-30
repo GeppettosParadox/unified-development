@@ -1,12 +1,12 @@
 // Experimental candidate only. Never passed to the public CLI apply functions.
-// The factory owns a fresh OS-temp fixture; callers cannot select its root.
+// Fixture factory owns a fresh OS-temp root; separate pilot entry admits an empty selected root.
 // Cooperative, local fixture boundary, NOT a hostile-path sandbox or Win32
 // reparse-tag/volume classifier. lstat/realpath cannot replace O_NOFOLLOW.
 import { constants, openSync, closeSync, fsyncSync, writeFileSync, mkdirSync, renameSync, unlinkSync, rmdirSync, lstatSync, fstatSync, realpathSync, readdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { resolve, dirname, basename, parse, sep, join } from 'node:path';
 import { WriterFault, type WriterFilesystem } from './writer-fs.ts';
-import { nativePreflight, type NativeTarget } from './windows-native-preflight.ts';
+import { nativePreflight, nativePilotPreflight, admitNativePilotRoot, pilotRootName, type NativeTarget } from './windows-native-preflight.ts';
 import {readDescriptorBytes} from './core.ts';
 
 function fault(phase:string,code:string):never{throw new WriterFault(phase,code);}
@@ -51,6 +51,27 @@ export function withWindowsFilesystemFixture<T>(callback:(fixture:WindowsFixture
   existingDirectory(parent);
   const root=mkdtempSync(join(parent,'ud-win-candidate-'));
   const rootIdentity=existingDirectory(root);
+  try{return withScopedFilesystem(root,rootIdentity,callback,options,nativePreflight);}
+  finally{
+    // Never follow a substituted fixture root during cleanup.
+    if(same(rootIdentity,existingDirectory(root)))rmSync(root,{recursive:true,force:true});
+  }
+}
+export const PILOT_ACK='empty-disposable-local-ntfs';
+export function withWindowsPilotFilesystem<T>(selected:string,ack:string,callback:(fixture:WindowsFixture)=>T):T{
+  if(process.platform!=='win32')fault('platform','PLATFORM_UNVERIFIED');
+  if(ack!==PILOT_ACK)fault('pilot-admission','PILOT_AUTHORIZATION_REQUIRED');
+  const root=absoluteLocal(selected);
+  if(root!==selected||!pilotRootName(basename(root)))fault('pilot-admission','PILOT_ROOT_REQUIRED');
+  // Read-only native classification of every ancestor before examining contents.
+  const initial=admitNativePilotRoot(root);
+  const rootIdentity=existingDirectory(root);
+  if(!same(initial,rootIdentity)||attempt('pilot-realpath',()=>realpathSync(root))!==root)fault('pilot-admission','PATH_CHANGED');
+  if(attempt('pilot-list',()=>readdirSync(root)).length!==0)fault('pilot-admission','PILOT_ROOT_NOT_EMPTY');
+  // Never remove, auto-clean or reopen a selected root. Caller owns the output.
+  return withScopedFilesystem(root,rootIdentity,callback,{nativePreflight:'batched'},nativePilotPreflight);
+}
+function withScopedFilesystem<T>(root:string,rootIdentity:Identity,callback:(fixture:WindowsFixture)=>T,options:WindowsFixtureOptions,query:typeof nativePreflight):T{
   const cwd=process.cwd();
   let active=true;
   // Fix the experimental opt-in for this fixture lifetime; a caller mutating
@@ -103,7 +124,7 @@ export function withWindowsFilesystemFixture<T>(callback:(fixture:WindowsFixture
   function nativeCheck(paths:readonly NativeTarget[]):void{
     if(!nativeEnabled)return;
     for(const item of paths){if(item.kind==='directory')directory(item.path);else file(item.path);}
-    const observation=nativePreflight(root,paths);
+    const observation=query(root,paths);
     stats.calls++;stats.checks+=observation.checks;stats.elapsedMs+=observation.elapsedMs;
   }
   function preflightDirectory(path:string):void{
@@ -172,7 +193,5 @@ export function withWindowsFilesystemFixture<T>(callback:(fixture:WindowsFixture
   }finally{
     active=false;
     process.chdir(cwd);
-    // Never follow a substituted fixture root during cleanup.
-    if(same(rootIdentity,existingDirectory(root)))rmSync(root,{recursive:true,force:true});
   }
 }
