@@ -29,3 +29,5 @@ Run `node --test lab/conformance/windows-boundary-evidence.test.cjs` with Node 2
 ## M4.1 candidate schema subset
 
 Run `python lab/conformance/test_schema_subset.py -v` with the already pinned jsonschema 4.26.0 reference environment. Lab-only admission restricts Draft 2020-12 vocabulary before delegating meta-schema/instance validation to the existing implementation. No external references, network, production import or new package; the independent customer oracle remains unchanged. See [candidate scope and decision gate](../docs/implementation/M4-SCHEMA-SUBSET-PROPOSAL.md).
+
+Extended M4.1 lab: `python lab/conformance/test_schema_extended.py -v` and `node --test lab/conformance/schema-integer-wire.test.mjs` (Node 24). The latter is a numeric-token probe using the shared labeled wire fixture; it is not a complete JS schema validator. Standalone synthetic order contract exercises arrays and local acyclic definitions. Python reference remains pinned and optional for the lab only.
