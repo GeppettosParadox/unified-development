@@ -17,6 +17,7 @@ const bridge=fileURLToPath(new URL('../src/windows-native-preflight.ps1',import.
 const exec=(args,input)=>spawnSync(exe,args,{input,encoding:'utf8',windowsHide:true,timeout:15000,maxBuffer:65536,shell:false});
 const inventoryScript=`
 $ErrorActionPreference='Stop'
+$ProgressPreference='SilentlyContinue'
 Add-Type -TypeDefinition @'
 using System;
 using System.Text;
