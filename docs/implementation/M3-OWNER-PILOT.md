@@ -2,6 +2,8 @@
 
 Date: 2026-12-28. M2 merged (PR #15), but Windows native writes and M3 owner acceptance remain outstanding. This is a proposed, low-effort manual trial, not evidence of an executed trial. Node 24; package version 0.0.3-alpha, private and not published to npm. No new services or paid tools required.
 
+For this updated protocol, use a checkout that includes the approved [plan versioning change](M3-PLAN-VERSIONING-REPORT.md) (the draft branch until merged; main after merge). Versions in the examples refer to the plan payload, not the CLI package version. Regenerate all previously reviewed plans.
+
 ## Start here on Windows 11
 
 Use Git and Node 24 (check installed versions first). Open PowerShell in a local disposable development folder. If already cloned, update your existing clone using the ordinary Git workflow; do not overwrite or discard local modifications. Alternatively download the repository's main ZIP from GitHub and extract into a new folder. Only one copy is needed.
@@ -29,7 +31,7 @@ node $cli create ui --profile react-ts --mode draft --plan
 Pop-Location
 ```
 
-Expected: version 0.0.3-alpha; plans list target, proposed files/directories, digest and `applySupported: false` on Windows. No CLI output files written. The PowerShell setup itself creates the trial directory. If a plan fails, record the error and environment; do not work around the platform restriction. Native Windows and macOS apply/export writes are deliberately disabled, so **do not attempt to enable them or manually materialize an apply plan as a substitute for verification**. No npm package install is needed to run these CLI plan commands.
+Expected: version 0.0.3-alpha; plans list version 3, target, proposed files/directories, decimal-string directory identities, digest and `applySupported: false` on Windows. No CLI output files written. The PowerShell setup itself creates the trial directory. If a plan fails, record the error and environment; do not work around the platform restriction. Native Windows and macOS apply/export writes are deliberately disabled, so **do not attempt to enable them or manually materialize an apply plan as a substitute for verification**. No npm package install is needed to run these CLI plan commands.
 
 Optional native CLI typecheck and functional tests (explicit npm install; network/cache required):
 
@@ -40,7 +42,7 @@ npm.cmd run typecheck
 npm.cmd test
 ```
 
-Windows-specific outcome has not been verified; Linux-only write checks are skipped on Windows. Record pass, fail, skip counts rather than expecting the Linux 49/49 result. No requirement to install tools, change PowerShell policy or configure remote access solely for the pilot.
+Native Windows CLI and disposable writer-candidate regression results are recorded in the plan versioning report. Linux-only public write checks are skipped on Windows. The owner pilot itself remains unexecuted; record pass, fail, skip counts. No requirement to install tools, change PowerShell policy or configure remote access solely for the pilot.
 
 ## Full generate/build/export trial on Linux
 
@@ -58,11 +60,11 @@ node "$CLI" init demo --plan
 Review the printed files and digest. Substitute the exact digest for DIGEST (new digest for each respective plan; do not blindly pipe into apply).
 
 ```sh
-node "$CLI" init demo --apply --digest DIGEST
+node "$CLI" init demo --apply --plan-version 3 --digest DIGEST
 node "$CLI" create landing --profile static-web --workspace demo --plan
-node "$CLI" create landing --profile static-web --workspace demo --apply --digest DIGEST
+node "$CLI" create landing --profile static-web --workspace demo --apply --plan-version 3 --digest DIGEST
 node "$CLI" create ui --profile react-ts --workspace demo --mode draft --plan
-node "$CLI" create ui --profile react-ts --workspace demo --mode draft --apply --digest DIGEST
+node "$CLI" create ui --profile react-ts --workspace demo --mode draft --apply --plan-version 3 --digest DIGEST
 node "$CLI" status demo --check-files
 node "$CLI" validate demo/projects/ui --check-files
 ```
@@ -82,7 +84,7 @@ Open the URL printed by Vite in a browser (local only); the initial heading is N
 ```sh
 cd "$TRIAL"
 node "$CLI" export demo/projects/ui --to delivered-ui --plan
-node "$CLI" export demo/projects/ui --to delivered-ui --apply --digest DIGEST
+node "$CLI" export demo/projects/ui --to delivered-ui --apply --plan-version 2 --digest DIGEST
 cd delivered-ui
 npm ci --ignore-scripts --no-audit --no-fund
 npm run build
