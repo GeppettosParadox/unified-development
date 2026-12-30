@@ -6,6 +6,8 @@ import { constants, openSync, closeSync, fsyncSync, writeFileSync, mkdirSync, re
 import { tmpdir } from 'node:os';
 import { resolve, dirname, basename, parse, sep, join } from 'node:path';
 import { WriterFault, type WriterFilesystem } from './writer-fs.ts';
+import { nativePreflight, type NativeTarget } from './windows-native-preflight.ts';
+import {readDescriptorBytes} from './core.ts';
 
 function fault(phase:string,code:string):never{throw new WriterFault(phase,code);}
 function attempt<T>(phase:string,fn:()=>T):T{
@@ -38,10 +40,11 @@ function existingDirectory(path:string):Identity{
   }
   return attempt('directory-lstat',()=>lstatSync(p,{bigint:true}));
 }
-export type WindowsFixture={root:string;writer:Readonly<WriterFilesystem>;directory:(path:string)=>string;target:(path:string)=>string};
+export type NativeStats={calls:number;checks:number;elapsedMs:number};
+export type WindowsFixture={root:string;writer:Readonly<WriterFilesystem>;directory:(path:string)=>string;target:(path:string)=>string;nativeCheck:(paths:readonly NativeTarget[])=>void;nativeStats:()=>NativeStats};
 // Scope is minted internally, never from caller input. Only synchronous
 // callbacks; no asynchronous lifetime or externally supplied fixture root.
-export function withWindowsFilesystemFixture<T>(callback:(fixture:WindowsFixture)=>T):T{
+export function withWindowsFilesystemFixture<T>(callback:(fixture:WindowsFixture)=>T,options:{nativePreflight?:boolean}={}):T{
   if(process.platform!=='win32')fault('platform','PLATFORM_UNVERIFIED');
   const parent=absoluteLocal(realpathSync(tmpdir()));
   existingDirectory(parent);
@@ -91,8 +94,15 @@ export function withWindowsFilesystemFixture<T>(callback:(fixture:WindowsFixture
       if(!same(before,existingDirectory(p)))fault('directory-identity','PATH_CHANGED');
     }finally{attempt('directory-close',()=>closeSync(fd));}
   }
+  const stats:NativeStats={calls:0,checks:0,elapsedMs:0};
+  function nativeCheck(paths:readonly NativeTarget[]):void{
+    if(!options.nativePreflight)return;
+    for(const item of paths){if(item.kind==='directory')directory(item.path);else file(item.path);}
+    const observation=nativePreflight(root,paths);
+    stats.calls++;stats.checks+=observation.checks;stats.elapsedMs+=observation.elapsedMs;
+  }
   const writer:Readonly<WriterFilesystem>=Object.freeze({
-    preflightDirectory:syncDirectory,syncDirectory,
+    preflightDirectory(path:string){nativeCheck([{path,kind:'directory'}]);syncDirectory(path);},syncDirectory,
     createDirectory(path:string){
       const p=absent(path),before=existingDirectory(dirname(p));
       attempt('mkdir',()=>mkdirSync(p,{mode:0o700}));
@@ -111,7 +121,12 @@ export function withWindowsFilesystemFixture<T>(callback:(fixture:WindowsFixture
     },
     replaceManifest(source:string,destination:string){
       const src=target(source),dest=target(destination),prior=file(src);
-      file(dest);
+      const priorDest=file(dest);
+      if(options.nativePreflight){
+        const stageBytes=readDescriptorBytes(src),authorityBytes=readDescriptorBytes(dest);
+        nativeCheck([{path:src,kind:'file'},{path:dest,kind:'file'}]);
+        if(!same(prior,file(src))||!same(priorDest,file(dest))||!stageBytes.equals(readDescriptorBytes(src))||!authorityBytes.equals(readDescriptorBytes(dest)))fault('manifest-identity','PATH_CHANGED');
+      }
       if(canonicalEqual(src,dest))fault('manifest-replace','PATH_UNSAFE');
       attempt('manifest-replace',()=>renameSync(src,dest));
       if(!same(prior,file(dest)))fault('manifest-identity','PATH_CHANGED');
@@ -125,7 +140,7 @@ export function withWindowsFilesystemFixture<T>(callback:(fixture:WindowsFixture
   });
   try{
     process.chdir(root);
-    return callback({root,writer,directory,target});
+    return callback({root,writer,directory,target,nativeCheck,nativeStats:()=>({...stats})});
   }finally{
     active=false;
     process.chdir(cwd);
