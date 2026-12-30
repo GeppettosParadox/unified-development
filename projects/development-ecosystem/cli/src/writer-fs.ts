@@ -50,6 +50,9 @@ function attempt<T>(phase:string,fn:()=>T):T{
 }
 export type WriterFilesystem={
   preflightDirectory(path:string):void;
+  // Optional experimental operation-scoped grouping. Read-only paths must not
+  // be opened for write or flushed; the ordinary adapter keeps its old path.
+  preflightDirectories?(writable:readonly string[],readOnly:readonly string[]):void;
   syncDirectory(path:string):void;
   createDirectory(path:string):void;
   writeExclusive(path:string,content:string):void;

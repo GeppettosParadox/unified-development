@@ -7,6 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {withWindowsWriterFixture,applyPlan,inspect} from '../src/workspace.ts';
 import {verifyNativePreflight,nativePreflight} from '../src/windows-native-preflight.ts';
 import {canonical} from '../src/core.ts';
+import {runNativeWorkload} from './windows-preflight-workload.mjs';
 
 const request={version:1,nonce:'a'.repeat(32),root:'C:\\temp\\ud-win-candidate-Abc123',entries:[
   {path:'C:\\',kind:'directory',ino:'9007199254740993',dev:'7'},
@@ -63,21 +64,30 @@ function temporaryUnavailable(f,fn){
   try{process.env.SystemRoot=join(f.root,'nonexistent-system-root');return fn();}
   finally{if(previous===undefined)delete process.env.SystemRoot;else process.env.SystemRoot=previous;}
 }
-test('Windows opt-in preflight actual init/create/register/export; public guard unchanged',windows,()=>withWindowsWriterFixture(f=>{
- const o={command:'init',name:'workspace'},p=f.plan(o);assert.deepEqual(f.nativeStats(),{calls:0,checks:0,elapsedMs:0});
- assert.throws(()=>applyPlan(o,p.digest,()=>{},f.writer),e=>e.code==='PLATFORM_UNVERIFIED');
- const ws=init(f),site=create(f,ws);
- const existing=join(ws,'projects','existing');mkdirSync(existing);
- writeFileSync(join(existing,'project.json'),canonical({manifestVersion:1,projectId:'existing',profileId:'static-web',profileRevision:0,roles:{entry:'index.html'},capabilities:['static-web'],mode:'prototype',contractPins:[]}));
- writeFileSync(join(existing,'index.html'),'fixture');
- const reg={command:'register',name:'existing',workspace:ws};assert.equal(f.apply(reg,f.plan(reg).digest).code,'APPLIED');
- const dest=join(f.root,'delivery'),ep=f.exportPlan(site,dest);assert.equal(f.export(site,dest,ep.digest).code,'EXPORTED');
- assert.equal(inspect(ws,true).code,'FILES_VALID');assert.equal(inspect(dest,true).code,'FILES_VALID');assert.equal(read(site,'index.html'),read(dest,'index.html'));
- assert.equal(existsSync(join(ws,'.ud-lock')),false);
- const stats=f.nativeStats();assert.equal(stats.calls,9);assert.ok(stats.checks>stats.calls);assert.ok(stats.elapsedMs>0);
- console.log('OBS native preflight aggregate '+JSON.stringify({calls:stats.calls,checks:stats.checks,elapsedMs:Math.round(stats.elapsedMs)}));
- assert.throws(()=>nativePreflight(f.root,[{path:join(f.root,'..','outside'),kind:'directory'}]),fails('PATH_OUTSIDE_FIXTURE'));
-}, {nativePreflight:true}));
+test('Windows serial and batched preflight actual init/create/register/export; same outputs and public guard',windows,()=>{
+ const serial=runNativeWorkload('serial'),batch=runNativeWorkload('batched');
+ assert.equal(serial.fingerprint,batch.fingerprint);assert.equal(serial.calls,9);assert.equal(batch.calls,6);
+ assert.ok(batch.checks<serial.checks);
+ console.log('OBS native preflight paired correctness '+JSON.stringify([serial,batch]));
+});
+test('Windows batched missing helper refuses managed creation before lock and export before destination',windows,()=>withWindowsWriterFixture(f=>{
+ // Manually created fixture inputs isolate refusal from previous native calls.
+ const ws=join(f.root,'workspace'),site=join(ws,'projects','existing');mkdirSync(site,{recursive:true});
+ writeFileSync(join(ws,'workspace.json'),canonical(old));
+ writeFileSync(join(site,'project.json'),canonical({manifestVersion:1,projectId:'existing',profileId:'static-web',profileRevision:0,roles:{entry:'index.html'},capabilities:['static-web'],mode:'prototype',contractPins:[]}));
+ writeFileSync(join(site,'index.html'),'fixture');
+ const o={command:'create',name:'site',profile:'static-web',workspace:ws},p=f.plan(o);
+ const dest=join(f.root,'delivery'),ep=f.exportPlan(site,dest);
+ temporaryUnavailable(f,()=>{
+  assert.throws(()=>f.apply(o,p.digest),e=>e.code==='FILESYSTEM_UNVERIFIED'&&/BRIDGE_UNAVAILABLE/.test(e.message));
+  assert.throws(()=>f.export(site,dest,ep.digest),e=>e.code==='FILESYSTEM_UNVERIFIED'&&/BRIDGE_UNAVAILABLE/.test(e.message));
+  writeFileSync(join(site,'index.html'),'changed');
+  assert.throws(()=>f.export(site,dest,ep.digest),e=>e.code==='PLAN_CHANGED');
+ });
+ assert.equal(read(ws,'workspace.json'),canonical(old));assert.equal(read(site,'index.html'),'changed');
+ assert.equal(existsSync(join(ws,'.ud-lock')),false);assert.equal(existsSync(join(ws,'projects','site')),false);assert.equal(existsSync(dest),false);
+ assert.deepEqual(f.nativeStats(),{calls:0,checks:0,elapsedMs:0});
+},{nativePreflight:'batched'}));
 test('Windows missing native helper prevents any initial target creation',windows,()=>withWindowsWriterFixture(f=>{
  const o={command:'init',name:'workspace'},p=f.plan(o);
  temporaryUnavailable(f,()=>assert.throws(()=>f.apply(o,p.digest),e=>e.code==='FILESYSTEM_UNVERIFIED'&&/BRIDGE_UNAVAILABLE/.test(e.message)));
@@ -101,7 +111,7 @@ test('Windows direct read-only bridge refuses actual junction and incomplete anc
    assert.deepEqual(readdirSync(ordinary),[]);
  }finally{unlinkSync(junction);}
 }));
-test('Windows native helper unavailable at stage retains old authority, journal and stage despite option mutation',windows,()=>{const options={nativePreflight:true};return withWindowsWriterFixture(f=>{
+for(const mode of [true,'batched'])test('Windows native helper unavailable at stage retains old authority, journal and stage despite option mutation: '+mode,windows,()=>{const options={nativePreflight:mode};return withWindowsWriterFixture(f=>{
  const ws=init(f),o={command:'create',name:'site',profile:'static-web',workspace:ws},p=f.plan(o),previous=process.env.SystemRoot;
  try{
   assert.throws(()=>f.apply(o,p.digest,n=>{if(n==='membership-staged'){options.nativePreflight=false;process.env.SystemRoot=join(f.root,'nonexistent-system-root');}}),e=>e.code==='APPLY_INCOMPLETE'&&/BRIDGE_UNAVAILABLE/.test(e.message));

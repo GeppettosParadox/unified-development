@@ -41,10 +41,11 @@ function existingDirectory(path:string):Identity{
   return attempt('directory-lstat',()=>lstatSync(p,{bigint:true}));
 }
 export type NativeStats={calls:number;checks:number;elapsedMs:number};
-export type WindowsFixture={root:string;writer:Readonly<WriterFilesystem>;directory:(path:string)=>string;target:(path:string)=>string;nativeCheck:(paths:readonly NativeTarget[])=>void;nativeStats:()=>NativeStats};
+export type WindowsFixtureOptions={nativePreflight?:boolean|'batched'};
+export type WindowsFixture={root:string;writer:Readonly<WriterFilesystem>;directory:(path:string)=>string;target:(path:string)=>string;nativeStats:()=>NativeStats};
 // Scope is minted internally, never from caller input. Only synchronous
 // callbacks; no asynchronous lifetime or externally supplied fixture root.
-export function withWindowsFilesystemFixture<T>(callback:(fixture:WindowsFixture)=>T,options:{nativePreflight?:boolean}={}):T{
+export function withWindowsFilesystemFixture<T>(callback:(fixture:WindowsFixture)=>T,options:WindowsFixtureOptions={}):T{
   if(process.platform!=='win32')fault('platform','PLATFORM_UNVERIFIED');
   const parent=absoluteLocal(realpathSync(tmpdir()));
   existingDirectory(parent);
@@ -54,7 +55,8 @@ export function withWindowsFilesystemFixture<T>(callback:(fixture:WindowsFixture
   let active=true;
   // Fix the experimental opt-in for this fixture lifetime; a caller mutating
   // its options during a checkpoint cannot disable admission mid-operation.
-  const nativeEnabled=options.nativePreflight===true;
+  const batchEnabled=options.nativePreflight==='batched';
+  const nativeEnabled=options.nativePreflight===true||batchEnabled;
   function scoped(path:string):string{
     if(!active)fault('scope','FIXTURE_CLOSED');
     const p=absoluteLocal(path);
@@ -104,8 +106,30 @@ export function withWindowsFilesystemFixture<T>(callback:(fixture:WindowsFixture
     const observation=nativePreflight(root,paths);
     stats.calls++;stats.checks+=observation.checks;stats.elapsedMs+=observation.elapsedMs;
   }
+  function preflightDirectory(path:string):void{
+    nativeCheck([{path,kind:'directory'}]);syncDirectory(path);
+  }
+  function preflightDirectories(writable:readonly string[],readOnly:readonly string[]):void{
+    if(!batchEnabled){
+      // Serial reference, same admission points as batched mode. Read-only
+      // source checked after reviewed digest, before any destination mutation.
+      for(const path of readOnly)nativeCheck([{path,kind:'directory'}]);
+      for(const path of writable)preflightDirectory(path);
+      return;
+    }
+    // Only share ancestor observations inside this one synchronous preflight.
+    // Native bridge still checks every required ancestry and all identities.
+    const paths=[...new Set([...readOnly,...writable])];
+    const before=paths.map(path=>directory(path));
+    nativeCheck(paths.map(path=>({path,kind:'directory'})));
+    // Source-only paths must never get a write-access flush.
+    for(const path of writable)syncDirectory(path);
+    for(let i=0;i<paths.length;i++){
+      if(!same(before[i],directory(paths[i])))fault('native-preflight','PATH_CHANGED');
+    }
+  }
   const writer:Readonly<WriterFilesystem>=Object.freeze({
-    preflightDirectory(path:string){nativeCheck([{path,kind:'directory'}]);syncDirectory(path);},syncDirectory,
+    preflightDirectory,...(nativeEnabled?{preflightDirectories}:{}),syncDirectory,
     createDirectory(path:string){
       const p=absent(path),before=existingDirectory(dirname(p));
       attempt('mkdir',()=>mkdirSync(p,{mode:0o700}));
@@ -143,7 +167,7 @@ export function withWindowsFilesystemFixture<T>(callback:(fixture:WindowsFixture
   });
   try{
     process.chdir(root);
-    return callback({root,writer,directory,target,nativeCheck,nativeStats:()=>({...stats})});
+    return callback({root,writer,directory,target,nativeStats:()=>({...stats})});
   }finally{
     active=false;
     process.chdir(cwd);
