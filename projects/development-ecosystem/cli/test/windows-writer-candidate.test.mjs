@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join,dirname,basename} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {applyPlan,applyExport,makePlan,exportPlan,inspect,withWindowsWriterFixture} from '../src/workspace.ts';
-import {canonical} from '../src/core.ts';
+import {canonical,hash} from '../src/core.ts';
 
 const windows={skip:process.platform!=='win32'};
 const read=(...args)=>readFileSync(join(...args),'utf8');
@@ -24,12 +24,15 @@ test('candidate fixture entry refuses non-Windows; public writer remains indepen
   if(process.platform!=='win32')assert.throws(()=>withWindowsWriterFixture(()=>assert.fail('unexpected fixture')),fails('PLATFORM_UNVERIFIED'));
   else withWindowsWriterFixture(f=>{
     const o={command:'init',name:'workspace'},publicPlan=makePlan(o),p=f.plan(o);
-    assert.equal(publicPlan.version,2);assert.equal(typeof publicPlan.parent.ino,'number');
+    assert.equal(publicPlan.version,3);assert.equal(typeof publicPlan.parent.ino,'string');
     assert.equal(p.version,3);assert.equal(p.applySupported,false);
     assert.equal(p.parent.ino,lstatSync(f.root,{bigint:true}).ino.toString());
     assert.equal(p.parent.dev,lstatSync(f.root,{bigint:true}).dev.toString());
-    assert.notEqual(publicPlan.digest,p.digest);
-    assert.throws(()=>f.apply(o,publicPlan.digest),fails('PLAN_CHANGED'));
+    assert.deepEqual(publicPlan,p);
+    const {digest,...payload}=p,st=lstatSync(f.root);
+    const retired=hash({...payload,version:2,parent:{path:p.parent.path,dev:st.dev,ino:st.ino}});
+    assert.throws(()=>f.apply(o,retired),fails('PLAN_REGENERATION_REQUIRED'));
+    assert.deepEqual(readdirSync(f.root),[]);
     assert.throws(()=>applyPlan(o,p.digest,()=>{},f.writer),fails('PLATFORM_UNVERIFIED'));
     const ws=init(f),site=create(f,ws),dst=join(f.root,'delivery');
     assert.throws(()=>applyExport(site,dst,exportPlan(site,dst).digest,f.writer),fails('PLATFORM_UNVERIFIED'));
@@ -43,7 +46,10 @@ test('Windows candidate actual init, two profiles, registration and independent 
   assert.equal(read(existing,'project.json'),prior);assert.equal(inspect(ws,true).code,'FILES_VALID');
   assert.deepEqual(JSON.parse(read(ws,'workspace.json')).members.map(m=>m.projectId),['existing','site','typed']);
   const dest=join(f.root,'delivery'),p=f.exportPlan(typed,dest);assert.equal(p.applySupported,false);assert.equal(p.version,2);assert.equal(p.parent.ino,lstatSync(f.root,{bigint:true}).ino.toString());
-  assert.throws(()=>f.export(typed,dest,exportPlan(typed,dest).digest),fails('PLAN_CHANGED'));
+  assert.deepEqual(exportPlan(typed,dest),p);
+  const {digest,...payload}=p;const numeric=identity=>{const st=lstatSync(identity.path);return {path:identity.path,dev:st.dev,ino:st.ino};};
+  assert.throws(()=>f.export(typed,dest,hash({...payload,version:1,source:numeric(p.source),parent:numeric(p.parent)})),fails('PLAN_REGENERATION_REQUIRED'));
+  assert.equal(existsSync(dest),false);
   assert.equal(f.export(typed,dest,p.digest).code,'EXPORTED');assert.equal(inspect(dest,true).code,'FILES_VALID');
   for(const file of p.files)assert.deepEqual(readFileSync(join(typed,file.path)),readFileSync(join(dest,file.path)));
   assert.equal(existsSync(join(ws,'.ud-lock')),false);assert.ok(existsSync(join(site,'index.html')));
