@@ -18,7 +18,7 @@ function attempt<T>(phase:string,fn:()=>T):T{
 type Identity={dev:bigint;ino:bigint};
 const same=(a:Identity,b:Identity)=>a.dev===b.dev&&a.ino===b.ino&&a.ino!==0n;
 const canonicalEqual=(a:string,b:string)=>a.toLowerCase()===b.toLowerCase();
-const unsafeSegment=(s:string)=>/[<>:"|?*\x00-\x1f]/.test(s)||/[. ]$/.test(s)||/^(con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])(?:\.|$)/i.test(s);
+const unsafeSegment=(s:string)=>/[<>:"|?*\x00-\x1f]/.test(s)||/[. ]$/.test(s)||/^(con|prn|aux|nul|conin\$|conout\$|com[0-9¹²³]|lpt[0-9¹²³])(?:\.|$)/i.test(s);
 function absoluteLocal(path:string):string{
   // Only explicit drive paths. No UNC/device namespace, drive-relative names,
   // alternate streams, trailing dot/space or path-normalization aliases.
@@ -48,7 +48,9 @@ export function withWindowsFilesystemFixture<T>(callback:(fixture:WindowsFixture
   const root=mkdtempSync(join(parent,'ud-win-candidate-'));
   const rootIdentity=existingDirectory(root);
   const cwd=process.cwd();
+  let active=true;
   function scoped(path:string):string{
+    if(!active)fault('scope','FIXTURE_CLOSED');
     const p=absoluteLocal(path),rel=relative(root,p);
     if(isAbsolute(rel)||rel==='..'||rel.startsWith('..'+sep))fault('scope','PATH_OUTSIDE_FIXTURE');
     if(!same(rootIdentity,existingDirectory(root)))fault('scope','PATH_CHANGED');
@@ -57,6 +59,11 @@ export function withWindowsFilesystemFixture<T>(callback:(fixture:WindowsFixture
   function directory(path:string):string{
     const p=scoped(path),st=existingDirectory(p);
     if(st.dev!==rootIdentity.dev)fault('directory-lstat','VOLUME_UNVERIFIED');
+    // Existing reviewed plans encode dev/ino as JSON numbers. Refuse an
+    // identity that cannot be represented exactly instead of rounding it.
+    const numeric=attempt('directory-lstat',()=>lstatSync(p));
+    if(!Number.isSafeInteger(numeric.dev)||!Number.isSafeInteger(numeric.ino)
+      ||BigInt(numeric.dev)!==st.dev||BigInt(numeric.ino)!==st.ino)fault('directory-identity','IDENTITY_UNREPRESENTABLE');
     return p;
   }
   function target(path:string):string{
@@ -122,6 +129,7 @@ export function withWindowsFilesystemFixture<T>(callback:(fixture:WindowsFixture
     process.chdir(root);
     return callback({root,writer,directory,target});
   }finally{
+    active=false;
     process.chdir(cwd);
     // Never follow a substituted fixture root during cleanup.
     if(same(rootIdentity,existingDirectory(root)))rmSync(root,{recursive:true,force:true});

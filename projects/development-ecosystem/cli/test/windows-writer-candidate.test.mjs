@@ -47,7 +47,7 @@ test('Windows candidate rejects out-of-scope, namespace, ADS, reserved/trailing/
     const sentinel=join(external,'sentinel');writeFileSync(sentinel,'prior');
     assert.throws(()=>f.writer.writeExclusive(join(external,'new'),'x'),fails('PATH_OUTSIDE_FIXTURE'));
     assert.throws(()=>f.apply({command:'create',name:'site',profile:'static-web',workspace:external},'irrelevant'),fails('PATH_OUTSIDE_FIXTURE'));
-    for(const bad of ['bad:stream','CON.txt','COM¹.txt','trailing.','trailing ','..\\escape','a/child']){
+    for(const bad of ['bad:stream','CON.txt','COM¹.txt','CONIN$','trailing.','trailing ','..\\escape','a/child']){
       assert.throws(()=>f.writer.writeExclusive(f.root+'\\'+bad,'x'),fails('PATH_UNSAFE'));
     }
     assert.throws(()=>f.writer.createDirectory('\\\\.\\example'),fails('PATH_UNSAFE'));
@@ -126,3 +126,9 @@ for(const phase of ['membership-staged','membership-committed']){
     }finally{rmSync(root,{recursive:true,force:true});}
   });
 }
+
+test('Windows candidate fixture writer cannot be reused after callback returns',windows,()=>{
+  const retained=withWindowsWriterFixture(f=>({writer:f.writer,root:f.root}));
+  assert.equal(existsSync(retained.root),false);
+  assert.throws(()=>retained.writer.createDirectory(join(retained.root,'late')),fails('FIXTURE_CLOSED'));
+});
