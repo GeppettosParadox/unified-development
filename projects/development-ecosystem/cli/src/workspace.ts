@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { lstatSync, readdirSync, mkdirSync, openSync, writeFileSync, fsyncSync, closeSync, renameSync, unlinkSync, rmdirSync, constants } from 'node:fs';
-import { resolve, join, dirname, basename, parse, sep } from 'node:path';
+import { resolve, join, dirname, basename, parse, sep, relative as pathRelative, isAbsolute } from 'node:path';
 import { fail, Failure, id, canonical, hash, validateDescriptor, readDescriptor, readDescriptorBytes, exists, type Dict, type Result } from './core.ts';
 
 type Identity={path:string;dev:number;ino:number};
@@ -76,7 +76,9 @@ export function inspect(path:string,checkFiles=false):Result {
       for(const m of descriptor.members as Member[])projectAt(join(root,...m.path.split('/')),m.projectId);
     }
   }
-  return {code:checkFiles?'FILES_VALID':'METADATA_VALID',detail:checkFiles?'Declared role files and registered project identities checked; runtime and production readiness not verified.':'Descriptor metadata valid; native files, contracts and production readiness not verified.',data:{kind,descriptor,recoveryPending:kind==='workspace'&&exists(join(root,'.ud-lock')),checks:{metadata:'pass',native:checkFiles?'role-files-only':'not-checked',production:'unsupported'}}};
+  const recoveryPending=kind==='workspace'&&exists(join(root,'.ud-lock'));
+  const detail=checkFiles?'Declared role files and registered project identities checked; runtime and production readiness not verified.':'Descriptor metadata valid; native files, contracts and production readiness not verified.';
+  return {code:checkFiles?'FILES_VALID':'METADATA_VALID',detail:detail+(recoveryPending?' Workspace lock present; recover manually before applying any plan.':''),data:{kind,descriptor,recoveryPending,checks:{metadata:'pass',native:checkFiles?'role-files-only':'not-checked',production:'unsupported'}}};
 }
 export function makePlan(o:Options):Plan {
   if(!['init','create','register'].includes(o.command)||((o.command==='register')&&!o.workspace)||(o.command==='init'&&o.workspace))fail('USAGE',2,'Unsupported plan operation or scope.');
@@ -96,7 +98,8 @@ export function makePlan(o:Options):Plan {
   }
   const target=join(parent.path,o.name);
   if(o.command==='register'){
-    if(readdirSync(parent.path).filter(n=>n.toLowerCase()===o.name).length!==1)fail('TARGET_COLLISION',1,'Project path missing or case ambiguous.');
+    const aliases=readdirSync(parent.path).filter(n=>n.toLowerCase()===o.name);
+    if(aliases.length!==1||aliases[0]!==o.name)fail('TARGET_COLLISION',1,'Project path missing or case ambiguous; exact identifier spelling required.');
     projectAt(target,o.name);
     registeredDescriptorDigest=digestBytes(readDescriptorBytes(join(target,'project.json')));
   }else{
@@ -200,7 +203,9 @@ type ExportPlan={version:1;operation:'export';source:Identity;parent:Identity;ta
 function snapshotExport(source:string,destination:string):{plan:ExportPlan;files:FileEntry[]} {
   const root=directory(source),target=resolve(destination),parent=directory(dirname(target));
   if(!id(basename(target)))fail('IDENTIFIER_INVALID',2,'Export destination must end in a lowercase project identifier.');
-  if(target===root.path||target.startsWith(root.path+sep))fail('EXPORT_SCOPE',1,'Export target must be outside the source project.');
+  // Native path.relative accounts for Windows case aliases and drive roots.
+  const fromSource=pathRelative(root.path,target);
+  if(fromSource===''||(!isAbsolute(fromSource)&&fromSource!=='..'&&!fromSource.startsWith('..'+sep)))fail('EXPORT_SCOPE',1,'Export target must be outside the source project.');
   absent(parent.path,basename(target));
   const d=projectAt(root.path);
   const profile=d.profileId as ProfileId;

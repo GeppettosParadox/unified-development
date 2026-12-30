@@ -30,7 +30,7 @@ demo/
       index.html
 ```
 
-Add further projects with distinct IDs; choose `--mode draft` for draft metadata, or omit it for prototype. These are metadata labels only; no schema enforcement/promotion is implemented. Standalone generation uses the same create command without --workspace. Existing complete projects directly under demo/projects/ may be registered explicitly with `register ID --workspace demo --plan` and a separately reviewed `--apply --digest DIGEST`. No files are moved or imported. Noncanonical projectsRoot mappings are readable but not writable in this alpha.
+Add further projects with distinct IDs; choose `--mode draft` for draft metadata, or omit it for prototype. These are metadata labels only; no schema enforcement/promotion is implemented. Standalone generation uses the same create command without --workspace. Existing complete projects directly under demo/projects/ may be registered explicitly with `register ID --workspace demo --plan` and a separately reviewed `--apply --digest DIGEST`. The existing directory name must exactly match the lowercase ID; case-only aliases are rejected. No files are moved or imported. Noncanonical projectsRoot mappings are readable but not writable in this alpha.
 
 Run CLI functional tests from this directory with `npm test` (Node 24); no npm install is needed for those tests. For actual compiler checking, run `npm ci --ignore-scripts --no-audit --no-fund` then `npm run typecheck`.
 
@@ -71,7 +71,7 @@ Export copies the exact UTF-8 bytes of canonical profile files, including the lo
 
 On Linux, after a pinned npm lock install, `npm run test:native` uses disposable directories, actual compiler checks (including a deliberate type error), native Vite builds, independent relocation, HTTP preview, and Chromium browser smoke. It explicitly installs dependencies into the fixtures; use `UD_OFFLINE=1` for a previously warmed cache, or omit it for registry access. Set `UD_CHROMIUM=/path/to/chromium` if needed. `UD_SKIP_BROWSER=1` intentionally skips browser checks and must be reported as such. `UD_CHROMIUM_NO_SANDBOX=1` is only for a disposable test container running the known generated fixture, not normal browsing. No browser dependency is part of the generated project or CLI package.
 
-Windows/macOS writes are intentionally blocked; the real Windows gate remains open. On Windows, Node 24 users can try the read-only CLI and run `npm ci --ignore-scripts --no-audit --no-fund`, `npm run typecheck`, `npm test` from this directory; Linux-specific write tests skip. This is an instruction, not evidence that Windows was tested. To test a native React project on Windows, use a Linux-generated/exported copy and run its ordinary npm commands, then verify filesystem/reparse and interrupted-write behavior on Windows before enabling CLI writes.
+Windows/macOS writes are intentionally blocked; the real Windows gate remains open. On Windows, Node 24 users can try the read-only CLI and run `npm ci --ignore-scripts --no-audit --no-fund`, `npm run typecheck`, `npm test` from this directory; Linux-specific write tests skip. The [M3 read-only regression report](../../../docs/implementation/M3-READONLY-RECOVERY-REPORT.md) records the native Windows run (29 passed, 29 platform skips, no failures); this does not verify writes or native compiler checks. To test a native React project on Windows, use a Linux-generated/exported copy and run its ordinary npm commands, then verify filesystem/reparse and interrupted-write behavior on Windows before enabling CLI writes.
 
 ## Plans and trust boundaries
 
@@ -79,7 +79,7 @@ The plan contains the target and existing directory identity, full generated tex
 
 New project roots never overwrite existing names, including case aliases. Managed writes use a workspace lock, exclusive creation, fsync and a staged manifest rename after checking the prior bytes. Membership is the declared authority, not directory enumeration. Atomic manifest replacement is not a transaction spanning every file. No hostile filesystem sandbox, defense against noncooperating concurrent path renames or manifest edits, or power-loss certification. Use owner-controlled local Linux directories only, not shared/network/cloud-synced directories. No automatic deletions. No real contract pin admission, database migrations, production mode or full-stack generation yet.
 
-Inspect/validate/status read the explicitly selected root; --check-files additionally checks all mapped role files and registered project identities/roles, not app behavior, schema or runtime compliance. A valid result may coexist with recoveryPending=true.
+Inspect/validate/status read the explicitly selected root; --check-files additionally checks all mapped role files and registered project identities/roles, not app behavior, schema or runtime compliance. A valid result may coexist with recoveryPending=true; the status detail warns to recover manually before applying any plan.
 
 ## Interrupted operations
 
