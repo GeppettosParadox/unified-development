@@ -1,16 +1,16 @@
 # M3.11 — proposed Windows writer admission and acceptance gates
 
-Status: **proposal for owner review, not an accepted ADR or production implementation**. Date: 2026-12-29 Pacific. Preserve ADR-0021 and ADR-0022. Current public Linux-only write guard remains. No new CLI flag, plan version, schema or dependency.
+Status: **Option B approved for internal implementation only (ADR-0023); all subsequent acceptance gates remain separate**. Date: 2026-12-29 Pacific. Preserve ADR-0021 and ADR-0022. Current public Linux-only write guard remains. No new CLI flag, plan version, schema or dependency.
 
 ## Problem and alternatives
 
 The fixture candidate now demonstrates exact decimal identities, scoped native metadata, operation batching, selected input closure, actual interrupted writes/recovery and controlled permission/case refusals on one Windows machine. This is not yet permission to write in a user's actual workspace. Three options:
 
 1. Retain public Windows read-only plans, continue using disposable verification. Lowest risk, no new owner capability.
-2. **Recommended next development step, subject to separate approval:** build a narrow, separately opted-in *internal pilot* admission adapter for an explicitly chosen empty disposable local NTFS workspace. Keep the public CLI guard unchanged until a subsequent acceptance review. Generalize only the tested boundary; do not change generated projects or require a hosted service. The current self-minted root restriction must not be removed from existing fixtures.
+2. **Owner-approved internal development step:** build a narrow, separately opted-in *internal pilot* admission adapter for an explicitly chosen empty disposable local NTFS workspace. Keep the public CLI guard unchanged until a subsequent acceptance review. Generalize only the tested boundary; do not change generated projects or require a hosted service. The current self-minted root restriction must not be removed from existing fixtures.
 3. Enable a broad general-purpose Windows writer (network/removable/non-NTFS/cloud-synced, arbitrary layouts, hostile concurrency): not supported by the evidence and outside this milestone.
 
-Option 2 requires owner approval before implementing an alternate root or executing writes there. Any actual non-NTFS/multi-volume/remote fixture requiring storage or settings changes is separately authorized; do not require it in order to treat those classes as unsupported.
+Option 2 received owner approval for the internal empty-disposable-root pilot; production or existing workspace writes are not authorized. Any actual non-NTFS/multi-volume/remote fixture requiring storage or settings changes is separately authorized; do not require it in order to treat those classes as unsupported.
 
 ## Proposed narrow admission contract
 
@@ -28,7 +28,7 @@ Use the current architecture's fail-closed errors (`PLATFORM_UNVERIFIED`, `FILES
 
 ## Acceptance sequence (not yet completed)
 
-1. Owner approves or declines the **internal pilot adapter** approach, not public Windows writes. Retain Linux baseline and fixture-only experiments in either case.
+1. **Completed:** owner approved the internal pilot adapter approach, not public Windows writes. Retain Linux baseline and fixture-only experiments in either case.
 2. Implement root admission independently of public CLI, with deterministic selected-root scope/refusal tests and actual native control. Explicitly verify known volume type before any mutation; classify unsupported volume/path, fail closed on unavailable native facts. Preserve bounded query/identity checks and negative recovery tests. No changes to storage/network configuration; if a physical alternate fixture is necessary, obtain separate explicit scope and approval.
 3. Verify native Windows and Linux CLI, labs, compiler, oracle, native standalone typed build/export, failure-before-mutation, process-interruption, manual recovery, no-overwrite. Do not claim broad applicability or power-loss certification. Record any excluded classes and reasons.
 4. Run the [owner pilot](M3-OWNER-PILOT.md) for the existing read-only Windows commands now if desired; an actual owner-observed trial is a separate result. A later internal write pilot uses only empty disposable storage separately agreed with owner. Do not count automated results as human acceptance.

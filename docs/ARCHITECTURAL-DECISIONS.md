@@ -42,6 +42,12 @@ Owner approved the isolated prototype, not a mandatory runtime dependency or pub
 
 Owner separately approved temporary directory-level ACL and case-mode experiments on self-minted disposable Windows fixtures only (M3.10). This limited authorization does not supersede the native bridge read-only boundary, permit elevation or global configuration/volume/mount changes, or authorize public Windows writes or runtime adoption. See [permission/case evidence](implementation/M3-WINDOWS-NATIVE-PERMISSION-CASE-REPORT.md).
 
+| ADR-0023 | Agreed — internal selected-root pilot only | Add a distinct opt-in Windows writer admission path for an explicitly selected empty disposable fixed local NTFS directory; keep the existing self-minted fixture and public Windows write guard | Broaden experimental evidence responsibly without accepting arbitrary workspace writes |
+
+### ADR-0023 boundary (2026-12-29)
+
+Owner approved option B of the [admission proposal](implementation/M3-WINDOWS-WRITER-ADMISSION-PROPOSAL.md). The internal synchronous API requires an exact absolute local path with a deliberately recognizable `ud-win-pilot-<lowercase token>` basename and explicit acknowledgment `empty-disposable-local-ntfs`. Native fixed NTFS and ancestor/type/case/reparse/identity checks precede Node directory inspection; exact root identity is pinned and output is retained. Reuse the established reviewed-plan writer, operation-level native preflight and conservative recovery; do not expose the raw writer via the pilot facade or enable a CLI flag. Do not admit occupied roots, automatically clean or reopen selected roots, or alter ACLs, storage, host settings or existing projects. Owner acceptance, physical alternate storage testing, mandatory runtime adoption, public Windows writes, schema semantics, and release decisions are separate. Cooperative scope only; not a hostile-concurrency security boundary or power-loss certification.
+
 ## Decision rules
 
 New architecture choices should document problem, context, alternatives, trade-offs, evidence, status and consequences. The narrow MVP may omit deferred features without rejecting the vision.
