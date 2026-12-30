@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "line": {
+      "type": "object",
+      "properties": {
+        "sku": {"type": "string", "minLength": 1, "maxLength": 32},
+        "quantity": {"type": "integer", "minimum": 1, "maximum": 1000}
+      },
+      "required": ["sku", "quantity"],
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "properties": {
+    "customerId": {"type": "string", "minLength": 1, "maxLength": 32},
+    "lines": {"type": "array", "items": {"$ref": "#/$defs/line"}, "minItems": 1, "maxItems": 3},
+    "replacement": {"$ref": "#/$defs/line"}
+  },
+  "required": ["customerId", "lines"],
+  "additionalProperties": false
+}
