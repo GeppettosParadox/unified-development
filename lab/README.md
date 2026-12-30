@@ -25,3 +25,7 @@ Run `node --test lab/conformance/windows-boundary-evidence.test.cjs` with Node 2
 ## Proposed future extension
 
 [Human-centric verification and interface research](../research/supplementary/VERIFICATION-AND-INTERFACE-FOUNDATIONS.md) outlines an incremental candidate browser/interaction fixture and shared evidence terminology. No new lab implementation or validation result yet; retain the independently authored expectation, synthetic fixtures, scope and reproducibility principles. Start from the owner trial and a bounded user workflow rather than creating a new testing platform.
+
+## M4.1 candidate schema subset
+
+Run `python lab/conformance/test_schema_subset.py -v` with the already pinned jsonschema 4.26.0 reference environment. Lab-only admission restricts Draft 2020-12 vocabulary before delegating meta-schema/instance validation to the existing implementation. No external references, network, production import or new package; the independent customer oracle remains unchanged. See [candidate scope and decision gate](../docs/implementation/M4-SCHEMA-SUBSET-PROPOSAL.md).

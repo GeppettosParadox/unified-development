@@ -48,6 +48,12 @@ Owner separately approved temporary directory-level ACL and case-mode experiment
 
 Owner approved option B of the [admission proposal](implementation/M3-WINDOWS-WRITER-ADMISSION-PROPOSAL.md). The internal synchronous API requires an exact absolute local path with a deliberately recognizable `ud-win-pilot-<lowercase token>` basename and explicit acknowledgment `empty-disposable-local-ntfs`. Native fixed NTFS and ancestor/type/case/reparse/identity checks precede Node directory inspection; exact root identity is pinned and output is retained. Reuse the established reviewed-plan writer, operation-level native preflight and conservative recovery; do not expose the raw writer via the pilot facade or enable a CLI flag. Do not admit occupied roots, automatically clean or reopen selected roots, or alter ACLs, storage, host settings or existing projects. Owner acceptance, physical alternate storage testing, mandatory runtime adoption, public Windows writes, schema semantics, and release decisions are separate. Cooperative scope only; not a hostile-concurrency security boundary or power-loss certification.
 
+| ADR-0024 | Agreed — delivery priority only | Accept bounded M3 experimental filesystem evidence (M3.14 Option A), preserve the Linux-only public writer and proceed to canonical schema architecture | Avoid indefinite filesystem scope expansion while retaining explicit unsupported classes and separate public-write approval |
+
+### ADR-0024 boundary (2026-12-30)
+
+Owner selected Option A of the [M3.14 acceptance decision packet](implementation/M3-WINDOWS-ACCEPTANCE-REVIEW.md). The Windows writer remains internal and experimental under ADR-0022/0023; no public writable occupied-workspace contract, runtime helper adoption, unsupported storage verification, macOS support or production readiness is implied. Owner-observed trial remains unperformed/pending, not waived or counted as automated evidence. Canonical schema milestone may proceed independently. ADR-0016/0017 remain proposed; this choice does not approve a dialect, subset, schema layout, package dependency, or contract lifecycle policy.
+
 ## Decision rules
 
 New architecture choices should document problem, context, alternatives, trade-offs, evidence, status and consequences. The narrow MVP may omit deferred features without rejecting the vision.

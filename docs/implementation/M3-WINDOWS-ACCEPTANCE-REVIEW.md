@@ -46,16 +46,16 @@ All reported test commands exited 0; no code defects observed on the exact revis
 
 The Linux temporary workspace was pruned; direct clone returned a certificate-chain error, not bypassed. Retrieved the exact 30 required source/test/fixture blobs via GitHub at the tested revision and verified each with `git hash-object`; ran the CLI suite, two lab suites and reference oracle from that reconstructed subset (not a complete clone). Native Windows used a disposable exact-SHA checkout. No TypeScript or generated project code changed; prior native compiler/build verification from [M3.13](M3-WINDOWS-SELECTED-PILOT-RECOVERY-REPORT.md) remains applicable, not rerun in this slice. No performance benchmark claim.
 
-## Owner acceptance and decision (not self-approved)
+## Owner acceptance and decision
 
 1. Owner reviews the exact merged revision and runs the [Windows read-only first-use protocol](M3-OWNER-PILOT.md#start-here-on-windows-11), verifying v3 plan, decimal strings, no mutation, and `applySupported: false`. Optional independently observed selected-pilot harness and typed smoke are in the same guide. Record exact SHA, platform/version, outcome, skips and usability issues. Do not count remote automated execution as owner-observed acceptance.
 2. Review the supported boundary and remaining limitations; record acceptance or issues. No requirement to create a physical unsupported filesystem fixture.
-3. Separate architecture choice, not an approved ADR:
+3. Owner chose **Option A** on 2026-12-30 (ADR-0024); public writer adoption is deferred, owner-observed trial remains pending. Historical alternatives:
 
 | Option | Consequence |
 | --- | --- |
-| A — Recommended: accept the bounded experimental evidence, retain Linux-only public writes, continue canonical schema work | No rushed enablement; Windows users can plan/inspect and run the isolated test pilot. Explicitly defer public writer until its real-workspace contract is agreed. |
+| A — Owner selected: accept the bounded experimental evidence, retain Linux-only public writes, continue canonical schema work | No rushed enablement; Windows users can plan/inspect and run the isolated test pilot. Explicitly defer public writer until its real-workspace contract is agreed. |
 | B — Authorize design of a restricted public Windows writer as a separate change | Requires a supported occupied-workspace lifecycle, explicit capability/admission semantics, plan/digest version review if changed, helper adoption/failure UX, real-workspace recovery/no-clobber review, exact supported storage classes and new tests. Approval of design is not approval to immediately enable writes. |
 | C — General-purpose Windows filesystem support | Not recommended; evidence does not justify arbitrary remote/removable/non-NTFS, synced, mounted or hostile concurrent roots. |
 
-M3 engineering evidence can be closed at the agreed experimental boundary after review without marking unsupported cases verified or public writer enabled. The project-wide M3 acceptance status remains pending until the owner completes or explicitly defers the relevant gates. No new ADR, public flag, plan version, license, schema or dependency approved here.
+M3 engineering evidence is accepted for roadmap progression at the agreed experimental boundary without marking unsupported cases verified or public writer enabled. The project-wide M3 acceptance status remains pending until the owner completes or explicitly defers the relevant gates. ADR-0024 records only delivery priority; no public flag, plan version, license, schema or dependency approved here.
