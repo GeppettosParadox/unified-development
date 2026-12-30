@@ -71,3 +71,7 @@ The [disposable Linux publication fixture report](M4-REGISTRY-PUBLICATION-FIXTUR
 ## Third evidence increment
 
 The [recovery fixture report](M4-REGISTRY-RECOVERY-FIXTURE-REPORT.md) adds six actual child-process death boundaries, deterministic two-process lock contention and read-only recovery classification plus fresh fixture salvage against independently retained pins. Portable runner now reports 51 pass on Linux and 36 pass / 15 skip on Windows. Canonical authority, compatibility, persistent trust and production recovery policy still require owner review.
+
+## M4.3 read-only integration
+
+Owner approved the macro authority / explicit immutable project pin policy (ADR-0026). The [read-only CLI pin report](M4-CONTRACT-PIN-RESOLUTION-REPORT.md) records exact path conventions, opt-in checks and remaining gates. Registry writer remains test-only; no implicit upgrade, automatic repair or schema runtime adoption.
