@@ -63,3 +63,7 @@ Six registry groups cover deterministic preview/no mutation, protected duplicate
 5. Repeat runner natively on Linux and Windows, expose optional CI only by agreement, keep production CLI free of test-only Python dependency.
 
 No new schema format adoption, dependency requirement, public write enablement, database, service, license or release approval inferred by this experiment.
+
+## Second evidence increment
+
+The [disposable Linux publication fixture report](M4-REGISTRY-PUBLICATION-FIXTURE-REPORT.md) supersedes the first-slice limitation that all publication was simulated in memory: it tests the existing Linux writer in self-minted temporary roots only. The portable runner now executes those seven filesystem groups on Linux and explicitly skips them on Windows. Production registry topology, compatibility, recovery and public CLI publication remain open; ADR-0016 is still proposed.
