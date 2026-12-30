@@ -18,6 +18,10 @@ Run `node --test lab/conformance/writer-verification.test.cjs` with Node 24. Ind
 
 Native Windows only: run `windows-durability-probe.ps1` via PowerShell from `lab/conformance`, and `node lab/conformance/windows-node-directory-probe.cjs` from repo root. The first is an isolated Win32 observation, the second verifies Node-only access mode and synthetic checkpoint ordering. [Native Windows durability probe report](../docs/implementation/M3-WINDOWS-DURABILITY-PROBE-REPORT.md) records the fixed NTFS results, supported conclusions and open safety gates. No public writer enablement, privileged/volume operation or runtime dependency.
 
+## Native Windows boundary evidence
+
+Run `node --test lab/conformance/windows-boundary-evidence.test.cjs` with Node 24 on either platform. Native Windows only: execute `windows-boundary-probe.ps1` via the existing PowerShell environment. It creates a temporary directory, file and junction and compares independent Win32 handle queries to Node's read-only stat observations. Classifier tests include missing/inconsistent and unsupported evidence, never writer authorization. [Boundary report](../docs/implementation/M3-WINDOWS-BOUNDARY-EVIDENCE-REPORT.md) records the fixed NTFS evidence and proposed next experiment. No host permissions, ACL, case mode, volume or execution-policy changes and no production dependency.
+
 ## Proposed future extension
 
 [Human-centric verification and interface research](../research/supplementary/VERIFICATION-AND-INTERFACE-FOUNDATIONS.md) outlines an incremental candidate browser/interaction fixture and shared evidence terminology. No new lab implementation or validation result yet; retain the independently authored expectation, synthetic fixtures, scope and reproducibility principles. Start from the owner trial and a bounded user workflow rather than creating a new testing platform.
