@@ -84,6 +84,8 @@ function fixture(run) {
     const before = snapshot();
     const request = args(before, id, version, bytes);
     const after = reference('review', {...request, digest}); // no mutation on refusal
+    if (Object.keys(after).length > 17 ||
+        Buffer.byteLength(JSON.stringify({op: 'verify', files: after})) > 1024 * 1024) refuse('FIXTURE_LIMIT');
     const approved = reference('plan', request);
     const parent = join(contracts, id), target = join(parent, version);
     writer.preflightDirectory(root);
