@@ -106,6 +106,13 @@ test('injected failure at manifest stage preserves old authority',linux,()=>with
  assert.throws(()=>applyPlan(o,p.digest,n=>{if(n==='membership-staged')throw Error('injected');}),e=>e.code==='APPLY_INCOMPLETE');
  assert.deepEqual(members(ws),[]);assert.ok(existsSync(join(ws,'.ud-lock/workspace.next.json')));
 }));
+test('changed staged bytes cannot replace prior authority and remain for manual recovery',linux,()=>withRoot(root=>{
+ const ws=init(root),o={command:'create',name:'site',profile:'static-web',workspace:ws},p=makePlan(o);
+ const manifest=join(ws,'workspace.json'),stage=join(ws,'.ud-lock','workspace.next.json'),before=readFileSync(manifest);
+ const altered='{"manifestVersion":1,"workspaceId":"different","projectsRoot":"projects","members":[]}';
+ assert.throws(()=>applyPlan(o,p.digest,n=>{if(n==='membership-staged')writeFileSync(stage,altered);}),e=>e.code==='PLAN_CHANGED');
+ assert.deepEqual(readFileSync(manifest),before);assert.equal(readFileSync(stage,'utf8'),altered);assert.ok(existsSync(join(ws,'.ud-lock','operation.json')));
+}));
 test('injected failure after commit preserves consistent membership',linux,()=>withRoot(root=>{
  const ws=init(root),o={command:'create',name:'site',profile:'static-web',workspace:ws},p=makePlan(o);
  assert.throws(()=>applyPlan(o,p.digest,n=>{if(n==='membership-committed')throw Error('injected');}),e=>e.code==='APPLY_INCOMPLETE');
