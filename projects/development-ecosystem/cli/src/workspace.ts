@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
-import { lstatSync, readdirSync, mkdirSync, openSync, writeFileSync, fsyncSync, closeSync, renameSync, unlinkSync, rmdirSync, constants } from 'node:fs';
+import { lstatSync, readdirSync } from 'node:fs';
+import { nativeWriter, WriterFault, type WriterFilesystem } from './writer-fs.ts';
 import { resolve, join, dirname, basename, parse, sep, relative as pathRelative, isAbsolute } from 'node:path';
 import { fail, Failure, id, canonical, hash, validateDescriptor, readDescriptor, readDescriptorBytes, exists, type Dict, type Result } from './core.ts';
 
@@ -115,80 +116,81 @@ export function makePlan(o:Options):Plan {
   const payload={version:2 as const,operation:o.command,target,parent,workspace,files,directories,memberUpdate,registeredDescriptorDigest,writes:0,applySupported:process.platform==='linux'};
   return {...payload,digest:hash(payload)};
 }
-function syncDir(path:string):void {
-  const fd=openSync(path,constants.O_RDONLY|constants.O_DIRECTORY|constants.O_NOFOLLOW);
-  try{fsyncSync(fd);}finally{closeSync(fd);}
+// The capability test is before the first mutation, not part of a read-only
+// plan. A later sync can still fail; the existing recovery boundaries apply.
+function preflight(writer:WriterFilesystem,paths:string[]):void{
+  try{for(const path of new Set(paths))writer.preflightDirectory(path);}
+  catch(e){fail('FILESYSTEM_UNVERIFIED',1,'Required directory sync unavailable; no files created.'+faultDetail(e));}
 }
-function newFile(path:string,content:string):void {
-  const fd=openSync(path,constants.O_WRONLY|constants.O_CREAT|constants.O_EXCL|constants.O_NOFOLLOW,0o600);
-  try{writeFileSync(fd,content,'utf8');fsyncSync(fd);}finally{closeSync(fd);}
-}
-function writeTree(p:Pick<Plan,'parent'|'target'|'files'|'directories'>,checkpoint:(name:string)=>void):void {
+const faultDetail=(e:unknown):string=>e instanceof WriterFault?' '+e.message:'';
+function writeTree(p:Pick<Plan,'parent'|'target'|'files'|'directories'>,checkpoint:(name:string)=>void,writer:WriterFilesystem):void {
   sameDirectory(p.parent);absent(p.parent.path,basename(p.target));
-  mkdirSync(p.target,{mode:0o700});syncDir(p.parent.path);
+  writer.createDirectory(p.target);writer.syncDirectory(p.parent.path);
   checkpoint('directory-created');
-  for(const d of p.directories)mkdirSync(join(p.target,d),{mode:0o700});
-  for(const f of p.files){newFile(join(p.target,f.path),f.content);checkpoint('file:'+f.path);}
-  for(const d of p.directories)syncDir(join(p.target,d));
-  syncDir(p.target);
+  for(const d of p.directories)writer.createDirectory(join(p.target,d));
+  for(const f of p.files){writer.writeExclusive(join(p.target,f.path),f.content);checkpoint('file:'+f.path);}
+  for(const d of p.directories)writer.syncDirectory(join(p.target,d));
+  writer.syncDirectory(p.target);
 }
-function commitMember(p:Plan,checkpoint:(name:string)=>void):void {
+function commitMember(p:Plan,checkpoint:(name:string)=>void,writer:WriterFilesystem):void {
   if(!p.workspace||!p.memberUpdate)fail('PLAN_INVALID',1,'Missing membership plan.');
   const workspace=p.workspace!, update=p.memberUpdate!;
   sameDirectory(workspace);
   const dest=join(workspace.path,'workspace.json'),lock=join(workspace.path,'.ud-lock');
   if(digestBytes(readDescriptorBytes(dest))!==update.before)fail('PLAN_CHANGED',1,'Workspace changed; existing project preserved.');
   const temp=join(lock,'workspace.next.json');
-  newFile(temp,update.content);syncDir(lock);
+  writer.writeExclusive(temp,update.content);writer.syncDirectory(lock);
   checkpoint('membership-staged');
   if(digestBytes(readDescriptorBytes(dest))!==update.before)fail('PLAN_CHANGED',1,'Workspace changed before commit; existing project preserved.');
-  renameSync(temp,dest);syncDir(workspace.path);syncDir(lock);
+  writer.replaceManifest(temp,dest);writer.syncDirectory(workspace.path);writer.syncDirectory(lock);
   checkpoint('membership-committed');
 }
-// Checkpoint injection is an internal test seam, never exposed as a CLI flag.
+// Checkpoint and writer injection are internal test seams, never CLI flags.
+// The platform guard always runs before either seam can be consulted.
 // Trust model: local Linux owner-controlled directory, cooperating writers. This is
 // not a sandbox against hostile concurrent path changes or external manifest edits.
-export function applyPlan(o:Options,reviewed:string,checkpoint:(name:string)=>void=()=>{}):Result {
+export function applyPlan(o:Options,reviewed:string,checkpoint:(name:string)=>void=()=>{},writer:WriterFilesystem=nativeWriter):Result {
   if(process.platform!=='linux')fail('PLATFORM_UNVERIFIED',1,'Writes are enabled only on tested Linux; use a read-only plan elsewhere.');
   const reviewedPlan=makePlan(o);
   if(reviewedPlan.digest!==reviewed)fail('PLAN_CHANGED',1,'Digest does not match the current plan; review again.');
+  preflight(writer,[reviewedPlan.parent.path,...(reviewedPlan.workspace?[reviewedPlan.workspace.path]:[])]);
   if(!reviewedPlan.workspace){
-    try{writeTree(reviewedPlan,checkpoint);}
-    catch(e){if(e instanceof Failure)throw e;return fail('APPLY_INCOMPLETE',3,'Creation failed; inspect the target. Partial files are preserved, never overwritten.');}
+    try{writeTree(reviewedPlan,checkpoint,writer);}
+    catch(e){if(e instanceof Failure)throw e;return fail('APPLY_INCOMPLETE',3,'Creation failed; inspect the target. Partial files are preserved, never overwritten.'+faultDetail(e));}
   }else{
     const ws=reviewedPlan.workspace, lock=join(ws.path,'.ud-lock');
     sameDirectory(ws);
-    try{mkdirSync(lock,{mode:0o700});}catch(e){if((e as NodeJS.ErrnoException).code==='EEXIST')fail('WORKSPACE_LOCKED',1,'Workspace is locked; inspect and recover manually before retrying.');throw e;}
+    try{writer.createDirectory(lock);}catch(e){if((e as NodeJS.ErrnoException).code==='EEXIST')fail('WORKSPACE_LOCKED',1,'Workspace is locked; inspect and recover manually before retrying.');throw e;}
     let completed=false, journalReady=false, mutationStarted=false;
     try {
-      syncDir(ws.path);
-      newFile(join(lock,'operation.json'),canonical({version:1,operation:o.command,target:o.name,digest:reviewed,workspaceBefore:reviewedPlan.memberUpdate?.before}));
-      syncDir(lock);journalReady=true;
+      writer.syncDirectory(ws.path);
+      writer.writeExclusive(join(lock,'operation.json'),canonical({version:1,operation:o.command,target:o.name,digest:reviewed,workspaceBefore:reviewedPlan.memberUpdate?.before}));
+      writer.syncDirectory(lock);journalReady=true;
       const p=makePlan(o);
       if(p.digest!==reviewed)fail('PLAN_CHANGED',1,'Plan changed while obtaining lock.');
       mutationStarted=true;
-      if(o.command==='create')writeTree(p,checkpoint);
+      if(o.command==='create')writeTree(p,checkpoint,writer);
       else {
         projectAt(p.target,o.name);
         if(digestBytes(readDescriptorBytes(join(p.target,'project.json')))!==p.registeredDescriptorDigest)fail('PLAN_CHANGED',1,'Project descriptor changed.');
       }
       checkpoint('project-ready');
-      commitMember(p,checkpoint);
+      commitMember(p,checkpoint,writer);
       completed=true;
     }catch(e){
       // A replan failure after a durable journal but before mutation can release our own lock.
       if(journalReady&&!mutationStarted){
-        try{unlinkSync(join(lock,'operation.json'));rmdirSync(lock);syncDir(ws.path);}
-        catch{fail('RECOVERY_REQUIRED',3,'Lock cleanup failed; inspect workspace before retrying.');}
+        try{writer.removeJournal(join(lock,'operation.json'));writer.removeLock(lock);writer.syncDirectory(ws.path);}
+        catch(cleanup){fail('RECOVERY_REQUIRED',3,'Lock cleanup failed; inspect workspace before retrying.'+faultDetail(cleanup));}
         throw e;
       }
       // Retain lock and journal after an uncertain operation; never delete project data.
       if(e instanceof Failure)throw new Failure(e.code,e.exit,e.message+' Lock retained; review recovery instructions.');
-      fail('APPLY_INCOMPLETE',3,'Managed operation interrupted. Lock, journal and project files retained; follow recovery instructions.');
+      fail('APPLY_INCOMPLETE',3,'Managed operation interrupted. Lock and any journal/project files retained; follow recovery instructions.'+faultDetail(e));
     }finally{
       if(completed){
-        try{unlinkSync(join(lock,'operation.json'));rmdirSync(lock);syncDir(ws.path);}
-        catch{return fail('RECOVERY_REQUIRED',3,'Membership committed but lock cleanup failed; inspect workspace before retrying.');}
+        try{writer.removeJournal(join(lock,'operation.json'));writer.removeLock(lock);writer.syncDirectory(ws.path);}
+        catch(cleanup){return fail('RECOVERY_REQUIRED',3,'Membership committed but lock cleanup failed; inspect workspace before retrying.'+faultDetail(cleanup));}
       }
     }
   }
@@ -241,11 +243,12 @@ function snapshotExport(source:string,destination:string):{plan:ExportPlan;files
   return {plan:{...payload,digest:hash(payload)},files};
 }
 export function exportPlan(source:string,destination:string):ExportPlan{return snapshotExport(source,destination).plan;}
-export function applyExport(source:string,destination:string,reviewed:string):Result{
+export function applyExport(source:string,destination:string,reviewed:string,writer:WriterFilesystem=nativeWriter):Result{
   if(process.platform!=='linux')fail('PLATFORM_UNVERIFIED',1,'Writes are enabled only on tested Linux; use a read-only plan elsewhere.');
   const {plan,files}=snapshotExport(source,destination);
   if(plan.digest!==reviewed)fail('PLAN_CHANGED',1,'Export digest does not match the current source and target; review again.');
-  try{writeTree({...plan,files},()=>{});}
-  catch(e){if(e instanceof Failure)throw e;fail('APPLY_INCOMPLETE',3,'Export interrupted; inspect and preserve partial destination before retrying.');}
+  preflight(writer,[plan.parent.path]);
+  try{writeTree({...plan,files},()=>{},writer);}
+  catch(e){if(e instanceof Failure)throw e;fail('APPLY_INCOMPLETE',3,'Export interrupted; inspect and preserve partial destination before retrying.'+faultDetail(e));}
   return {code:'EXPORTED',detail:'Reviewed source files copied; no install, native build or secret scan performed.',data:{target:plan.target,digest:reviewed,files:plan.files,excluded:plan.excluded}};
 }
