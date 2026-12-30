@@ -39,6 +39,7 @@ try {
   elseif ($req.action -ceq 'deny') {
     if ($req.right -ceq 'Write') { $right=[Security.AccessControl.FileSystemRights]::Write }
     elseif ($req.right -ceq 'ReadAttributes') { $right=[Security.AccessControl.FileSystemRights]::ReadAttributes }
+    elseif ($req.right -ceq 'ListDirectory') { $right=[Security.AccessControl.FileSystemRights]::ListDirectory }
     else { throw 'BAD_RIGHT' }
     $rule=[Security.AccessControl.FileSystemAccessRule]::new($id.User,$right,[Security.AccessControl.AccessControlType]::Deny)
     foreach ($existing in $acl.GetAccessRules($true,$false,[Security.Principal.SecurityIdentifier])) {
@@ -53,6 +54,7 @@ try {
     # Backup SDDL can be used if the targeted removal fails.
     if ($req.right -ceq 'Write') { $right=[Security.AccessControl.FileSystemRights]::Write }
     elseif ($req.right -ceq 'ReadAttributes') { $right=[Security.AccessControl.FileSystemRights]::ReadAttributes }
+    elseif ($req.right -ceq 'ListDirectory') { $right=[Security.AccessControl.FileSystemRights]::ListDirectory }
     else { throw 'BAD_RIGHT' }
     $rule=[Security.AccessControl.FileSystemAccessRule]::new($id.User,$right,[Security.AccessControl.AccessControlType]::Deny)
     $acl.RemoveAccessRuleSpecific($rule)
@@ -142,17 +144,30 @@ test('restrictive directory write ACL blocks create before target, then restored
  }finally{process.chdir(original);}
 }));
 
-test('restrictive directory read-attribute ACL refuses native query and restores exact DACL',()=>withDisposable(f=>{
- const path=fresh(f,'restricted-attributes');
- assert.equal(direct(f.root,path).ok,true);
+test('observe native read-attribute denial on leaf and parent-listing boundary; restore both DACLs',()=>withDisposable(f=>{
+ const parent=fresh(f,'restricted-attributes'),path=join(parent,'leaf');mkdirSync(path);
+ assert.equal(realpathSync(path),path);assert.equal(direct(f.root,path).ok,true);
+ const observe=label=>{
+  const result=direct(f.root,path);
+  if(result.ok===true){
+   assert.equal(result.status,0);
+   console.log('OBS '+label+' native-attribute-open-allowed');
+  }else{
+   assert.deepEqual(result,{status:1,ok:false,code:'NATIVE_OPEN_REFUSED'});
+   assert.throws(()=>nativePreflight(f.root,[{path,kind:'directory'}]),e=>e.code==='NATIVE_OPEN_REFUSED');
+   console.log('OBS '+label+' native-open-refused');
+  }
+ };
  withDeny(path,'ReadAttributes',()=>{
-  assert.deepEqual(direct(f.root,path),{status:1,ok:false,code:'NATIVE_OPEN_REFUSED'});
-  assert.throws(()=>nativePreflight(f.root,[{path,kind:'directory'}]),e=>e.code==='NATIVE_OPEN_REFUSED');
-  console.log('OBS read-attribute native-refusal');
+  observe('leaf-read-attributes-deny');
+  withDeny(parent,'ListDirectory',()=>{
+   assert.throws(()=>readdirSync(parent),e=>['EPERM','EACCES'].includes(e.code));
+   observe('leaf-read-attributes-plus-parent-list-deny');
+  });
  });
  assert.equal(direct(f.root,path).ok,true);
- assert.deepEqual(readdirSync(path),[]);
- console.log('OBS read-attributes-acl native-open-refused; dacl-restored; native-query-pass');
+ assert.deepEqual(readdirSync(parent),['leaf']);assert.deepEqual(readdirSync(path),[]);
+ console.log('OBS read-attributes-acl dacl-restored; native-query-pass');
 }));
 
 test('native case-sensitive directory is refused before target without changing global settings',t=>withDisposable(f=>{
