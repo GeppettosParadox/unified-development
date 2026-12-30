@@ -1,5 +1,6 @@
-# Experimental read-only bridge, only for a self-minted OS-temp writer fixture.
+# Experimental read-only bridge; default self-minted fixture, separate explicit pilot scope.
 # No profiles, elevation, ACL changes, volume handles, mutation APIs or policy bypass.
+param([ValidateSet('Fixture','Pilot')][string]$Scope='Fixture')
 $ErrorActionPreference='Stop'
 function Refuse([string]$Code) { throw $Code }
 try {
@@ -13,9 +14,12 @@ try {
         $req.entries.Count -lt 1 -or $req.entries.Count -gt 64) { Refuse 'REQUEST_INVALID' }
     $root=$req.root
     $temp=[IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd('\')
-    if ([IO.Path]::GetFileName($root) -cnotmatch '^ud-win-candidate-[A-Za-z0-9]{6}$' -or
-        -not [string]::Equals([IO.Path]::GetDirectoryName($root),$temp,[StringComparison]::OrdinalIgnoreCase)) { Refuse 'PATH_OUTSIDE_FIXTURE' }
-    if ($root -cnotmatch '^[A-Za-z]:\\') { Refuse 'REQUEST_INVALID' }
+    if ($root -cnotmatch '^[A-Za-z]:\\' -or $root.Contains('/') -or $root.Length -gt 1024 -or
+        -not [string]::Equals([IO.Path]::GetFullPath($root),$root,[StringComparison]::Ordinal)) { Refuse 'REQUEST_INVALID' }
+    if ($Scope -ceq 'Fixture') {
+        if ([IO.Path]::GetFileName($root) -cnotmatch '^ud-win-candidate-[A-Za-z0-9]{6}$' -or
+            -not [string]::Equals([IO.Path]::GetDirectoryName($root),$temp,[StringComparison]::OrdinalIgnoreCase)) { Refuse 'PATH_OUTSIDE_FIXTURE' }
+    } elseif ([IO.Path]::GetFileName($root) -cnotmatch '^ud-win-pilot-[a-z0-9][a-z0-9-]{0,47}$') { Refuse 'PILOT_ROOT_REQUIRED' }
     $drive=[IO.Path]::GetPathRoot($root)
     Add-Type -TypeDefinition @'
 using System;
@@ -39,7 +43,8 @@ public static class UdPreflight {
 }
 '@
     $mount=[Text.StringBuilder]::new(32768)
-    if (-not [UdPreflight]::GetVolumePathNameW($drive,$mount,[uint32]$mount.Capacity) -or
+    if ([UdPreflight]::GetDriveTypeW($drive) -ne 3 -or
+        -not [UdPreflight]::GetVolumePathNameW($drive,$mount,[uint32]$mount.Capacity) -or
         -not [string]::Equals($drive,$mount.ToString(),[StringComparison]::OrdinalIgnoreCase) -or
         [UdPreflight]::GetDriveTypeW($mount.ToString()) -ne 3) { Refuse 'VOLUME_UNVERIFIED' }
     $seen=[Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
@@ -73,6 +78,9 @@ public static class UdPreflight {
             if (($attrs -band 1024) -ne 0 -or [BitConverter]::ToUInt32($tag,4) -ne 0) { Refuse 'REPARSE_UNVERIFIED' }
             $isDir=($attrs -band 16) -ne 0
             if ($isDir -ne ($kind -ceq 'directory')) { Refuse 'OBJECT_TYPE_UNVERIFIED' }
+            $format=[Text.StringBuilder]::new(256)
+            [uint32]$vs=0;[uint32]$max=0;[uint32]$flags=0
+            if (-not [UdPreflight]::GetVolumeInformationByHandleW($h,$null,0,[ref]$vs,[ref]$max,[ref]$flags,$format,256) -or $format.ToString() -cne 'NTFS') { Refuse 'VOLUME_UNVERIFIED' }
             if ($isDir) {
                 $case=New-Object byte[] 4
                 if (-not [UdPreflight]::GetFileInformationByHandleEx($h,23,$case,4) -or [BitConverter]::ToUInt32($case,0) -ne 0) { Refuse 'CASE_MODE_UNVERIFIED' }
@@ -81,9 +89,6 @@ public static class UdPreflight {
             if (-not [UdPreflight]::GetFileInformationByHandleEx($h,18,$id,24) -or [BitConverter]::ToUInt64($id,16) -ne 0 -or [BitConverter]::ToUInt64($id,8) -eq 0) { Refuse 'EXACT_ID_UNVERIFIED' }
             $serial=[BitConverter]::ToUInt64($id,0).ToString()
             if ($null -eq $volume) { $volume=$serial } elseif ($serial -cne $volume) { Refuse 'VOLUME_UNVERIFIED' }
-            $format=[Text.StringBuilder]::new(256)
-            [uint32]$vs=0;[uint32]$max=0;[uint32]$flags=0
-            if (-not [UdPreflight]::GetVolumeInformationByHandleW($h,$null,0,[ref]$vs,[ref]$max,[ref]$flags,$format,256) -or $format.ToString() -cne 'NTFS') { Refuse 'VOLUME_UNVERIFIED' }
             $rows.Add([ordered]@{index=$rows.Count; kind=$kind; ino=[BitConverter]::ToUInt64($id,8).ToString(); volume=$serial})
             $seen.Add($p,$kind)
         } finally { $h.Dispose() }
@@ -92,7 +97,7 @@ public static class UdPreflight {
     [Console]::WriteLine(([ordered]@{version=1;nonce=$req.nonce;ok=$true;rows=$rows} | ConvertTo-Json -Depth 5 -Compress))
 } catch {
     # Never emit paths, identifiers, native exception stacks or arbitrary text.
-    $allowed=@('PLATFORM_UNVERIFIED','REQUEST_INVALID','PATH_OUTSIDE_FIXTURE','ANCESTOR_UNVERIFIED','VOLUME_UNVERIFIED','NATIVE_OPEN_REFUSED','REPARSE_UNVERIFIED','OBJECT_TYPE_UNVERIFIED','CASE_MODE_UNVERIFIED','EXACT_ID_UNVERIFIED')
+    $allowed=@('PLATFORM_UNVERIFIED','REQUEST_INVALID','PATH_OUTSIDE_FIXTURE','ANCESTOR_UNVERIFIED','VOLUME_UNVERIFIED','NATIVE_OPEN_REFUSED','REPARSE_UNVERIFIED','OBJECT_TYPE_UNVERIFIED','CASE_MODE_UNVERIFIED','EXACT_ID_UNVERIFIED','PILOT_ROOT_REQUIRED')
     $code=$_.Exception.Message
     if ($allowed -cnotcontains $code) { $code='BRIDGE_FAILED' }
     [Console]::WriteLine(([ordered]@{version=1;ok=$false;code=$code} | ConvertTo-Json -Compress))

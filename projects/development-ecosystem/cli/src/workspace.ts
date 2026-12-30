@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { lstatSync, readdirSync } from 'node:fs';
 import { nativeWriter, WriterFault, type WriterFilesystem, type PreflightTarget } from './writer-fs.ts';
-import { withWindowsFilesystemFixture, type NativeStats, type WindowsFixtureOptions } from './windows-writer-fixture.ts';
+import { withWindowsFilesystemFixture, withWindowsPilotFilesystem, type WindowsFixture, type NativeStats, type WindowsFixtureOptions } from './windows-writer-fixture.ts';
 import { resolve, join, dirname, basename, parse, sep, relative as pathRelative, isAbsolute } from 'node:path';
 import { fail, Failure, id, canonical, hash, validateDescriptor, readDescriptor, readDescriptorBytes, exists, type Dict, type Result } from './core.ts';
 
@@ -288,17 +288,15 @@ function applyExportCore(source:string,destination:string,reviewed:string,writer
 }
 
 
-// Experimental fixture-only facade: fresh self-allocated Windows temp root,
-// no user-supplied root, no CLI commands or changes to applySupported.
-// The real orchestration runs with the bounded candidate adapter. Never use
-// this to write outside a disposable fixture or authorize public Windows writes.
-export function withWindowsWriterFixture<T>(callback:(fixture:{
+// Experimental facade: only the fixture or explicitly admitted disposable pilot
+// may reach the shared internal orchestration on Windows. Public guard unchanged.
+type WindowsWriterScope={
   root:string;writer:Readonly<WriterFilesystem>;nativeStats:()=>NativeStats;
   plan:(o:Options)=>Plan;exportPlan:(source:string,destination:string)=>ExportPlan;
   apply:(o:Options,reviewed:string,checkpoint?:(name:string)=>void)=>Result;
   export:(source:string,destination:string,reviewed:string,checkpoint?:(name:string)=>void)=>Result;
-})=>T,options:WindowsFixtureOptions={}):T{
-  return withWindowsFilesystemFixture(f=>callback({
+};
+function writerScope(f:WindowsFixture):WindowsWriterScope{return {
     root:f.root,writer:f.writer,nativeStats:f.nativeStats,
     plan(o){
       f.directory(process.cwd());if(o.workspace)f.directory(o.workspace);
@@ -316,5 +314,15 @@ export function withWindowsWriterFixture<T>(callback:(fixture:{
       f.directory(process.cwd());f.directory(source);f.target(destination);
       return applyExportCore(source,destination,reviewed,f.writer,checkpoint);
     }
-  }),options);
+};}
+export function withWindowsWriterFixture<T>(callback:(fixture:WindowsWriterScope)=>T,options:WindowsFixtureOptions={}):T{
+  return withWindowsFilesystemFixture(f=>callback(writerScope(f)),options);
+}
+export type WindowsPilotScope=Omit<WindowsWriterScope,'writer'>;
+export function withWindowsWriterPilot<T>(selected:string,ack:string,callback:(pilot:WindowsPilotScope)=>T):T{
+  return withWindowsPilotFilesystem(selected,ack,f=>{
+    // No raw mutation primitives exposed from the selected-root pilot facade.
+    const {writer,...pilot}=writerScope(f);
+    return callback(Object.freeze(pilot));
+  });
 }
