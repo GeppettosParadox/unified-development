@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {existsSync,mkdtempSync,mkdirSync,readFileSync,readdirSync,realpathSync,rmSync,symlinkSync,unlinkSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+import {spawnSync} from 'node:child_process';
 import {applyPlan,applyExport,withWindowsWriterFixture,withWindowsWriterPilot,inspect} from '../src/workspace.ts';
 import {nativePreflight,nativePilotPreflight,pilotRootName} from '../src/windows-native-preflight.ts';
 import {PILOT_ACK} from '../src/windows-writer-fixture.ts';
@@ -98,3 +99,48 @@ test('selected Windows pilot stage interruption leaves journal, stage and prior 
  assert.equal(existsSync(join(ws,'projects','second')),false);
  assert.throws(()=>withWindowsWriterPilot(root,PILOT_ACK,()=>assert.fail('unexpected reopen')),fails('PILOT_ROOT_NOT_EMPTY'));
 }));
+
+// Child never receives an arbitrary root: parent creates both disposable directories.
+// process.exit skips callback cleanup and leaves the actual writer's journal on disk.
+for(const phase of ['membership-staged','membership-committed']){
+ test('selected Windows pilot abrupt exit at '+phase+'; preserve and recover into fresh root',windows,()=>withParent(parent=>{
+  const root=selected(parent,'ud-win-pilot-interrupted'),fresh=selected(parent,'ud-win-pilot-restored');
+  const moduleURL=new URL('../src/workspace.ts',import.meta.url).href;
+  const code=`import {withWindowsWriterPilot} from ${JSON.stringify(moduleURL)};import {join} from 'node:path';withWindowsWriterPilot(${JSON.stringify(root)},${JSON.stringify(PILOT_ACK)},p=>{const i={command:'init',name:'workspace'};p.apply(i,p.plan(i).digest);const o={command:'create',name:'site',profile:'static-web',workspace:join(p.root,'workspace')};p.apply(o,p.plan(o).digest,n=>{if(n===${JSON.stringify(phase)})process.exit(93)});});`;
+  const child=spawnSync(process.execPath,['--input-type=module','--eval',code],{encoding:'utf8',timeout:90000,windowsHide:true});
+  assert.ifError(child.error);assert.equal(child.status,93,'child did not reach requested interruption checkpoint');
+  const ws=join(root,'workspace'),lock=join(ws,'.ud-lock'),site=join(ws,'projects','site');
+  const committed=phase==='membership-committed';
+  const expected={...old,members:[{projectId:'site',path:'projects/site'}]};
+  const authority=read(ws,'workspace.json'),journal=read(lock,'operation.json');
+  assert.equal(authority,canonical(committed?expected:old));
+  assert.equal(inspect(ws,true).data.recoveryPending,true);
+  assert.equal(inspect(site,true).code,'FILES_VALID');
+  assert.equal(existsSync(join(lock,'workspace.next.json')),!committed);
+  if(!committed)assert.equal(read(lock,'workspace.next.json'),canonical(expected));
+  const stage=committed?undefined:read(lock,'workspace.next.json');
+  assert.throws(()=>withWindowsWriterPilot(root,PILOT_ACK,()=>assert.fail('unexpected reopen')),fails('PILOT_ROOT_NOT_EMPTY'));
+  // Explicit manual salvage (not an automatic recovery command). Copy only
+  // the complete reviewed static profile's known files, not the lock/manifest.
+  const names=['index.html','project.json'];
+  assert.deepEqual(readdirSync(site).sort(),names);
+  const bytes=names.map(name=>readFileSync(join(site,name)));
+  withWindowsWriterPilot(fresh,PILOT_ACK,p=>{
+   const newWs=init(p),destination=join(newWs,'projects','site');
+   mkdirSync(destination);
+   for(let i=0;i<names.length;i++)writeFileSync(join(destination,names[i]),bytes[i],{flag:'wx'});
+   assert.equal(inspect(destination,true).code,'FILES_VALID');
+   const o={command:'register',name:'site',workspace:newWs},plan=p.plan(o);
+   assert.equal(plan.version,3);assert.equal(p.apply(o,plan.digest).code,'APPLIED');
+   assert.equal(read(newWs,'workspace.json'),canonical(expected));
+   assert.equal(inspect(newWs,true).data.recoveryPending,false);
+   for(let i=0;i<names.length;i++)assert.deepEqual(readFileSync(join(destination,names[i])),bytes[i]);
+  });
+  // The original root is the retained archive, including its authoritative
+  // membership decision and interruption evidence; no manual unlock or replay.
+  assert.equal(read(ws,'workspace.json'),authority);assert.equal(read(lock,'operation.json'),journal);
+  assert.equal(existsSync(join(lock,'workspace.next.json')),!committed);
+  if(!committed)assert.equal(read(lock,'workspace.next.json'),stage);
+  for(let i=0;i<names.length;i++)assert.deepEqual(readFileSync(join(site,names[i])),bytes[i]);
+ }));
+}
