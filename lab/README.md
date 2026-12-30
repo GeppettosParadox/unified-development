@@ -14,6 +14,10 @@ Run `python lab/conformance/check_customer.py` from repository root (Python 3.12
 
 Run `node --test lab/conformance/writer-verification.test.cjs` with Node 24. Independent synthetic filesystem fixtures exercise native process interruption, staging, contention and preservation on temporary directories; no user-supplied paths, CLI implementation imports, dependencies or Windows CLI write enablement. [M3 native writer lab report](../docs/implementation/M3-NATIVE-WRITER-LAB-REPORT.md) records Linux and native Windows outcomes and limitations.
 
+## Native Windows flush feasibility
+
+Native Windows only: run `windows-durability-probe.ps1` via PowerShell from `lab/conformance`, and `node lab/conformance/windows-node-directory-probe.cjs` from repo root. The first is an isolated Win32 observation, the second verifies Node-only access mode and synthetic checkpoint ordering. [Native Windows durability probe report](../docs/implementation/M3-WINDOWS-DURABILITY-PROBE-REPORT.md) records the fixed NTFS results, supported conclusions and open safety gates. No public writer enablement, privileged/volume operation or runtime dependency.
+
 ## Proposed future extension
 
 [Human-centric verification and interface research](../research/supplementary/VERIFICATION-AND-INTERFACE-FOUNDATIONS.md) outlines an incremental candidate browser/interaction fixture and shared evidence terminology. No new lab implementation or validation result yet; retain the independently authored expectation, synthetic fixtures, scope and reproducibility principles. Start from the owner trial and a bounded user workflow rather than creating a new testing platform.
