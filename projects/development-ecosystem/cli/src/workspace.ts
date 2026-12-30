@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { lstatSync, readdirSync } from 'node:fs';
 import { nativeWriter, WriterFault, type WriterFilesystem } from './writer-fs.ts';
+import { withWindowsFilesystemFixture } from './windows-writer-fixture.ts';
 import { resolve, join, dirname, basename, parse, sep, relative as pathRelative, isAbsolute } from 'node:path';
 import { fail, Failure, id, canonical, hash, validateDescriptor, readDescriptor, readDescriptorBytes, exists, type Dict, type Result } from './core.ts';
 
@@ -151,6 +152,9 @@ function commitMember(p:Plan,checkpoint:(name:string)=>void,writer:WriterFilesys
 // not a sandbox against hostile concurrent path changes or external manifest edits.
 export function applyPlan(o:Options,reviewed:string,checkpoint:(name:string)=>void=()=>{},writer:WriterFilesystem=nativeWriter):Result {
   if(process.platform!=='linux')fail('PLATFORM_UNVERIFIED',1,'Writes are enabled only on tested Linux; use a read-only plan elsewhere.');
+  return applyPlanCore(o,reviewed,checkpoint,writer);
+}
+function applyPlanCore(o:Options,reviewed:string,checkpoint:(name:string)=>void,writer:WriterFilesystem):Result{
   const reviewedPlan=makePlan(o);
   if(reviewedPlan.digest!==reviewed)fail('PLAN_CHANGED',1,'Digest does not match the current plan; review again.');
   preflight(writer,[reviewedPlan.parent.path,...(reviewedPlan.workspace?[reviewedPlan.workspace.path]:[])]);
@@ -245,10 +249,36 @@ function snapshotExport(source:string,destination:string):{plan:ExportPlan;files
 export function exportPlan(source:string,destination:string):ExportPlan{return snapshotExport(source,destination).plan;}
 export function applyExport(source:string,destination:string,reviewed:string,writer:WriterFilesystem=nativeWriter):Result{
   if(process.platform!=='linux')fail('PLATFORM_UNVERIFIED',1,'Writes are enabled only on tested Linux; use a read-only plan elsewhere.');
+  return applyExportCore(source,destination,reviewed,writer,()=>{});
+}
+function applyExportCore(source:string,destination:string,reviewed:string,writer:WriterFilesystem,checkpoint:(name:string)=>void):Result{
   const {plan,files}=snapshotExport(source,destination);
   if(plan.digest!==reviewed)fail('PLAN_CHANGED',1,'Export digest does not match the current source and target; review again.');
   preflight(writer,[plan.parent.path]);
-  try{writeTree({...plan,files},()=>{},writer);}
+  try{writeTree({...plan,files},checkpoint,writer);}
   catch(e){if(e instanceof Failure)throw e;fail('APPLY_INCOMPLETE',3,'Export interrupted; inspect and preserve partial destination before retrying.'+faultDetail(e));}
   return {code:'EXPORTED',detail:'Reviewed source files copied; no install, native build or secret scan performed.',data:{target:plan.target,digest:reviewed,files:plan.files,excluded:plan.excluded}};
+}
+
+
+// Experimental fixture-only facade: fresh self-allocated Windows temp root,
+// no user-supplied root, no CLI commands or changes to applySupported.
+// The real orchestration runs with the bounded candidate adapter. Never use
+// this to write outside a disposable fixture or authorize public Windows writes.
+export function withWindowsWriterFixture<T>(callback:(fixture:{
+  root:string;writer:Readonly<WriterFilesystem>;
+  apply:(o:Options,reviewed:string,checkpoint?:(name:string)=>void)=>Result;
+  export:(source:string,destination:string,reviewed:string,checkpoint?:(name:string)=>void)=>Result;
+})=>T):T{
+  return withWindowsFilesystemFixture(f=>callback({
+    root:f.root,writer:f.writer,
+    apply(o,reviewed,checkpoint=()=>{}){
+      f.directory(process.cwd());if(o.workspace)f.directory(o.workspace);
+      return applyPlanCore(o,reviewed,checkpoint,f.writer);
+    },
+    export(source,destination,reviewed,checkpoint=()=>{}){
+      f.directory(process.cwd());f.directory(source);f.target(destination);
+      return applyExportCore(source,destination,reviewed,f.writer,checkpoint);
+    }
+  }));
 }
