@@ -1,7 +1,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {existsSync,readdirSync,readFileSync,mkdirSync,writeFileSync} from 'node:fs';
-import {join} from 'node:path';
+import {existsSync,readdirSync,readFileSync,mkdirSync,writeFileSync,symlinkSync,unlinkSync} from 'node:fs';
+import {join,parse,sep} from 'node:path';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import {withWindowsWriterFixture,applyPlan,inspect} from '../src/workspace.ts';
 import {verifyNativePreflight,nativePreflight} from '../src/windows-native-preflight.ts';
 import {canonical} from '../src/core.ts';
@@ -81,11 +83,29 @@ test('Windows missing native helper prevents any initial target creation',window
  temporaryUnavailable(f,()=>assert.throws(()=>f.apply(o,p.digest),e=>e.code==='FILESYSTEM_UNVERIFIED'&&/BRIDGE_UNAVAILABLE/.test(e.message)));
  assert.deepEqual(readdirSync(f.root),[]);assert.equal(f.nativeStats().calls,0);
 },{nativePreflight:true}));
-test('Windows native helper unavailable at stage retains old authority, journal and stage',windows,()=>withWindowsWriterFixture(f=>{
+test('Windows direct read-only bridge refuses actual junction and incomplete ancestor chain',windows,()=>withWindowsWriterFixture(f=>{
+ const ordinary=join(f.root,'ordinary'),junction=join(f.root,'junction');mkdirSync(ordinary);symlinkSync(ordinary,junction,'junction');
+ const exe=join(process.env.SystemRoot,'System32','WindowsPowerShell','v1.0','powershell.exe');
+ const script=fileURLToPath(new URL('../src/windows-native-preflight.ps1',import.meta.url));
+ const drive=parse(f.root).root,entries=[{path:drive,kind:'directory'}];let current=drive;
+ for(const part of f.root.slice(drive.length).split(sep)){current=join(current,part);entries.push({path:current,kind:'directory'});}
+ function deny(list,code){
+  const input=JSON.stringify({version:1,nonce:request.nonce,root:f.root,entries:list}).replace(/[\u007f-\uffff]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
+  const r=spawnSync(exe,['-NoLogo','-NoProfile','-NonInteractive','-File',script],{input,encoding:'utf8',windowsHide:true,timeout:15000,maxBuffer:65536,shell:false});
+  assert.equal(r.status,1,r.stderr||r.stdout);assert.deepEqual(JSON.parse(r.stdout),{version:1,ok:false,code});
+  assert.equal(r.stderr.trim(),'');
+ }
+ try{
+   deny([{path:f.root,kind:'directory'}],'ANCESTOR_UNVERIFIED');
+   deny([...entries,{path:junction,kind:'directory'}],'REPARSE_UNVERIFIED');
+   assert.deepEqual(readdirSync(ordinary),[]);
+ }finally{unlinkSync(junction);}
+}));
+test('Windows native helper unavailable at stage retains old authority, journal and stage despite option mutation',windows,()=>{const options={nativePreflight:true};return withWindowsWriterFixture(f=>{
  const ws=init(f),o={command:'create',name:'site',profile:'static-web',workspace:ws},p=f.plan(o),previous=process.env.SystemRoot;
  try{
-  assert.throws(()=>f.apply(o,p.digest,n=>{if(n==='membership-staged')process.env.SystemRoot=join(f.root,'nonexistent-system-root');}),e=>e.code==='APPLY_INCOMPLETE'&&/BRIDGE_UNAVAILABLE/.test(e.message));
+  assert.throws(()=>f.apply(o,p.digest,n=>{if(n==='membership-staged'){options.nativePreflight=false;process.env.SystemRoot=join(f.root,'nonexistent-system-root');}}),e=>e.code==='APPLY_INCOMPLETE'&&/BRIDGE_UNAVAILABLE/.test(e.message));
  }finally{if(previous===undefined)delete process.env.SystemRoot;else process.env.SystemRoot=previous;}
  assert.equal(read(ws,'workspace.json'),canonical(old));assert.equal(JSON.parse(read(ws,'.ud-lock','workspace.next.json')).members[0].projectId,'site');
  assert.equal(inspect(ws,true).data.recoveryPending,true);assert.ok(existsSync(join(ws,'.ud-lock','operation.json')));
-},{nativePreflight:true}));
+},options);});

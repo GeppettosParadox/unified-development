@@ -52,6 +52,9 @@ export function withWindowsFilesystemFixture<T>(callback:(fixture:WindowsFixture
   const rootIdentity=existingDirectory(root);
   const cwd=process.cwd();
   let active=true;
+  // Fix the experimental opt-in for this fixture lifetime; a caller mutating
+  // its options during a checkpoint cannot disable admission mid-operation.
+  const nativeEnabled=options.nativePreflight===true;
   function scoped(path:string):string{
     if(!active)fault('scope','FIXTURE_CLOSED');
     const p=absoluteLocal(path);
@@ -96,7 +99,7 @@ export function withWindowsFilesystemFixture<T>(callback:(fixture:WindowsFixture
   }
   const stats:NativeStats={calls:0,checks:0,elapsedMs:0};
   function nativeCheck(paths:readonly NativeTarget[]):void{
-    if(!options.nativePreflight)return;
+    if(!nativeEnabled)return;
     for(const item of paths){if(item.kind==='directory')directory(item.path);else file(item.path);}
     const observation=nativePreflight(root,paths);
     stats.calls++;stats.checks+=observation.checks;stats.elapsedMs+=observation.elapsedMs;
@@ -122,7 +125,7 @@ export function withWindowsFilesystemFixture<T>(callback:(fixture:WindowsFixture
     replaceManifest(source:string,destination:string){
       const src=target(source),dest=target(destination),prior=file(src);
       const priorDest=file(dest);
-      if(options.nativePreflight){
+      if(nativeEnabled){
         const stageBytes=readDescriptorBytes(src),authorityBytes=readDescriptorBytes(dest);
         nativeCheck([{path:src,kind:'file'},{path:dest,kind:'file'}]);
         if(!same(prior,file(src))||!same(priorDest,file(dest))||!stageBytes.equals(readDescriptorBytes(src))||!authorityBytes.equals(readDescriptorBytes(dest)))fault('manifest-identity','PATH_CHANGED');

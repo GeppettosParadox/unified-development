@@ -4,8 +4,10 @@ $ErrorActionPreference='Stop'
 function Refuse([string]$Code) { throw $Code }
 try {
     if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT) { Refuse 'PLATFORM_UNVERIFIED' }
-    $raw=[Console]::In.ReadToEnd()
-    if ($raw.Length -gt 65536) { Refuse 'REQUEST_INVALID' }
+    $buffer=New-Object char[] 65537
+    $length=[Console]::In.ReadBlock($buffer,0,$buffer.Length)
+    if ($length -gt 65536) { Refuse 'REQUEST_INVALID' }
+    $raw=[string]::new($buffer,0,$length)
     $req=$raw | ConvertFrom-Json
     if ($req.version -ne 1 -or $req.nonce -cnotmatch '^[0-9a-f]{32}$' -or $req.root -isnot [string] -or
         $req.entries.Count -lt 1 -or $req.entries.Count -gt 64) { Refuse 'REQUEST_INVALID' }
