@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { lstatSync, readdirSync } from 'node:fs';
 import { nativeWriter, WriterFault, type WriterFilesystem } from './writer-fs.ts';
-import { withWindowsFilesystemFixture } from './windows-writer-fixture.ts';
+import { withWindowsFilesystemFixture, type NativeStats, type WindowsFixtureOptions } from './windows-writer-fixture.ts';
 import { resolve, join, dirname, basename, parse, sep, relative as pathRelative, isAbsolute } from 'node:path';
 import { fail, Failure, id, canonical, hash, validateDescriptor, readDescriptor, readDescriptorBytes, exists, type Dict, type Result } from './core.ts';
 
@@ -120,8 +120,12 @@ export function makePlan(o:Options):Plan {
 }
 // The capability test is before the first mutation, not part of a read-only
 // plan. A later sync can still fail; the existing recovery boundaries apply.
-function preflight(writer:WriterFilesystem,paths:string[]):void{
-  try{for(const path of new Set(paths))writer.preflightDirectory(path);}
+function preflight(writer:WriterFilesystem,paths:string[],readOnly:string[]=[]):void{
+  try{
+    const writable=[...new Set(paths)];
+    if(writer.preflightDirectories)writer.preflightDirectories(writable,[...new Set(readOnly)]);
+    else for(const path of writable)writer.preflightDirectory(path);
+  }
   catch(e){fail('FILESYSTEM_UNVERIFIED',1,'Required directory sync unavailable; no files created.'+faultDetail(e));}
 }
 const faultDetail=(e:unknown):string=>e instanceof WriterFault?' '+e.message:'';
@@ -258,7 +262,7 @@ export function applyExport(source:string,destination:string,reviewed:string,wri
 function applyExportCore(source:string,destination:string,reviewed:string,writer:WriterFilesystem,checkpoint:(name:string)=>void):Result{
   const {plan,files}=snapshotExport(source,destination);
   checkReviewedPlan(plan,reviewed);
-  preflight(writer,[plan.parent.path]);
+  preflight(writer,[plan.parent.path],[plan.source.path]);
   try{writeTree({...plan,files},checkpoint,writer);}
   catch(e){if(e instanceof Failure)throw e;fail('APPLY_INCOMPLETE',3,'Export interrupted; inspect and preserve partial destination before retrying.'+faultDetail(e));}
   return {code:'EXPORTED',detail:'Reviewed source files copied; no install, native build or secret scan performed.',data:{target:plan.target,digest:reviewed,files:plan.files,excluded:plan.excluded}};
@@ -270,13 +274,13 @@ function applyExportCore(source:string,destination:string,reviewed:string,writer
 // The real orchestration runs with the bounded candidate adapter. Never use
 // this to write outside a disposable fixture or authorize public Windows writes.
 export function withWindowsWriterFixture<T>(callback:(fixture:{
-  root:string;writer:Readonly<WriterFilesystem>;
+  root:string;writer:Readonly<WriterFilesystem>;nativeStats:()=>NativeStats;
   plan:(o:Options)=>Plan;exportPlan:(source:string,destination:string)=>ExportPlan;
   apply:(o:Options,reviewed:string,checkpoint?:(name:string)=>void)=>Result;
   export:(source:string,destination:string,reviewed:string,checkpoint?:(name:string)=>void)=>Result;
-})=>T):T{
+})=>T,options:WindowsFixtureOptions={}):T{
   return withWindowsFilesystemFixture(f=>callback({
-    root:f.root,writer:f.writer,
+    root:f.root,writer:f.writer,nativeStats:f.nativeStats,
     plan(o){
       f.directory(process.cwd());if(o.workspace)f.directory(o.workspace);
       return makePlan(o);
@@ -293,5 +297,5 @@ export function withWindowsWriterFixture<T>(callback:(fixture:{
       f.directory(process.cwd());f.directory(source);f.target(destination);
       return applyExportCore(source,destination,reviewed,f.writer,checkpoint);
     }
-  }));
+  }),options);
 }

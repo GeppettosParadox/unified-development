@@ -32,6 +32,12 @@ Status: foundation draft capturing conversation agreements. Technical mechanisms
 
 Owner approved promoting the experimental format to the central public CLI plan format. Init/create/register v3 and export v2 replace numeric v2/v1 respectively; prior plans are never applicable under the new CLI. Explicit version diagnostics and rejection-only predecessor digest recognition support transition; older or changed approvals require regeneration and review. Keep public write gating independent of version admission, with Windows/macOS still blocked. No project/workspace descriptor schema, recovery journal version, JSON result envelope, generated project or dependency change. See [verification and trade-offs](implementation/M3-PLAN-VERSIONING-REPORT.md). This approval does not extend to Windows writer enablement or production release.
 
+| ADR-0022 | Agreed — experimental scope only | Prototype a Windows-only read-only native-preflight bridge using installed PowerShell and native handle metadata; keep public Windows writes disabled | M3.6 showed Node exact fixture IDs matched native IDs, but Node statfs and lstat did not establish the required native type/tag/case-policy facts |
+
+### ADR-0022 experimental boundary (2026-12-29)
+
+Owner approved the isolated prototype, not a mandatory runtime dependency or public writer. The bridge uses bounded JSON over stdin, fixed script/executable arguments, native attribute handles and exact decimal identity comparisons; no configuration, ACL, volume, mount, execution-policy or installed-package changes. Prototype only in self-minted Windows writer fixtures with explicit opt-in; Linux/public CLI and default candidate path remain independent of PowerShell. Native queries qualify the proposed narrow fixed NTFS/no-reparse/case-insensitive cooperative boundary at preflight and selected commit checks, not hostile-path sandboxing or durability certification. A runtime adoption/performance choice and Windows public writer enablement remain separate decisions. See [prototype report](implementation/M3-WINDOWS-NATIVE-PREFLIGHT-REPORT.md).
+
 ## Decision rules
 
 New architecture choices should document problem, context, alternatives, trade-offs, evidence, status and consequences. The narrow MVP may omit deferred features without rejecting the vision.
