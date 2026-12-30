@@ -59,11 +59,7 @@ export function withWindowsFilesystemFixture<T>(callback:(fixture:WindowsFixture
   function directory(path:string):string{
     const p=scoped(path),st=existingDirectory(p);
     if(st.dev!==rootIdentity.dev)fault('directory-lstat','VOLUME_UNVERIFIED');
-    // Existing reviewed plans encode dev/ino as JSON numbers. Refuse an
-    // identity that cannot be represented exactly instead of rounding it.
-    const numeric=attempt('directory-lstat',()=>lstatSync(p));
-    if(!Number.isSafeInteger(numeric.dev)||!Number.isSafeInteger(numeric.ino)
-      ||BigInt(numeric.dev)!==st.dev||BigInt(numeric.ino)!==st.ino)fault('directory-identity','IDENTITY_UNREPRESENTABLE');
+    // Fixture plans bind lossless decimal-string identities, never rounded numbers.
     return p;
   }
   function target(path:string):string{

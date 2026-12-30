@@ -5,18 +5,18 @@ import { withWindowsFilesystemFixture } from './windows-writer-fixture.ts';
 import { resolve, join, dirname, basename, parse, sep, relative as pathRelative, isAbsolute } from 'node:path';
 import { fail, Failure, id, canonical, hash, validateDescriptor, readDescriptor, readDescriptorBytes, exists, type Dict, type Result } from './core.ts';
 
-type Identity={path:string;dev:number;ino:number};
+type Identity={path:string;dev:number;ino:number}|{path:string;dev:string;ino:string};
 import { profileFiles, type FileEntry } from './profiles.ts';
 import { isProfile, PROFILES, type ProfileId } from './catalog.ts';
 type Member={projectId:string;path:string};
 type Options={command:string;name:string;profile?:string;workspace?:string;mode?:string};
 type Plan={
- version:2;operation:string;target:string;parent:Identity;workspace:Identity|null;
+ version:2|3;operation:string;target:string;parent:Identity;workspace:Identity|null;
  files:FileEntry[];directories:string[];memberUpdate:{before:string;content:string}|null;
  registeredDescriptorDigest:string|null;writes:number;applySupported:boolean;digest:string;
 };
 const digestBytes=(bytes:Buffer):string=>createHash('sha256').update(bytes).digest('hex');
-function directory(path:string):Identity {
+function directory(path:string,lossless=false):Identity {
   const p=resolve(path), root=parse(p).root;
   let cur=root;
   for(const part of p.slice(root.length).split(sep).filter(Boolean)){
@@ -26,10 +26,15 @@ function directory(path:string):Identity {
   }
   const st=lstatSync(p);
   if(!st.isDirectory()||st.isSymbolicLink())fail('PATH_UNSAFE',1,'Expected real directory.');
+  if(lossless){
+    const exact=lstatSync(p,{bigint:true});
+    if(!exact.isDirectory()||exact.isSymbolicLink()||exact.ino===0n)fail('PATH_UNSAFE',1,'Expected identifiable real directory.');
+    return {path:p,dev:exact.dev.toString(),ino:exact.ino.toString()};
+  }
   return {path:p,dev:st.dev,ino:st.ino};
 }
 function sameDirectory(expected:Identity):void {
-  const actual=directory(expected.path);
+  const actual=directory(expected.path,typeof expected.ino==='string');
   if(actual.dev!==expected.dev||actual.ino!==expected.ino)fail('PLAN_CHANGED',1,'Directory identity changed; review a new plan.');
 }
 function absent(parent:string,name:string):void {
@@ -50,8 +55,8 @@ function projectAt(root:string,expected?:string):Dict {
   for(const role of Object.values(d.roles as Dict))fileRole(root,role as string);
   return d;
 }
-function workspaceAt(path:string):{identity:Identity;descriptor:Dict;before:string;projects:Identity} {
-  const identity=directory(path);
+function workspaceAt(path:string,lossless=false):{identity:Identity;descriptor:Dict;before:string;projects:Identity} {
+  const identity=directory(path,lossless);
   if(exists(join(identity.path,'project.json')))fail('DESCRIPTOR_AMBIGUOUS',1,'Workspace root also contains a project descriptor.');
   const file=join(identity.path,'workspace.json');
   const before=digestBytes(readDescriptorBytes(file));
@@ -60,7 +65,7 @@ function workspaceAt(path:string):{identity:Identity;descriptor:Dict;before:stri
   // Scoped writer only supports the canonical projects directory. Existing alternative
   // mappings remain readable through metadata inspection.
   if(descriptor.projectsRoot!=='projects')fail('LAYOUT_UNSUPPORTED',1,'Managed writes require the canonical projects directory.');
-  const projects=directory(join(identity.path,'projects'));
+  const projects=directory(join(identity.path,'projects'),lossless);
   return {identity,descriptor,before,projects};
 }
 export function inspect(path:string,checkFiles=false):Result {
@@ -82,15 +87,16 @@ export function inspect(path:string,checkFiles=false):Result {
   const detail=checkFiles?'Declared role files and registered project identities checked; runtime and production readiness not verified.':'Descriptor metadata valid; native files, contracts and production readiness not verified.';
   return {code:checkFiles?'FILES_VALID':'METADATA_VALID',detail:detail+(recoveryPending?' Workspace lock present; recover manually before applying any plan.':''),data:{kind,descriptor,recoveryPending,checks:{metadata:'pass',native:checkFiles?'role-files-only':'not-checked',production:'unsupported'}}};
 }
-export function makePlan(o:Options):Plan {
+export function makePlan(o:Options):Plan {return makePlanCore(o,false);}
+function makePlanCore(o:Options,lossless:boolean):Plan {
   if(!['init','create','register'].includes(o.command)||((o.command==='register')&&!o.workspace)||(o.command==='init'&&o.workspace))fail('USAGE',2,'Unsupported plan operation or scope.');
   if(!id(o.name))fail('IDENTIFIER_INVALID',2,'Use a lowercase project/workspace identifier (letters, digits, hyphens).');
   if(o.command==='create'&&!isProfile(o.profile))fail('PROFILE_UNSUPPORTED',1,'Choose static-web or react-ts.');
   if(o.mode&&o.mode!=='prototype'&&o.mode!=='draft')fail('MODE_UNSUPPORTED',1,'Only prototype and draft metadata may be created.');
-  let parent=directory(process.cwd()),workspace:Identity|null=null,memberUpdate:Plan['memberUpdate']=null,registeredDescriptorDigest:string|null=null;
+  let parent=directory(process.cwd(),lossless),workspace:Identity|null=null,memberUpdate:Plan['memberUpdate']=null,registeredDescriptorDigest:string|null=null;
   const files:FileEntry[]=[],directories:string[]=[];
   if(o.workspace){
-    const w=workspaceAt(o.workspace);parent=w.projects;workspace=w.identity;
+    const w=workspaceAt(o.workspace,lossless);parent=w.projects;workspace=w.identity;
     const members=w.descriptor.members as Member[];
     if(members.some(m=>m.projectId===o.name||m.path.toLowerCase()==='projects/'+o.name))fail('MEMBER_EXISTS',1,'Project is already registered.');
     const next={...w.descriptor,members:[...members,{projectId:o.name,path:'projects/'+o.name}].sort((a,b)=>a.projectId<b.projectId?-1:a.projectId>b.projectId?1:0)};
@@ -114,7 +120,7 @@ export function makePlan(o:Options):Plan {
       files.push(...profile.files);directories.push(...profile.directories);
     }
   }
-  const payload={version:2 as const,operation:o.command,target,parent,workspace,files,directories,memberUpdate,registeredDescriptorDigest,writes:0,applySupported:process.platform==='linux'};
+  const payload={version:lossless?3 as const:2 as const,operation:o.command,target,parent,workspace,files,directories,memberUpdate,registeredDescriptorDigest,writes:0,applySupported:process.platform==='linux'};
   return {...payload,digest:hash(payload)};
 }
 // The capability test is before the first mutation, not part of a read-only
@@ -154,8 +160,8 @@ export function applyPlan(o:Options,reviewed:string,checkpoint:(name:string)=>vo
   if(process.platform!=='linux')fail('PLATFORM_UNVERIFIED',1,'Writes are enabled only on tested Linux; use a read-only plan elsewhere.');
   return applyPlanCore(o,reviewed,checkpoint,writer);
 }
-function applyPlanCore(o:Options,reviewed:string,checkpoint:(name:string)=>void,writer:WriterFilesystem):Result{
-  const reviewedPlan=makePlan(o);
+function applyPlanCore(o:Options,reviewed:string,checkpoint:(name:string)=>void,writer:WriterFilesystem,lossless=false):Result{
+  const reviewedPlan=makePlanCore(o,lossless);
   if(reviewedPlan.digest!==reviewed)fail('PLAN_CHANGED',1,'Digest does not match the current plan; review again.');
   preflight(writer,[reviewedPlan.parent.path,...(reviewedPlan.workspace?[reviewedPlan.workspace.path]:[])]);
   if(!reviewedPlan.workspace){
@@ -170,7 +176,7 @@ function applyPlanCore(o:Options,reviewed:string,checkpoint:(name:string)=>void,
       writer.syncDirectory(ws.path);
       writer.writeExclusive(join(lock,'operation.json'),canonical({version:1,operation:o.command,target:o.name,digest:reviewed,workspaceBefore:reviewedPlan.memberUpdate?.before}));
       writer.syncDirectory(lock);journalReady=true;
-      const p=makePlan(o);
+      const p=makePlanCore(o,lossless);
       if(p.digest!==reviewed)fail('PLAN_CHANGED',1,'Plan changed while obtaining lock.');
       mutationStarted=true;
       if(o.command==='create')writeTree(p,checkpoint,writer);
@@ -205,9 +211,9 @@ function applyPlanCore(o:Options,reviewed:string,checkpoint:(name:string)=>void,
 // Unknown non-excluded paths require a future explicit closure review.
 const EXCLUDED=new Set(['node_modules','dist','.git','.env','.ud-lock']);
 const excluded=(name:string)=>EXCLUDED.has(name.toLowerCase())||name.toLowerCase().startsWith('.env.');
-type ExportPlan={version:1;operation:'export';source:Identity;parent:Identity;target:string;files:{path:string;sha256:string;bytes:number}[];directories:string[];excluded:string[];writes:number;applySupported:boolean;digest:string};
-function snapshotExport(source:string,destination:string):{plan:ExportPlan;files:FileEntry[]} {
-  const root=directory(source),target=resolve(destination),parent=directory(dirname(target));
+type ExportPlan={version:1|2;operation:'export';source:Identity;parent:Identity;target:string;files:{path:string;sha256:string;bytes:number}[];directories:string[];excluded:string[];writes:number;applySupported:boolean;digest:string};
+function snapshotExport(source:string,destination:string,lossless=false):{plan:ExportPlan;files:FileEntry[]} {
+  const root=directory(source,lossless),target=resolve(destination),parent=directory(dirname(target),lossless);
   if(!id(basename(target)))fail('IDENTIFIER_INVALID',2,'Export destination must end in a lowercase project identifier.');
   // Native path.relative accounts for Windows case aliases and drive roots.
   const fromSource=pathRelative(root.path,target);
@@ -243,7 +249,7 @@ function snapshotExport(source:string,destination:string):{plan:ExportPlan;files
     files.push({path:entry.path,content});
     fingerprints.push({path:entry.path,sha256:digestBytes(bytes),bytes:bytes.length});
   }
-  const payload={version:1 as const,operation:'export' as const,source:root,parent,target,files:fingerprints,directories:generated.directories,excluded:skipped,writes:0,applySupported:process.platform==='linux'};
+  const payload={version:lossless?2 as const:1 as const,operation:'export' as const,source:root,parent,target,files:fingerprints,directories:generated.directories,excluded:skipped,writes:0,applySupported:process.platform==='linux'};
   return {plan:{...payload,digest:hash(payload)},files};
 }
 export function exportPlan(source:string,destination:string):ExportPlan{return snapshotExport(source,destination).plan;}
@@ -251,8 +257,8 @@ export function applyExport(source:string,destination:string,reviewed:string,wri
   if(process.platform!=='linux')fail('PLATFORM_UNVERIFIED',1,'Writes are enabled only on tested Linux; use a read-only plan elsewhere.');
   return applyExportCore(source,destination,reviewed,writer,()=>{});
 }
-function applyExportCore(source:string,destination:string,reviewed:string,writer:WriterFilesystem,checkpoint:(name:string)=>void):Result{
-  const {plan,files}=snapshotExport(source,destination);
+function applyExportCore(source:string,destination:string,reviewed:string,writer:WriterFilesystem,checkpoint:(name:string)=>void,lossless=false):Result{
+  const {plan,files}=snapshotExport(source,destination,lossless);
   if(plan.digest!==reviewed)fail('PLAN_CHANGED',1,'Export digest does not match the current source and target; review again.');
   preflight(writer,[plan.parent.path]);
   try{writeTree({...plan,files},checkpoint,writer);}
@@ -267,18 +273,27 @@ function applyExportCore(source:string,destination:string,reviewed:string,writer
 // this to write outside a disposable fixture or authorize public Windows writes.
 export function withWindowsWriterFixture<T>(callback:(fixture:{
   root:string;writer:Readonly<WriterFilesystem>;
+  plan:(o:Options)=>Plan;exportPlan:(source:string,destination:string)=>ExportPlan;
   apply:(o:Options,reviewed:string,checkpoint?:(name:string)=>void)=>Result;
   export:(source:string,destination:string,reviewed:string,checkpoint?:(name:string)=>void)=>Result;
 })=>T):T{
   return withWindowsFilesystemFixture(f=>callback({
     root:f.root,writer:f.writer,
+    plan(o){
+      f.directory(process.cwd());if(o.workspace)f.directory(o.workspace);
+      return makePlanCore(o,true);
+    },
+    exportPlan(source,destination){
+      f.directory(process.cwd());f.directory(source);f.target(destination);
+      return snapshotExport(source,destination,true).plan;
+    },
     apply(o,reviewed,checkpoint=()=>{}){
       f.directory(process.cwd());if(o.workspace)f.directory(o.workspace);
-      return applyPlanCore(o,reviewed,checkpoint,f.writer);
+      return applyPlanCore(o,reviewed,checkpoint,f.writer,true);
     },
     export(source,destination,reviewed,checkpoint=()=>{}){
       f.directory(process.cwd());f.directory(source);f.target(destination);
-      return applyExportCore(source,destination,reviewed,f.writer,checkpoint);
+      return applyExportCore(source,destination,reviewed,f.writer,checkpoint,true);
     }
   }));
 }

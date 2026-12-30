@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdirSync,writeFileSync,readFileSync,existsSync,readdirSync,linkSync,symlinkSync,unlinkSync,openSync,closeSync,realpathSync,rmSync,mkdtempSync} from 'node:fs';
+import {mkdirSync,writeFileSync,readFileSync,existsSync,readdirSync,linkSync,symlinkSync,unlinkSync,openSync,closeSync,realpathSync,rmSync,mkdtempSync,lstatSync,renameSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join,dirname,basename} from 'node:path';
 import {spawnSync} from 'node:child_process';
@@ -11,8 +11,8 @@ const windows={skip:process.platform!=='win32'};
 const read=(...args)=>readFileSync(join(...args),'utf8');
 const fails=code=>e=>e.code===code;
 const old={manifestVersion:1,workspaceId:'workspace',projectsRoot:'projects',members:[]};
-const init=(f)=>{const o={command:'init',name:'workspace'};f.apply(o,makePlan(o).digest);return join(f.root,'workspace');};
-const create=(f,ws,name='site',profile='static-web')=>{const o={command:'create',name,profile,workspace:ws};f.apply(o,makePlan(o).digest);return join(ws,'projects',name);};
+const init=(f)=>{const o={command:'init',name:'workspace'};f.apply(o,f.plan(o).digest);return join(f.root,'workspace');};
+const create=(f,ws,name='site',profile='static-web')=>{const o={command:'create',name,profile,workspace:ws};f.apply(o,f.plan(o).digest);return join(ws,'projects',name);};
 function prepared(ws){
   const site=join(ws,'projects','existing');mkdirSync(site);
   writeFileSync(join(site,'project.json'),canonical({manifestVersion:1,projectId:'existing',profileId:'static-web',profileRevision:0,roles:{entry:'index.html'},capabilities:['static-web'],mode:'prototype',contractPins:[]}));
@@ -23,7 +23,13 @@ const locked=(ws,stage)=>{assert.equal(inspect(ws,true).data.recoveryPending,tru
 test('candidate fixture entry refuses non-Windows; public writer remains independent',()=>{
   if(process.platform!=='win32')assert.throws(()=>withWindowsWriterFixture(()=>assert.fail('unexpected fixture')),fails('PLATFORM_UNVERIFIED'));
   else withWindowsWriterFixture(f=>{
-    const o={command:'init',name:'workspace'},p=makePlan(o);assert.equal(p.applySupported,false);
+    const o={command:'init',name:'workspace'},publicPlan=makePlan(o),p=f.plan(o);
+    assert.equal(publicPlan.version,2);assert.equal(typeof publicPlan.parent.ino,'number');
+    assert.equal(p.version,3);assert.equal(p.applySupported,false);
+    assert.equal(p.parent.ino,lstatSync(f.root,{bigint:true}).ino.toString());
+    assert.equal(p.parent.dev,lstatSync(f.root,{bigint:true}).dev.toString());
+    assert.notEqual(publicPlan.digest,p.digest);
+    assert.throws(()=>f.apply(o,publicPlan.digest),fails('PLAN_CHANGED'));
     assert.throws(()=>applyPlan(o,p.digest,()=>{},f.writer),fails('PLATFORM_UNVERIFIED'));
     const ws=init(f),site=create(f,ws),dst=join(f.root,'delivery');
     assert.throws(()=>applyExport(site,dst,exportPlan(site,dst).digest,f.writer),fails('PLATFORM_UNVERIFIED'));
@@ -33,10 +39,11 @@ test('candidate fixture entry refuses non-Windows; public writer remains indepen
 test('Windows candidate actual init, two profiles, registration and independent export',windows,()=>withWindowsWriterFixture(f=>{
   const ws=init(f),site=create(f,ws),typed=create(f,ws,'typed','react-ts');
   const existing=prepared(ws),prior=read(existing,'project.json');
-  const reg={command:'register',name:'existing',workspace:ws};f.apply(reg,makePlan(reg).digest);
+  const reg={command:'register',name:'existing',workspace:ws};f.apply(reg,f.plan(reg).digest);
   assert.equal(read(existing,'project.json'),prior);assert.equal(inspect(ws,true).code,'FILES_VALID');
   assert.deepEqual(JSON.parse(read(ws,'workspace.json')).members.map(m=>m.projectId),['existing','site','typed']);
-  const dest=join(f.root,'delivery'),p=exportPlan(typed,dest);assert.equal(p.applySupported,false);
+  const dest=join(f.root,'delivery'),p=f.exportPlan(typed,dest);assert.equal(p.applySupported,false);assert.equal(p.version,2);assert.equal(p.parent.ino,lstatSync(f.root,{bigint:true}).ino.toString());
+  assert.throws(()=>f.export(typed,dest,exportPlan(typed,dest).digest),fails('PLAN_CHANGED'));
   assert.equal(f.export(typed,dest,p.digest).code,'EXPORTED');assert.equal(inspect(dest,true).code,'FILES_VALID');
   for(const file of p.files)assert.deepEqual(readFileSync(join(typed,file.path)),readFileSync(join(dest,file.path)));
   assert.equal(existsSync(join(ws,'.ud-lock')),false);assert.ok(existsSync(join(site,'index.html')));
@@ -68,22 +75,34 @@ test('Windows candidate rejects junction ancestry without following and hardlink
   assert.equal(read(ws,'workspace.json'),canonical(old));
 }));
 test('Windows candidate stale workspace plan and stale export fail before mutation',windows,()=>withWindowsWriterFixture(f=>{
-  const ws=init(f),o={command:'create',name:'site',profile:'static-web',workspace:ws},p=makePlan(o);
+  const ws=init(f),o={command:'create',name:'site',profile:'static-web',workspace:ws},p=f.plan(o);
   writeFileSync(join(ws,'workspace.json'),canonical(old)+'\n');
   assert.throws(()=>f.apply(o,p.digest),fails('PLAN_CHANGED'));assert.equal(existsSync(join(ws,'.ud-lock')),false);
-  const site=create(f,ws),dest=join(f.root,'delivery'),ep=exportPlan(site,dest);
+  const site=create(f,ws),dest=join(f.root,'delivery'),ep=f.exportPlan(site,dest);
   writeFileSync(join(site,'index.html'),'changed');
   assert.throws(()=>f.export(site,dest,ep.digest),fails('PLAN_CHANGED'));assert.equal(existsSync(dest),false);
 }));
+test('Windows candidate exact identity survives numeric precision limits and detects replaced parent',windows,()=>withWindowsWriterFixture(f=>{
+  assert.equal(Number(9007199254740992n),Number(9007199254740993n));
+  assert.notEqual(9007199254740992n.toString(),9007199254740993n.toString());
+  const ws=init(f),parent=join(ws,'projects'),o={command:'create',name:'site',profile:'static-web',workspace:ws},p=f.plan(o);
+  const exact=lstatSync(parent,{bigint:true});
+  assert.equal(p.parent.ino,exact.ino.toString());
+  console.log('OBS exact-identity numericUnsafe='+(!Number.isSafeInteger(Number(exact.ino))));
+  renameSync(parent,join(ws,'previous-projects'));mkdirSync(parent);
+  assert.notEqual(f.plan(o).parent.ino,p.parent.ino);
+  assert.throws(()=>f.apply(o,p.digest),fails('PLAN_CHANGED'));
+  assert.equal(existsSync(join(ws,'.ud-lock')),false);assert.deepEqual(readdirSync(parent),[]);
+}));
 test('Windows candidate managed creation interrupted at stage retains journal and rejects retry',windows,()=>withWindowsWriterFixture(f=>{
-  const ws=init(f),o={command:'create',name:'site',profile:'static-web',workspace:ws},p=makePlan(o);
+  const ws=init(f),o={command:'create',name:'site',profile:'static-web',workspace:ws},p=f.plan(o);
   assert.throws(()=>f.apply(o,p.digest,n=>{if(n==='membership-staged')throw Error('fixture interruption');}),fails('APPLY_INCOMPLETE'));
   locked(ws,true);assert.equal(read(ws,'workspace.json'),canonical(old));
-  const other={...o,name:'other'};assert.throws(()=>f.apply(other,makePlan(other).digest),fails('WORKSPACE_LOCKED'));
+  const other={...o,name:'other'};assert.throws(()=>f.apply(other,f.plan(other).digest),fails('WORKSPACE_LOCKED'));
   assert.equal(existsSync(join(ws,'projects','other')),false);
 }));
 test('Windows candidate actual held-open replacement denial preserves prior authority and stage',windows,()=>withWindowsWriterFixture(f=>{
-  const ws=init(f),o={command:'create',name:'site',profile:'static-web',workspace:ws},p=makePlan(o);let fd;
+  const ws=init(f),o={command:'create',name:'site',profile:'static-web',workspace:ws},p=f.plan(o);let fd;
   try{
     assert.throws(()=>f.apply(o,p.digest,n=>{if(n==='membership-staged')fd=openSync(join(ws,'workspace.json'),'r');}),e=>e.code==='APPLY_INCOMPLETE'&&/manifest-replace, (EPERM|EACCES|EBUSY)/.test(e.message));
     locked(ws,true);assert.equal(read(ws,'workspace.json'),canonical(old));
@@ -93,18 +112,18 @@ test('Windows candidate actual held-open replacement denial preserves prior auth
 test('Windows candidate external edit after staging is preserved, no blind overwrite',windows,()=>withWindowsWriterFixture(f=>{
   const ws=init(f),o={command:'create',name:'site',profile:'static-web',workspace:ws};
   const external=canonical(old)+'\n';
-  assert.throws(()=>f.apply(o,makePlan(o).digest,n=>{if(n==='membership-staged')writeFileSync(join(ws,'workspace.json'),external);}),fails('PLAN_CHANGED'));
+  assert.throws(()=>f.apply(o,f.plan(o).digest,n=>{if(n==='membership-staged')writeFileSync(join(ws,'workspace.json'),external);}),fails('PLAN_CHANGED'));
   locked(ws,true);assert.equal(read(ws,'workspace.json'),external);
 }));
 test('Windows candidate registration committed then interrupted leaves correct membership and lock',windows,()=>withWindowsWriterFixture(f=>{
   const ws=init(f),site=prepared(ws),prior=read(site,'project.json'),o={command:'register',name:'existing',workspace:ws};
-  assert.throws(()=>f.apply(o,makePlan(o).digest,n=>{if(n==='membership-committed')throw Error('fixture interruption');}),fails('APPLY_INCOMPLETE'));
+  assert.throws(()=>f.apply(o,f.plan(o).digest,n=>{if(n==='membership-committed')throw Error('fixture interruption');}),fails('APPLY_INCOMPLETE'));
   locked(ws,false);assert.equal(JSON.parse(read(ws,'workspace.json')).members[0].projectId,'existing');assert.equal(read(site,'project.json'),prior);
 }));
 test('Windows candidate partial init and export are preserved and never overwritten',windows,()=>withWindowsWriterFixture(f=>{
-  const o={command:'init',name:'partial'};assert.throws(()=>f.apply(o,makePlan(o).digest,n=>{if(n==='directory-created')throw Error('fixture interruption');}),fails('APPLY_INCOMPLETE'));
+  const o={command:'init',name:'partial'};assert.throws(()=>f.apply(o,f.plan(o).digest,n=>{if(n==='directory-created')throw Error('fixture interruption');}),fails('APPLY_INCOMPLETE'));
   assert.deepEqual(readdirSync(join(f.root,'partial')),[]);assert.throws(()=>makePlan(o),fails('TARGET_EXISTS'));
-  const ws=init(f),site=create(f,ws),dest=join(f.root,'delivery'),p=exportPlan(site,dest),before=read(site,'index.html');
+  const ws=init(f),site=create(f,ws),dest=join(f.root,'delivery'),p=f.exportPlan(site,dest),before=read(site,'index.html');
   assert.throws(()=>f.export(site,dest,p.digest,n=>{if(n==='file:index.html')throw Error('fixture interruption');}),fails('APPLY_INCOMPLETE'));
   assert.equal(read(site,'index.html'),before);assert.equal(read(dest,'index.html'),before);assert.throws(()=>exportPlan(site,dest),fails('TARGET_EXISTS'));
 }));
@@ -113,7 +132,7 @@ test('Windows candidate partial init and export are preserved and never overwrit
 for(const phase of ['membership-staged','membership-committed']){
   test('Windows actual writer abrupt process exit at '+phase,windows,()=>{
     const moduleURL=new URL('../src/workspace.ts',import.meta.url).href;
-    const code=`import { withWindowsWriterFixture,makePlan } from ${JSON.stringify(moduleURL)};import {writeSync} from 'node:fs';import {join} from 'node:path';withWindowsWriterFixture(f=>{writeSync(1,f.root+'\\n');const init={command:'init',name:'workspace'};f.apply(init,makePlan(init).digest);const o={command:'create',name:'site',profile:'static-web',workspace:join(f.root,'workspace')};f.apply(o,makePlan(o).digest,n=>{if(n===${JSON.stringify(phase)})process.exit(93)});});`;
+    const code=`import { withWindowsWriterFixture,makePlan } from ${JSON.stringify(moduleURL)};import {writeSync} from 'node:fs';import {join} from 'node:path';withWindowsWriterFixture(f=>{writeSync(1,f.root+'\\n');const init={command:'init',name:'workspace'};f.apply(init,f.plan(init).digest);const o={command:'create',name:'site',profile:'static-web',workspace:join(f.root,'workspace')};f.apply(o,f.plan(o).digest,n=>{if(n===${JSON.stringify(phase)})process.exit(93)});});`;
     const child=spawnSync(process.execPath,['--input-type=module','--eval',code],{encoding:'utf8',timeout:30000});
     assert.ifError(child.error);
     const root=child.stdout.trim();
