@@ -12,7 +12,7 @@ Use H0–H5 as temporary handover checkpoint identifiers, not new ADRs or a rewr
 
 | Gate | Scope | Acceptance evidence | Status |
 | --- | --- | --- | --- |
-| H0 | Reconcile merged CLI and original roadmap | Verify main/PR #37; preserve previous reports and master roadmap; link this plan in PROJECT-STATE | Reconciled; documentation PR pending review |
+| H0 | Reconcile merged CLI and original roadmap | Verify main/PR #37; preserve previous reports and master roadmap; link this plan in PROJECT-STATE | Reconciled; documentation PR #38 merged |
 | H1 | Independently retained approval/baseline workflow | Disposable local prototype binds authorized operation, plan version/digest, exact target/workspace, registry/project SHA, scope and reviewer decision; independently held anchor; reject missing, tampered, stale, replayed, wrong scope or retired approval; fail closed if authority unavailable. Separate requesting agent from approving authority. | Passed bounded fixture; pending PR review |
 | H2 | Reviewed registry publication in a bounded local Linux scope | Reuse proven writer/fixture; verify trusted prior index, append-only versions, exact schema/hash, full closure and explicit reviewed plan. Demonstrate stale/duplicate, incompatible admission, unindexed content, concurrent or interrupted publication refusal; retain old/new/ambiguous classification and journal. No automatic upgrade or compatibility assertion. No publication of genuine approved data without authorization. | Passed bounded fixture; pending PR review |
 | H3 | Controlled, provider-independent execution interface | Local subprocess runner or documented minimal existing interface, pinned command/version, explicit local roots and argument vectors, bounded time/output, no shell interpolation, deny unknown commands/scope, nonzero/malformed output, unsupported platform, missing approval and automatic retries on uncertain state. Start read-only; supervised apply only in disposable Linux roots. Demonstrate denial and isolation; distinguish runner policy from OS sandbox. | Passed bounded fixture; pending PR review |
@@ -40,4 +40,4 @@ After H5 and separate Xyla benchmark and supervised contribution evaluation, ret
 
 ## Checkpoint receipt
 
-[Handover report and reproducible acceptance evidence](M4-HANDOVER-REPORT.md) records H1–H4 synthetic fixture passes, H5 documentation, and remaining real deployment/benchmark prerequisites. PR #38 pending normal review. No master roadmap edits or new real execution authority.
+[Handover report and reproducible acceptance evidence](M4-HANDOVER-REPORT.md) records H1–H4 synthetic fixture passes, H5 documentation, and remaining real deployment/benchmark prerequisites. H0 documentation PR #38 merged; implementation PR #39 pending normal review. No master roadmap edits or new real execution authority.
