@@ -27,3 +27,5 @@ Hypothesis; existing solutions; requirements; implementation; test coverage; mea
 ## Supplementary observations
 
 [Developer-owned human-centric engineering](supplementary/HUMAN-CENTRIC-ENGINEERING.md) and [verification/interface foundations](supplementary/VERIFICATION-AND-INTERFACE-FOUNDATIONS.md) are later discussion syntheses, not a ninth research round or adopted standards. Distinguish user intent, executable evidence, human review, and subjective style/real usability. Test manual and AI-assisted workflows only when relevant; do not claim unmeasured token savings or treat a generated test as an independent oracle.
+
+[Agentic verification and feedback](supplementary/AGENTIC-VERIFICATION-AND-FEEDBACK.md) compares deterministic engineering environments and evaluation-driven coordination. Candidate architecture fitness checks and bounded comparative agent trials are deferred research, not an adopted standard or a new roadmap milestone.
