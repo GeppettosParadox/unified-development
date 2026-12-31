@@ -8,7 +8,7 @@ import {mintAuthority,reviewFixture,claimFixture,reviewedBinding} from './approv
 const linux=(name,fn)=>test(name,{skip:process.platform!=='linux'},fn);
 const now=1700000000000,registry='a'.repeat(64);
 const code=x=>e=>e?.code===x;
-const planObject=(scope,extra={})=>{const payload={version:4,operation:'create',target:join(scope.path,'workspace','projects','site'),workspace:{path:join(scope.path,'workspace')},governance:{registryDigest:registry},...extra};return {...payload,digest:hash(payload)};};
+const planObject=(scope,extra={})=>{const payload={version:4,operation:'create',target:join(scope.path,'workspace','projects','site'),workspace:{path:join(scope.path,'workspace')},governance:{registryDigest:registry},files:[{path:'project.json',content:'{}\n'}],...extra};return {...payload,digest:hash(payload)};};
 function fixture(fn){
  const root=mkdtempSync(join(realpathSync(tmpdir()),'ud-approval-task-')),scope=directory(root),authority=mintAuthority();
  try{return fn({root,scope,authority,plan:planObject(scope)});}finally{rmSync(root,{recursive:true,force:true});rmSync(authority.path,{recursive:true,force:true});}
@@ -17,7 +17,7 @@ const actors={requester:'fixture-agent',reviewer:'fixture-reviewer',ttlMs:1000};
 const issue=f=>reviewFixture(f.authority,f.scope,f.plan,actors,now);
 const claim=(f,receipt,plan=f.plan,requester=actors.requester,at=now)=>claimFixture(f.authority,f.scope,plan,requester,receipt,at);
 test('approval writes remain Linux-only', {skip:process.platform==='linux'},()=>assert.throws(()=>mintAuthority(),code('PLATFORM_UNVERIFIED')));
-linux('separately retained exact receipt, persisted exclusive claim and restart replay refusal',()=>fixture(f=>{
+linux('separately retained exact receipt, persisted exclusive claim and reopened authority replay refusal',()=>fixture(f=>{
  const receipt=issue(f);const b=reviewedBinding(f.plan,f.scope);
  const stored=JSON.parse(readFileSync(join(f.authority.path,receipt.id+'.approval.json'),'utf8'));assert.deepEqual(stored.binding,b);
  assert.notEqual(f.scope.path,f.authority.path);
@@ -37,6 +37,7 @@ linux('tamper, stale plan, wrong requester, retired plan, wrong scope and expire
  for(const [p,c] of [
   [planObject(f.scope,{target:join(f.root,'different')}),'APPROVAL_MISMATCH'],
   [planObject(f.scope,{governance:{registryDigest:'b'.repeat(64)}}),'APPROVAL_MISMATCH'],
+  [planObject(f.scope,{files:[{path:'project.json',content:'{"changed":true}'}]}),'APPROVAL_MISMATCH'],
   [planObject(f.scope,{version:3}),'APPROVAL_PLAN_VERSION'],
   [planObject(f.scope,{target:join(f.root,'..','other')}),'APPROVAL_SCOPE'],
   [{...f.plan,target:join(f.root,'changed')},'APPROVAL_PLAN_CHANGED']

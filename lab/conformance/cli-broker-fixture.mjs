@@ -1,6 +1,7 @@
 // H3 supervised laboratory caller: not a service, general shell or public CLI flag.
 // Request fields are constrained; independent controller supplies anchors and approval.
 // OS identity/isolation and trusted pinned checkout remain external prerequisites.
+import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {join,dirname} from 'node:path';
@@ -105,11 +106,16 @@ export function planFixture(scope,request,anchors){
 export function executeFixture(scope,request,anchors,authority,requester,approval,reviewed){
   const c=command(scope,request,anchors),p=freshPlan(scope,c);
   if(!sha(reviewed)||p.digest!==reviewed)refuse('BROKER_PLAN_CHANGED');
+  const binding=reviewedBinding(p,scope);
   claimFixture(authority,scope,p,requester,approval);
   const data=invoke(scope,[...c.args,'--apply','--plan-version',String(p.version),'--digest',p.digest],p.operation==='export'?'EXPORTED':'APPLIED');
   if(data.target!==p.target||data.digest!==p.digest)refuse('BROKER_RESULT');
   if(p.operation==='create'||p.operation==='register'){
-    if(!sha(data.projectSha256)||data.registrySha256!==anchors.registrySha256)refuse('BROKER_RESULT');
+    if(data.projectSha256!==binding.projectSha256||data.registrySha256!==binding.registrySha256)refuse('BROKER_RESULT');
   }
+  const root=directory(p.target);
+  if(root.dev!==scope.dev||createHash('sha256').update(readDescriptorBytes(join(root.path,'project.json'))).digest('hex')!==binding.projectSha256)
+    refuse('BROKER_RESULT');
+  if(p.operation==='export'&&(JSON.stringify(data.files)!==JSON.stringify(p.files)||JSON.stringify(data.excluded)!==JSON.stringify(p.excluded)))refuse('BROKER_RESULT');
   return data;
 }

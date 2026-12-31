@@ -32,10 +32,16 @@ export function reviewedBinding(plan,scope){
   if(!within(scope.path,plan.target))refuse('APPROVAL_SCOPE');
   const workspace=plan.workspace===null||plan.workspace===undefined?null:plan.workspace.path;
   if(workspace!==null&&!within(scope.path,workspace,true))refuse('APPROVAL_SCOPE');
-  const registrySha256=plan.governance?.registryDigest??null,projectSha256=plan.governance?.projectDigest??null;
+  const registrySha256=plan.governance?.registryDigest??null;
+  let projectSha256=plan.governance?.projectDigest??null;
+  if(plan.operation==='create'){
+    const entries=Array.isArray(plan.files)?plan.files.filter(f=>f?.path==='project.json'):[];
+    if(entries.length!==1||typeof entries[0].content!=='string'||Buffer.byteLength(entries[0].content)>65536)refuse('APPROVAL_ANCHOR');
+    projectSha256=sha(Buffer.from(entries[0].content,'utf8'));
+  }else if(plan.operation==='register')projectSha256=plan.registeredDescriptorDigest??null;
   if((registrySha256!==null&&!digest(registrySha256))||(projectSha256!==null&&!digest(projectSha256)))refuse('APPROVAL_ANCHOR');
   if(['create','register','registry-publish'].includes(plan.operation)&&(!registrySha256||workspace===null))refuse('APPROVAL_ANCHOR');
-  if(plan.operation==='export'&&!projectSha256)refuse('APPROVAL_ANCHOR');
+  if(['create','register','export'].includes(plan.operation)&&!projectSha256)refuse('APPROVAL_ANCHOR');
   return {operation:plan.operation,version:plan.version,planDigest,target:plan.target,workspace,registrySha256,projectSha256,
     scope:{path:scope.path,dev:scope.dev,ino:scope.ino}};
 }
