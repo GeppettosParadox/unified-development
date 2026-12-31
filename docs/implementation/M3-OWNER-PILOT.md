@@ -74,9 +74,9 @@ Review the printed files and digest. Substitute the exact digest for DIGEST (new
 ```sh
 node "$CLI" init demo --apply --plan-version 3 --digest DIGEST
 node "$CLI" create landing --profile static-web --workspace demo --plan
-node "$CLI" create landing --profile static-web --workspace demo --apply --plan-version 3 --digest DIGEST
+node "$CLI" create landing --profile static-web --workspace demo --apply --plan-version 4 --digest DIGEST
 node "$CLI" create ui --profile react-ts --workspace demo --mode draft --plan
-node "$CLI" create ui --profile react-ts --workspace demo --mode draft --apply --plan-version 3 --digest DIGEST
+node "$CLI" create ui --profile react-ts --workspace demo --mode draft --apply --plan-version 4 --digest DIGEST
 node "$CLI" status demo --check-files
 node "$CLI" validate demo/projects/ui --check-files
 ```
@@ -96,7 +96,7 @@ Open the URL printed by Vite in a browser (local only); the initial heading is N
 ```sh
 cd "$TRIAL"
 node "$CLI" export demo/projects/ui --to delivered-ui --plan
-node "$CLI" export demo/projects/ui --to delivered-ui --apply --plan-version 2 --digest DIGEST
+node "$CLI" export demo/projects/ui --to delivered-ui --apply --plan-version 3 --digest DIGEST
 cd delivered-ui
 npm ci --ignore-scripts --no-audit --no-fund
 npm run build
