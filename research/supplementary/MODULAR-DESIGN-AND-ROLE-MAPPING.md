@@ -58,3 +58,7 @@ AI receives the brief, role map and relevant files, not an entire repository by 
 In an independent review-workflow prototype, preserve baseline behavior, separate feature UI and transport, service and persistence concerns when warranted; keep bounded contract and provider modules intact. Run existing regression checks, typecheck/native builds, UI interaction and accessibility checks where available, ensure API/schema/DB behavior is unchanged, verify no import cycles or forbidden dependency and record known limitations. A human should be able to locate a review rule, change it, explain its owner and rerun relevant tests. This is a candidate learning case, not evidence the refactor has been run or a new obligation for M3.
 
 No code, dependencies, accepted ADRs, descriptor format, CLI writer or schema behavior changes are authorized by this document. Review before promoting any structural convention to enforced policy.
+
+## Related supplementary exploration
+
+[Optional design workbench companion](DESIGN-WORKBENCH-COMPANION.md) applies these conventions to a separately managed design workflow without expanding the core roadmap.
