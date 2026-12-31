@@ -1,6 +1,6 @@
 # Project A — CLI local alpha (private, 0.0.3-alpha)
 
-M2 adds the pinned React/TypeScript profile and independent source export to M1. Node 24; the CLI has no runtime dependencies and performs no implicit install or network operation. Native project builds require their own explicitly installed dependencies. Writes are enabled only on Linux in trusted local directories; Windows/macOS public writes are **not** enabled; native Windows disposable candidate verification is not public support. Native TypeScript stripping remains the CLI execution path; actual tsc checks are now available via npm ci and npm run typecheck. Not v0.1, not an npm release, not approved for production.
+M2 adds the pinned React/TypeScript profile and independent source export to M1. Node 24; the optional bounded JSON Schema adapter uses the exact locked Ajv dependency. CLI commands perform no implicit install or network operation. Native project builds require their own explicitly installed dependencies. Writes are enabled only on Linux in trusted local directories; Windows/macOS public writes are **not** enabled; native Windows disposable candidate verification is not public support. Native TypeScript stripping remains the CLI execution path; actual tsc checks are now available via npm ci and npm run typecheck. Not v0.1, not an npm release, not approved for production.
 
 ## Try it
 
@@ -14,7 +14,7 @@ node "$CLI" --help
 node "$CLI" init demo --plan
 node "$CLI" init demo --apply --plan-version 3 --digest DIGEST
 node "$CLI" create site --profile static-web --workspace demo --plan
-node "$CLI" create site --profile static-web --workspace demo --apply --plan-version 3 --digest DIGEST
+node "$CLI" create site --profile static-web --workspace demo --apply --plan-version 4 --digest DIGEST
 node "$CLI" status demo --check-files
 node "$CLI" validate demo/projects/site --check-files
 ```
@@ -30,9 +30,9 @@ demo/
       index.html
 ```
 
-Add further projects with distinct IDs; choose `--mode draft` for draft metadata, or omit it for prototype. These are metadata labels only; no schema enforcement/promotion is implemented. Standalone generation uses the same create command without --workspace. Existing complete projects directly under demo/projects/ may be registered explicitly with `register ID --workspace demo --plan` and a separately reviewed `--apply --plan-version 3 --digest DIGEST`. The existing directory name must exactly match the lowercase ID; case-only aliases are rejected. No files are moved or imported. Noncanonical projectsRoot mappings are readable but not writable in this alpha.
+Add further projects with distinct IDs; choose `--mode draft` for draft metadata, or omit it for prototype. These are metadata labels only; no schema enforcement/promotion is implemented. Standalone generation uses the same create command without --workspace. Existing complete projects directly under demo/projects/ may be registered explicitly with `register ID --workspace demo --plan` and a separately reviewed `--apply --plan-version 4 --digest DIGEST`. The existing directory name must exactly match the lowercase ID; case-only aliases are rejected. No files are moved or imported. Noncanonical projectsRoot mappings are readable but not writable in this alpha.
 
-Run CLI functional tests from this directory with `npm test` (Node 24); no npm install is needed for those tests. For actual compiler checking, run `npm ci --ignore-scripts --no-audit --no-fund` then `npm run typecheck`.
+Run CLI functional tests from this directory with `npm test` (Node 24); the schema/governance tests require the locked local adapter. First run `npm ci --ignore-scripts --no-audit --no-fund` then `npm run typecheck`.
 
 
 ## React + TypeScript
@@ -41,7 +41,7 @@ From the same disposable parent directory:
 
 ```sh
 node "$CLI" create ui --profile react-ts --workspace demo --mode draft --plan
-node "$CLI" create ui --profile react-ts --workspace demo --mode draft --apply --plan-version 3 --digest DIGEST
+node "$CLI" create ui --profile react-ts --workspace demo --mode draft --apply --plan-version 4 --digest DIGEST
 node "$CLI" validate demo/projects/ui --check-files
 cd demo/projects/ui
 npm ci --ignore-scripts --no-audit --no-fund
@@ -58,7 +58,7 @@ From outside the source project (existing destination parent, fresh destination 
 
 ```sh
 node "$CLI" export demo/projects/ui --to delivered-ui --plan
-node "$CLI" export demo/projects/ui --to delivered-ui --apply --plan-version 2 --digest DIGEST
+node "$CLI" export demo/projects/ui --to delivered-ui --apply --plan-version 3 --digest DIGEST
 cd delivered-ui
 npm ci --ignore-scripts --no-audit --no-fund
 npm run build
@@ -85,25 +85,38 @@ This opt-in test uses a fresh disposable candidate fixture, initial pinned npm r
 
 ### Version transition
 
-The operation-scoped version registry has one current version for each operation. Earlier versions are retired for apply; there is no legacy writer or automatic conversion of reviewed digests. When applying, pass the version printed in the reviewed plan with `--plan-version N`. A retired declared version produces `PLAN_REGENERATION_REQUIRED` (exit 1); an unknown newer version produces `PLAN_VERSION_UNSUPPORTED` (exit 1). Regenerate with the same operation and `--plan`, inspect the new payload, and use its new version and digest. The optional flag preserves existing scripts using **current** digests. Immediate predecessor numeric digests matching current state are recognized for rejection only on enabled writers; changed, older or unrecognized digests cannot be classified without their declared version and return `PLAN_CHANGED` with regeneration guidance. On Windows/macOS a current or unversioned apply still hits the platform guard first. Never relabel a retired digest or reuse a stale approval. See the [plan versioning report](../../../docs/implementation/M3-PLAN-VERSIONING-REPORT.md).
+The operation-scoped version registry has one current version for each operation. Earlier versions are retired for apply; there is no legacy writer or automatic conversion of reviewed digests. When applying, pass the version printed in the reviewed plan with `--plan-version N`. A retired declared version produces `PLAN_REGENERATION_REQUIRED` (exit 1); an unknown newer version produces `PLAN_VERSION_UNSUPPORTED` (exit 1). Regenerate with the same operation and `--plan`, inspect the new payload, and use its new version and digest. The optional flag preserves existing scripts using **current** digests. Immediate predecessor digests matching current state (numeric for init, decimal-string for create/register/export) are recognized for rejection only on enabled writers; changed, older or unrecognized digests cannot be classified without their declared version and return `PLAN_CHANGED` with regeneration guidance. On Windows/macOS a current or unversioned apply still hits the platform guard first. Never relabel a retired digest or reuse a stale approval. See the [plan versioning report](../../../docs/implementation/M3-PLAN-VERSIONING-REPORT.md).
 
 
-The plan contains the target and existing directory identity, full generated text, proposed membership update and the exact-byte hash of the prior manifest when applicable. Digest is bound to the local path and current state, not a signature or authorization. Review anew after moving the workspace, changing membership, or editing a registered project descriptor. Plan/inspection are read-only. The planned writes field is zero (writes performed by the preview); directories/files/memberUpdate describe intended writes. JSON result envelope is version 1; plan payload versions are **init/create/register 3, export 2**. Device and inode values are exact decimal strings, not JavaScript numbers. Existing workspace/project descriptors and recovery journals remain version 1. Do not publish private path-bearing plans. Exit 0 success, 1 validation/policy, 2 usage/config, 3 filesystem/recovery uncertainty. On Linux only, apply checks strict directory synchronization on the existing parent/workspace before creating a target or lock. A failed check returns `FILESYSTEM_UNVERIFIED` (exit 1) without creating files; later I/O failure can still require manual recovery. `applySupported` is a platform gate, not a durability guarantee. See the [adapter report](../../../docs/implementation/M3-FILESYSTEM-ADAPTER-REPORT.md).
+The plan contains the target and existing directory identity, full generated text, proposed membership update and the exact-byte hash of the prior manifest when applicable. Digest is bound to the local path and current state, not a signature or authorization. Review anew after moving the workspace, changing membership, or editing a registered project descriptor. Plan/inspection are read-only. The planned writes field is zero (writes performed by the preview); directories/files/memberUpdate describe intended writes. JSON result envelope is version 1; plan payload versions are **init/export 3, create/register 4**. Device and inode values are exact decimal strings, not JavaScript numbers. Existing workspace/project descriptors and recovery journals remain version 1. Do not publish private path-bearing plans. Exit 0 success, 1 validation/policy, 2 usage/config, 3 filesystem/recovery uncertainty. On Linux only, apply checks strict directory synchronization on the existing parent/workspace before creating a target or lock. A failed check returns `FILESYSTEM_UNVERIFIED` (exit 1) without creating files; later I/O failure can still require manual recovery. `applySupported` is a platform gate, not a durability guarantee. See the [adapter report](../../../docs/implementation/M3-FILESYSTEM-ADAPTER-REPORT.md).
 
-New project roots never overwrite existing names, including case aliases. Managed writes use a workspace lock, exclusive creation, fsync and a staged manifest rename after checking both prior authority and staged bytes. Membership is the declared authority, not directory enumeration. Atomic manifest replacement is not a transaction spanning every file. No hostile filesystem sandbox, defense against noncooperating concurrent path renames or manifest edits, or power-loss certification. Use owner-controlled local Linux directories only, not shared/network/cloud-synced directories. No automatic deletions. No contract publication, pin-aware mutation/export, schema admission or instance validation, database migrations, production mode or full-stack generation yet.
+New project roots never overwrite existing names, including case aliases. Managed writes use a workspace lock, exclusive creation, fsync and a staged manifest rename after checking both prior authority and staged bytes. Membership is the declared authority, not directory enumeration. Atomic manifest replacement is not a transaction spanning every file. No hostile filesystem sandbox, defense against noncooperating concurrent path renames or manifest edits, or power-loss certification. Use owner-controlled local Linux directories only, not shared/network/cloud-synced directories. No automatic deletions. Reviewed pin-aware operations are explicit opt-ins below; no public registry publisher, database migrations, production mode or full-stack generation yet.
 
 Inspect/validate/status read the explicitly selected root; --check-files additionally checks all mapped role files and registered project identities/roles, not app behavior, schema or runtime compliance. A valid result may coexist with recoveryPending=true; the status detail warns to recover manually before applying any plan.
 
-## Read-only contract pins (M4.3 alpha)
+## Bounded schema governance (M4 development alpha)
 
-The optional `contract-check` command checks exact bytes against explicit project pins; it does not install a validator or publish/materialize/upgrade contracts. A project using the established manifest version 1 reserved `contractPins` field may declare one entry per ID, each exactly `{"contractId":"customer","version":"1.0.0","sha256":"<64 lowercase hex digits>"}`. The project-local file is `contracts/customer/1.0.0/schema.json`. Record the exact hash of reviewed source bytes, not parsed/reformatted JSON. Use disposable manually prepared fixtures only until the reviewed materialization workflow is implemented.
+ADR-0016 approves the bounded Draft 2020-12 development profile. Install the CLI's locked dependencies with `npm ci --ignore-scripts --no-audit --no-fund`. No downloads are performed by CLI invocations. Project runtimes remain independent.
 
 ```sh
-node "$CLI" contract-check demo/projects/site --json
-node "$CLI" contract-check demo/projects/site --workspace demo --json
+node "$CLI" capabilities --json
+node "$CLI" schema-admit customer.schema.json --json
+node "$CLI" schema-validate customer.schema.json --data customer.json --json
+node "$CLI" registry-check demo --registry-digest INDEX_SHA --json
+node "$CLI" create site --profile react-ts --workspace demo --pins pins.json --registry-digest INDEX_SHA --plan --json
+node "$CLI" create site --profile react-ts --workspace demo --pins pins.json --registry-digest INDEX_SHA --apply --plan-version 4 --digest REVIEWED_PLAN_SHA --json
+node "$CLI" contract-check demo/projects/site --workspace demo --registry-digest INDEX_SHA --project-digest PROJECT_SHA --json
+node "$CLI" contract-validate demo/projects/site --contract customer --data customer.json --workspace demo --registry-digest INDEX_SHA --project-digest PROJECT_SHA --json
+node "$CLI" export demo/projects/site --to delivery --project-digest PROJECT_SHA --plan --json
+node "$CLI" export demo/projects/site --to delivery --project-digest PROJECT_SHA --apply --plan-version 3 --digest REVIEWED_EXPORT_SHA --json
+node "$CLI" contract-validate delivery --contract customer --data customer.json --project-digest PROJECT_SHA --json
 ```
 
-Without `--workspace`, verify local pins only (no discovery or external authority). With it, require exact declared workspace membership; the macro authority is `demo/contract-registry/registry.json` plus `contract-registry/contracts/<id>/<version>/schema.json`. Compare selected index entries and exact source bytes with local pins. Lock present, malformed pins/index, missing or drifted bytes, ambiguous paths and links refuse. Return `CONTRACT_PINS_VALID` with scope and check labels, not schema/instance validation or full registry verification; empty pins are a no-op check. No implicit latest, compatibility inference or secret/source output. Standalone trust relies on independently retained approved pins; rewriting both local descriptor and source is not detectable without a separate trusted anchor. Existing inspect/validate/status, register and export continue to refuse nonempty contract pins; this deliberately avoids enabling write operations that could omit contract closure. Public Windows writes remain blocked. See [M4.3 report](../../../docs/implementation/M4-CONTRACT-PIN-RESOLUTION-REPORT.md).
+Use an already reviewed registry at `demo/contract-registry/registry.json` and `contract-registry/contracts/<id>/<version>/schema.json` (canonical index, exact schema bytes). Example pins file: `[{"contractId":"customer","version":"1.0.0","sha256":"<64 lowercase hex digits>"}]`. Materialization copies exact bytes into `contracts/<id>/<version>/schema.json`; no latest resolution, rewrite, overwrite, or implicit publish. See the [registry publication evidence](../../../docs/implementation/M4-REGISTRY-PUBLICATION-FIXTURE-REPORT.md) for the separate lab-only publishing mechanism. A governed existing project can be registered with `register ID --workspace demo --registry-digest INDEX_SHA --plan` and a reviewed version-4 apply.
+
+INDEX_SHA must come from independently retained reviewed index bytes, PROJECT_SHA from independently retained reviewed project descriptor bytes (governed apply reports it). The registry hash does not authenticate the publisher or approve a specific project's pin selection; a project digest is mandatory for instance validation. Store approvals outside the mutable workspace. Registry verification checks the full index, closed layout, exact bytes and schema admission. Governed export verifies the descriptor anchor and complete local contract closure. A new version requires separate review; no compatibility inference, auto-upgrade or automatic trust refresh. Registry publication and persistent approval storage are not public CLI functions. Existing `contract-check PROJECT [--workspace PATH]` without anchors remains a weaker read-only byte check; ordinary inspect/validate/status still refuse pinned descriptors; use explicit contract commands for governed operations. Public writes remain Linux-only.
+
+See the [integration readiness report](../../../docs/implementation/M4-CLI-SCHEMA-INTEGRATION-READINESS.md) for invocation contracts, independent checks, limitations and acceptance evidence.
 
 ## Interrupted operations
 

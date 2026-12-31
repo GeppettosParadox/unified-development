@@ -45,10 +45,10 @@ test('Windows candidate actual init, two profiles, registration and independent 
   const reg={command:'register',name:'existing',workspace:ws};f.apply(reg,f.plan(reg).digest);
   assert.equal(read(existing,'project.json'),prior);assert.equal(inspect(ws,true).code,'FILES_VALID');
   assert.deepEqual(JSON.parse(read(ws,'workspace.json')).members.map(m=>m.projectId),['existing','site','typed']);
-  const dest=join(f.root,'delivery'),p=f.exportPlan(typed,dest);assert.equal(p.applySupported,false);assert.equal(p.version,2);assert.equal(p.parent.ino,lstatSync(f.root,{bigint:true}).ino.toString());
+  const dest=join(f.root,'delivery'),p=f.exportPlan(typed,dest);assert.equal(p.applySupported,false);assert.equal(p.version,3);assert.equal(p.parent.ino,lstatSync(f.root,{bigint:true}).ino.toString());
   assert.deepEqual(exportPlan(typed,dest),p);
   const {digest,...payload}=p;const numeric=identity=>{const st=lstatSync(identity.path);return {path:identity.path,dev:st.dev,ino:st.ino};};
-  assert.throws(()=>f.export(typed,dest,hash({...payload,version:1,source:numeric(p.source),parent:numeric(p.parent)})),fails('PLAN_REGENERATION_REQUIRED'));
+  assert.throws(()=>f.export(typed,dest,hash({...payload,version:2})),fails('PLAN_REGENERATION_REQUIRED'));
   assert.equal(existsSync(dest),false);
   assert.equal(f.export(typed,dest,p.digest).code,'EXPORTED');assert.equal(inspect(dest,true).code,'FILES_VALID');
   for(const file of p.files)assert.deepEqual(readFileSync(join(typed,file.path)),readFileSync(join(dest,file.path)));

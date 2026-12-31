@@ -1,3 +1,5 @@
+import {resolve,parse,join,sep} from 'node:path';
+import type {Identity} from './plan-versions.ts';
 import { PROFILES, isProfile } from './catalog.ts';
 import { createHash } from 'node:crypto';
 import { lstatSync, openSync, fstatSync, readSync, closeSync, constants } from 'node:fs';
@@ -23,7 +25,7 @@ function exact(x: Dict, keys: string[]): void {
 }
 // Strict JSON scanner rejects duplicate keys (including escaped equivalents) and excessive nesting.
 // Native JSON.parse remains responsible for token/value semantics.
-function strictJson(s: string): unknown {
+function strictJson(s: string, exactWire=false): unknown {
   let i = 0;
   const ws = () => { while (i < s.length && /[ \r\n\t]/.test(s[i])) i++; };
   const str = (): string => {
@@ -31,12 +33,16 @@ function strictJson(s: string): unknown {
     while (i < s.length) {
       const c=s[i++];
       if (c === '\\') { i++; continue; }
-      if (c === '"') return JSON.parse(s.slice(start,i));
+      if (c === '"') {
+        const decoded=JSON.parse(s.slice(start,i)) as string;
+        if(exactWire&&/[\uD800-\uDFFF]/u.test(decoded))fail('WIRE_JSON',2,'Isolated Unicode surrogate.');
+        return decoded;
+      }
     }
     return fail('CONFIG_JSON',2,'Unterminated JSON string.');
   };
   const value = (depth: number): void => {
-    if(depth>32) fail('CONFIG_DEPTH',2,'Descriptor nesting limit exceeded.');
+    if(depth>(exactWire?64:32)) fail('CONFIG_DEPTH',2,'Descriptor nesting limit exceeded.');
     ws();
     if(s[i]==='"') { str(); return; }
     if(s[i]==='{') {
@@ -52,7 +58,10 @@ function strictJson(s: string): unknown {
     if(s[i]==='[') {i++;ws();if(s[i]===']'){i++;return;}for(;;){value(depth+1);ws();const sep=s[i++];if(sep===']')return;if(sep!==',')fail('CONFIG_JSON',2,'Expected array separator.');}}
     const m=/^(?:true|false|null|-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)/.exec(s.slice(i));
     if(!m) fail('CONFIG_JSON',2,'Malformed JSON value.');
-    i+=m![0].length;
+    const token=m![0];
+    if(exactWire&& !['true','false','null'].includes(token)&&(!/^(?:0|-?[1-9][0-9]*)$/.test(token)||token.length>17||!Number.isSafeInteger(Number(token))))
+      fail('NUMBER_TOKEN',2,'Only exact safe base-10 integer tokens are admitted.');
+    i+=token.length;
   };
   try {value(0); ws(); if(i!==s.length) fail('CONFIG_JSON',2,'Trailing JSON content.'); return JSON.parse(s);}
   catch(e){if(e instanceof Failure)throw e;return fail('CONFIG_JSON',2,'Malformed JSON.');}
@@ -79,6 +88,14 @@ export function parseDescriptorBytes(bytes: Buffer): unknown {
   let raw: string;
   try {raw=new TextDecoder('utf-8',{fatal:true}).decode(bytes);}catch{return fail('CONFIG_ENCODING',2,'Descriptor is not UTF-8.');}
   return strictJson(raw);
+}
+// Application wire profile, separate from legacy descriptor parsing.
+export function parseExactWire(bytes:Buffer):unknown {
+  if(bytes.length>MAX)fail('WIRE_SIZE',2,'Wire input exceeds 64 KiB.');
+  let raw:string;
+  try{raw=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes);}
+  catch{return fail('WIRE_JSON',2,'Wire input is not UTF-8.');}
+  return strictJson(raw,true);
 }
 export function validateDescriptor(x: unknown, kind: string, allowPinsForReadOnlyCheck=false): Dict {
   if(!plain(x)) return fail('CONFIG_SHAPE',2,'Descriptor must be an object.');
@@ -114,3 +131,16 @@ export function validateDescriptor(x: unknown, kind: string, allowPinsForReadOnl
   return x;
 }
 export function exists(p:string):boolean {try{lstatSync(p);return true;}catch(e){if((e as NodeJS.ErrnoException).code==='ENOENT')return false;throw e;}}
+
+export function directory(path:string):Identity {
+  const p=resolve(path), root=parse(p).root;
+  let cur=root;
+  for(const part of p.slice(root.length).split(sep).filter(Boolean)){
+    cur=join(cur,part);
+    const st=lstatSync(cur,{bigint:true});
+    if(st.isSymbolicLink()||!st.isDirectory())fail('PATH_UNSAFE',1,'Existing path component is not a real directory.');
+  }
+  const exact=lstatSync(p,{bigint:true});
+  if(!exact.isDirectory()||exact.isSymbolicLink()||exact.ino===0n)fail('PATH_UNSAFE',1,'Expected identifiable real directory.');
+  return {path:p,dev:exact.dev.toString(),ino:exact.ino.toString()};
+}

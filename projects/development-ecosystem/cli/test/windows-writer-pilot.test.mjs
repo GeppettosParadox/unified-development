@@ -67,7 +67,7 @@ test('selected Windows pilot shares reviewed init/create/register/export; public
   writeFileSync(join(existing,'project.json'),canonical(descriptor));writeFileSync(join(existing,'index.html'),'prior');
   const reg={command:'register',name:'existing',workspace:ws};assert.equal(p.apply(reg,p.plan(reg).digest).code,'APPLIED');
   const source=join(ws,'projects','typed'),destination=join(root,'delivery'),ep=p.exportPlan(source,destination);
-  assert.equal(ep.version,2);assert.equal(ep.applySupported,false);
+  assert.equal(ep.version,3);assert.equal(ep.applySupported,false);
   assert.throws(()=>applyExport(source,destination,ep.digest),fails('PLATFORM_UNVERIFIED'));
   assert.throws(()=>p.exportPlan(source,join(outside,'delivery')),fails('PATH_OUTSIDE_FIXTURE'));
   assert.throws(()=>p.plan({command:'create',name:'outside',profile:'static-web',workspace:outside}),fails('PATH_OUTSIDE_FIXTURE'));
@@ -131,7 +131,7 @@ for(const phase of ['membership-staged','membership-committed']){
    for(let i=0;i<names.length;i++)writeFileSync(join(destination,names[i]),bytes[i],{flag:'wx'});
    assert.equal(inspect(destination,true).code,'FILES_VALID');
    const o={command:'register',name:'site',workspace:newWs},plan=p.plan(o);
-   assert.equal(plan.version,3);assert.equal(p.apply(o,plan.digest).code,'APPLIED');
+   assert.equal(plan.version,4);assert.equal(p.apply(o,plan.digest).code,'APPLIED');
    assert.equal(read(newWs,'workspace.json'),canonical(expected));
    assert.equal(inspect(newWs,true).data.recoveryPending,false);
    for(let i=0;i<names.length;i++)assert.deepEqual(readFileSync(join(destination,names[i])),bytes[i]);
