@@ -29,7 +29,7 @@ function setup(r){
 function oldDigest(plan){
   const {digest,...p}=plan;
   p.version--;
-  for(const field of ['parent','workspace','source'])if(p[field]){
+  for(const field of ['parent','workspace','source'])if(p[field]&&plan.operation==='init'){
     const {path}=p[field],stat=lstatSync(path);p[field]={path,dev:stat.dev,ino:stat.ino};
   }
   return hash(p);
@@ -38,7 +38,7 @@ test('all four public plan versions use exact native decimal identities and dete
   const ops=setup(r),before=snapshot(r);
   for(const args of ops){
     const p=result(r,[...args,'--plan'],0,'PLAN_ONLY').data;
-    assert.equal(p.version,args[0]==='export'?2:3);
+    assert.equal(p.version,['create','register'].includes(args[0])?4:3);
     const {digest,...payload}=p;assert.equal(digest,hash(payload));
     for(const field of ['parent','workspace','source'])if(p[field]){
       const st=lstatSync(p[field].path,{bigint:true});
@@ -102,5 +102,5 @@ test('adjacent unsafe integer identities produce distinct current digests and ca
     assert.throws(()=>checkReviewedPlan(p,old),e=>e.code==='PLAN_REGENERATION_REQUIRED');
   }
   assert.throws(()=>checkReviewedPlan(b,a.digest),e=>e.code==='PLAN_CHANGED');
-  assert.throws(()=>checkPlanVersion('export',3),e=>e.code==='PLAN_VERSION_UNSUPPORTED');
+  assert.throws(()=>checkPlanVersion('export',4),e=>e.code==='PLAN_VERSION_UNSUPPORTED');
 });

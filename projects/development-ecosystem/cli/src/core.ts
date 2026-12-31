@@ -1,3 +1,5 @@
+import {resolve,parse,join,sep} from 'node:path';
+import type {Identity} from './plan-versions.ts';
 import { PROFILES, isProfile } from './catalog.ts';
 import { createHash } from 'node:crypto';
 import { lstatSync, openSync, fstatSync, readSync, closeSync, constants } from 'node:fs';
@@ -129,3 +131,16 @@ export function validateDescriptor(x: unknown, kind: string, allowPinsForReadOnl
   return x;
 }
 export function exists(p:string):boolean {try{lstatSync(p);return true;}catch(e){if((e as NodeJS.ErrnoException).code==='ENOENT')return false;throw e;}}
+
+export function directory(path:string):Identity {
+  const p=resolve(path), root=parse(p).root;
+  let cur=root;
+  for(const part of p.slice(root.length).split(sep).filter(Boolean)){
+    cur=join(cur,part);
+    const st=lstatSync(cur,{bigint:true});
+    if(st.isSymbolicLink()||!st.isDirectory())fail('PATH_UNSAFE',1,'Existing path component is not a real directory.');
+  }
+  const exact=lstatSync(p,{bigint:true});
+  if(!exact.isDirectory()||exact.isSymbolicLink()||exact.ino===0n)fail('PATH_UNSAFE',1,'Expected identifiable real directory.');
+  return {path:p,dev:exact.dev.toString(),ino:exact.ino.toString()};
+}

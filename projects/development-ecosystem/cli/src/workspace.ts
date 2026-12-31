@@ -2,32 +2,21 @@ import { createHash } from 'node:crypto';
 import { lstatSync, readdirSync } from 'node:fs';
 import { nativeWriter, WriterFault, type WriterFilesystem, type PreflightTarget } from './writer-fs.ts';
 import { withWindowsFilesystemFixture, withWindowsPilotFilesystem, type WindowsFixture, type NativeStats, type WindowsFixtureOptions } from './windows-writer-fixture.ts';
-import { resolve, join, dirname, basename, parse, sep, relative as pathRelative, isAbsolute } from 'node:path';
-import { fail, Failure, id, canonical, hash, validateDescriptor, readDescriptor, readDescriptorBytes, exists, type Dict, type Result } from './core.ts';
+import { resolve, join, dirname, basename, sep, relative as pathRelative, isAbsolute } from 'node:path';
+import { fail, Failure, id, canonical, hash, validateDescriptor, readDescriptor, readDescriptorBytes, exists, directory, type Dict, type Result } from './core.ts';
 
 import { PLAN_VERSIONS, checkReviewedPlan, type Identity, type PlanOperation } from './plan-versions.ts';
 import { profileFiles, type FileEntry } from './profiles.ts';
+import {pins,selectTrustedPins,admittedProject,contractPath,type Pin} from './contract-pins.ts';
 import { isProfile, PROFILES, type ProfileId } from './catalog.ts';
 type Member={projectId:string;path:string};
-type Options={command:string;name:string;profile?:string;workspace?:string;mode?:string};
+type Options={command:string;name:string;profile?:string;workspace?:string;mode?:string;pinsFile?:string;registryDigest?:string};
 type Plan={
- version:3;operation:Exclude<PlanOperation,'export'>;target:string;parent:Identity;workspace:Identity|null;
+ version:3|4;operation:Exclude<PlanOperation,'export'>;target:string;parent:Identity;workspace:Identity|null;
  files:FileEntry[];directories:string[];memberUpdate:{before:string;content:string}|null;
- registeredDescriptorDigest:string|null;writes:number;applySupported:boolean;digest:string;
+ registeredDescriptorDigest:string|null;governance?:{registryDigest:string;pins:Pin[]};writes:number;applySupported:boolean;digest:string;
 };
 const digestBytes=(bytes:Buffer):string=>createHash('sha256').update(bytes).digest('hex');
-export function directory(path:string):Identity {
-  const p=resolve(path), root=parse(p).root;
-  let cur=root;
-  for(const part of p.slice(root.length).split(sep).filter(Boolean)){
-    cur=join(cur,part);
-    const st=lstatSync(cur,{bigint:true});
-    if(st.isSymbolicLink()||!st.isDirectory())fail('PATH_UNSAFE',1,'Existing path component is not a real directory.');
-  }
-  const exact=lstatSync(p,{bigint:true});
-  if(!exact.isDirectory()||exact.isSymbolicLink()||exact.ino===0n)fail('PATH_UNSAFE',1,'Expected identifiable real directory.');
-  return {path:p,dev:exact.dev.toString(),ino:exact.ino.toString()};
-}
 function sameDirectory(expected:Identity):void {
   const actual=directory(expected.path);
   if(actual.dev!==expected.dev||actual.ino!==expected.ino)fail('PLAN_CHANGED',1,'Directory identity changed; review a new plan.');
@@ -42,10 +31,10 @@ function fileRole(root:string,role:string):void {
   const st=lstatSync(target);
   if(!st.isFile()||st.isSymbolicLink()||st.nlink!==1)fail('ROLE_UNSAFE',1,'Mapped entry is not a regular, unlinked file.');
 }
-function projectAt(root:string,expected?:string):Dict {
+function projectAt(root:string,expected?:string,allowPins=false):Dict {
   directory(root);
   if(exists(join(root,'workspace.json')))fail('DESCRIPTOR_AMBIGUOUS',1,'Project root contains a workspace descriptor.');
-  const d=validateDescriptor(readDescriptor(join(root,'project.json')),'project');
+  const d=validateDescriptor(readDescriptor(join(root,'project.json')),'project',allowPins);
   if(expected!==undefined&&d.projectId!==expected)fail('MEMBER_ID_MISMATCH',1,'Project identity differs from membership.');
   for(const role of Object.values(d.roles as Dict))fileRole(root,role as string);
   return d;
@@ -82,12 +71,15 @@ export function inspect(path:string,checkFiles=false):Result {
   const detail=checkFiles?'Declared role files and registered project identities checked; runtime and production readiness not verified.':'Descriptor metadata valid; native files, contracts and production readiness not verified.';
   return {code:checkFiles?'FILES_VALID':'METADATA_VALID',detail:detail+(recoveryPending?' Workspace lock present; recover manually before applying any plan.':''),data:{kind,descriptor,recoveryPending,checks:{metadata:'pass',native:checkFiles?'role-files-only':'not-checked',production:'unsupported'}}};
 }
-export function makePlan(o:Options):Plan {
+export function makePlan(o:Options):Plan {return planCore(o);}
+function planCore(o:Options,ownWorkspaceLock=false):Plan {
   if(!['init','create','register'].includes(o.command)||((o.command==='register')&&!o.workspace)||(o.command==='init'&&o.workspace))fail('USAGE',2,'Unsupported plan operation or scope.');
+  if((o.pinsFile!==undefined&&(o.command!=='create'||!o.workspace||!o.registryDigest))||(o.registryDigest!==undefined&&(!o.workspace||(!o.pinsFile&&o.command!=='register'))))fail('USAGE',2,'Governed create requires --workspace, --pins and --registry-digest; governed register requires --workspace and --registry-digest.');
   if(!id(o.name))fail('IDENTIFIER_INVALID',2,'Use a lowercase project/workspace identifier (letters, digits, hyphens).');
   if(o.command==='create'&&!isProfile(o.profile))fail('PROFILE_UNSUPPORTED',1,'Choose static-web or react-ts.');
   if(o.mode&&o.mode!=='prototype'&&o.mode!=='draft')fail('MODE_UNSUPPORTED',1,'Only prototype and draft metadata may be created.');
   let parent=directory(process.cwd()),workspace:Identity|null=null,memberUpdate:Plan['memberUpdate']=null,registeredDescriptorDigest:string|null=null;
+  let governance:Plan['governance'];
   const files:FileEntry[]=[],directories:string[]=[];
   if(o.workspace){
     const w=workspaceAt(o.workspace);parent=w.projects;workspace=w.identity;
@@ -102,8 +94,15 @@ export function makePlan(o:Options):Plan {
   if(o.command==='register'){
     const aliases=readdirSync(parent.path).filter(n=>n.toLowerCase()===o.name);
     if(aliases.length!==1||aliases[0]!==o.name)fail('TARGET_COLLISION',1,'Project path missing or case ambiguous; exact identifier spelling required.');
-    projectAt(target,o.name);
+    const d=projectAt(target,o.name,!!o.registryDigest);
     registeredDescriptorDigest=digestBytes(readDescriptorBytes(join(target,'project.json')));
+    if(o.registryDigest){
+      const state=admittedProject(target,registeredDescriptorDigest);
+      if(!state.pins.length)fail('PIN_INVALID',1,'Governed registration requires nonempty pins.');
+      const expected=selectTrustedPins(o.workspace!,o.registryDigest,state.pins,ownWorkspaceLock);
+      for(const [path,bytes] of state.files)if(!bytes.equals(expected.get(path)!))fail('REGISTRY_INTEGRITY',1,'Project differs from reviewed registry.');
+      governance={registryDigest:o.registryDigest,pins:state.pins};
+    } else if((d.contractPins as unknown[]).length)fail('PIN_UNSUPPORTED',1,'Governed registration requires explicit baseline.');
   }else{
     absent(parent.path,o.name);
     if(o.command==='init'){
@@ -112,10 +111,28 @@ export function makePlan(o:Options):Plan {
     }else{
       const profile=profileFiles(o.profile as ProfileId,o.name,o.mode||'prototype');
       files.push(...profile.files);directories.push(...profile.directories);
+      if(o.pinsFile){
+        const selectedPath=resolve(o.pinsFile);
+        directory(dirname(selectedPath));
+        const selected=pins(readDescriptor(selectedPath)).sort((a,b)=>a.contractId<b.contractId?-1:a.contractId>b.contractId?1:0);
+        if(!selected.length)fail('PIN_INVALID',1,'Governed creation requires nonempty pins.');
+        const snapshots=selectTrustedPins(o.workspace!,o.registryDigest!,selected,ownWorkspaceLock);
+        const descriptor=files.find(f=>f.path==='project.json')!;
+        descriptor.content=canonical({...JSON.parse(descriptor.content),contractPins:selected});
+        if(Buffer.byteLength(descriptor.content)>65536)fail('CONFIG_SIZE',2,'Project descriptor exceeds byte limit.');
+        for(const [path,bytes] of snapshots){
+          const parts=path.split('/');
+          for(let i=1;i<parts.length;i++){const dir=parts.slice(0,i).join('/');if(!directories.includes(dir))directories.push(dir);}
+          const content=bytes.toString('utf8');
+          if(!Buffer.from(content,'utf8').equals(bytes))fail('SCHEMA_JSON',1,'Schema source must remain exact UTF-8.');
+          files.push({path,content});
+        }
+        governance={registryDigest:o.registryDigest!,pins:selected};
+      }
     }
   }
   const operation=o.command as Plan['operation'];
-  const payload={version:PLAN_VERSIONS[operation],operation,target,parent,workspace,files,directories,memberUpdate,registeredDescriptorDigest,writes:0,applySupported:process.platform==='linux'};
+  const payload={version:PLAN_VERSIONS[operation],operation,target,parent,workspace,files,directories,memberUpdate,registeredDescriptorDigest,...(governance?{governance}:{}),writes:0,applySupported:process.platform==='linux'};
   return {...payload,digest:hash(payload)};
 }
 // The capability test is before the first mutation, not part of a read-only
@@ -138,7 +155,7 @@ function writeTree(p:Pick<Plan,'parent'|'target'|'files'|'directories'>,checkpoi
   for(const d of p.directories)writer.syncDirectory(join(p.target,d));
   writer.syncDirectory(p.target);
 }
-function commitMember(p:Plan,checkpoint:(name:string)=>void,writer:WriterFilesystem):void {
+function commitMember(p:Plan,checkpoint:(name:string)=>void,writer:WriterFilesystem,verifyGovernance:()=>void=()=>{}):void {
   if(!p.workspace||!p.memberUpdate)fail('PLAN_INVALID',1,'Missing membership plan.');
   const workspace=p.workspace!, update=p.memberUpdate!;
   sameDirectory(workspace);
@@ -151,6 +168,7 @@ function commitMember(p:Plan,checkpoint:(name:string)=>void,writer:WriterFilesys
   // Re-read the stage as well as authority. A changed staging file must never
   // replace the prior manifest, even if it retains the same native identity.
   if(!readDescriptorBytes(temp).equals(Buffer.from(update.content,'utf8')))fail('PLAN_CHANGED',1,'Staged membership changed before commit; existing workspace preserved.');
+  verifyGovernance();
   writer.replaceManifest(temp,dest);writer.syncDirectory(workspace.path);writer.syncDirectory(lock);
   checkpoint('membership-committed');
 }
@@ -163,6 +181,7 @@ export function applyPlan(o:Options,reviewed:string,checkpoint:(name:string)=>vo
   return applyPlanCore(o,reviewed,checkpoint,writer);
 }
 function applyPlanCore(o:Options,reviewed:string,checkpoint:(name:string)=>void,writer:WriterFilesystem):Result{
+  if(o.registryDigest&&process.platform!=='linux')fail('PLATFORM_UNVERIFIED',1,'Governed writes are Linux-only, including experimental adapters.');
   const reviewedPlan=makePlan(o);
   checkReviewedPlan(reviewedPlan,reviewed);
   // Experimental native admission covers only the declared existing inputs.
@@ -191,16 +210,25 @@ function applyPlanCore(o:Options,reviewed:string,checkpoint:(name:string)=>void,
       writer.syncDirectory(ws.path);
       writer.writeExclusive(join(lock,'operation.json'),canonical({version:1,operation:o.command,target:o.name,digest:reviewed,workspaceBefore:reviewedPlan.memberUpdate?.before}));
       writer.syncDirectory(lock);journalReady=true;
-      const p=makePlan(o);
+      const p=planCore(o,true);
       if(p.digest!==reviewed)fail('PLAN_CHANGED',1,'Plan changed while obtaining lock.');
       mutationStarted=true;
       if(o.command==='create')writeTree(p,checkpoint,writer);
       else {
-        projectAt(p.target,o.name);
+        projectAt(p.target,o.name,!!p.governance);
         if(digestBytes(readDescriptorBytes(join(p.target,'project.json')))!==p.registeredDescriptorDigest)fail('PLAN_CHANGED',1,'Project descriptor changed.');
       }
       checkpoint('project-ready');
-      commitMember(p,checkpoint,writer);
+      const verifyGovernance=()=>{if(p.governance){
+        const expected=selectTrustedPins(ws.path,p.governance.registryDigest,p.governance.pins,true);
+        const expectedDescriptor=p.operation==='create'?digestBytes(Buffer.from(p.files.find(f=>f.path==='project.json')!.content)):p.registeredDescriptorDigest!;
+        projectAt(p.target,o.name,true);
+        const observed=admittedProject(p.target,expectedDescriptor);
+        if(observed.files.size!==expected.size)fail('PIN_CLOSURE',1,'Contract closure changed before membership commit.');
+        for(const [path,bytes] of observed.files)if(!bytes.equals(expected.get(path)!))fail('REGISTRY_INTEGRITY',1,'Contract bytes changed before membership commit.');
+      }};
+      verifyGovernance();
+      commitMember(p,checkpoint,writer,verifyGovernance);
       completed=true;
     }catch(e){
       // A replan failure after a durable journal but before mutation can release our own lock.
@@ -219,26 +247,36 @@ function applyPlanCore(o:Options,reviewed:string,checkpoint:(name:string)=>void,
       }
     }
   }
-  return {code:'APPLIED',detail:'Reviewed plan applied; no dependencies installed or production admission performed.',data:{target:reviewedPlan.target,operation:o.command,digest:reviewed,registered:!!reviewedPlan.memberUpdate}};
+  return {code:'APPLIED',detail:'Reviewed plan applied; no dependencies installed or production admission performed.',data:{target:reviewedPlan.target,operation:o.command,digest:reviewed,registered:!!reviewedPlan.memberUpdate,...(reviewedPlan.governance?{registrySha256:reviewedPlan.governance.registryDigest,
+      projectSha256:reviewedPlan.operation==='create'?digestBytes(Buffer.from(reviewedPlan.files.find(f=>f.path==='project.json')!.content)):reviewedPlan.registeredDescriptorDigest}: {})}};
 }
 
 // Source export is intentionally closed to the two canonical profile file trees.
 // Unknown non-excluded paths require a future explicit closure review.
 const EXCLUDED=new Set(['node_modules','dist','.git','.env','.ud-lock']);
 const excluded=(name:string)=>EXCLUDED.has(name.toLowerCase())||name.toLowerCase().startsWith('.env.');
-type ExportPlan={version:2;operation:'export';source:Identity;parent:Identity;target:string;files:{path:string;sha256:string;bytes:number}[];directories:string[];excluded:string[];writes:number;applySupported:boolean;digest:string};
-function snapshotExport(source:string,destination:string):{plan:ExportPlan;files:FileEntry[]} {
+type ExportPlan={version:3;operation:'export';source:Identity;parent:Identity;target:string;files:{path:string;sha256:string;bytes:number}[];directories:string[];excluded:string[];governance?:{projectDigest:string;pins:Pin[]};writes:number;applySupported:boolean;digest:string};
+function snapshotExport(source:string,destination:string,projectDigest?:string):{plan:ExportPlan;files:FileEntry[]} {
   const root=directory(source),target=resolve(destination),parent=directory(dirname(target));
   if(!id(basename(target)))fail('IDENTIFIER_INVALID',2,'Export destination must end in a lowercase project identifier.');
   // Native path.relative accounts for Windows case aliases and drive roots.
   const fromSource=pathRelative(root.path,target);
   if(fromSource===''||(!isAbsolute(fromSource)&&fromSource!=='..'&&!fromSource.startsWith('..'+sep)))fail('EXPORT_SCOPE',1,'Export target must be outside the source project.');
   absent(parent.path,basename(target));
-  const d=projectAt(root.path);
+  const d=projectAt(root.path,undefined,!!projectDigest);
+  const governed=projectDigest!==undefined?admittedProject(root.path,projectDigest):undefined;
+  if(governed&&!governed.pins.length)fail('PIN_INVALID',1,'Governed export requires nonempty pins.');
   const profile=d.profileId as ProfileId;
   const generated=profileFiles(profile,d.projectId as string,d.mode as string);
   const spec=PROFILES[profile];
   if(Object.entries(spec.roles).some(([key,value])=>(d.roles as Dict)[key]!==value))fail('EXPORT_LAYOUT',1,'Export supports canonical profile role mappings only.');
+  if(governed){
+    for(const [path,bytes] of governed.files){
+      const parts=path.split('/');
+      for(let i=1;i<parts.length;i++){const dir=parts.slice(0,i).join('/');if(!generated.directories.includes(dir))generated.directories.push(dir);}
+      generated.files.push({path,content:bytes.toString('utf8')});
+    }
+  }
   const paths=new Set(generated.files.map(f=>f.path));
   const dirs=new Set(generated.directories);
   const skipped:string[]=[];
@@ -258,22 +296,25 @@ function snapshotExport(source:string,destination:string):{plan:ExportPlan;files
     if(!exists(path))fail('EXPORT_MISSING_FILE',1,'Required profile file is missing.');
     // Reuse M1 bounded regular-file reader. No symlink/hardlink traversal.
     const bytes=readDescriptorBytes(path);
+    if(governed&&(entry.path==='project.json'?digestBytes(bytes)!==projectDigest:governed.files.has(entry.path)&&!bytes.equals(governed.files.get(entry.path)!)))
+      fail('PIN_STATE_CHANGED',1,'Governed source changed during export planning.');
     const content=bytes.toString('utf8');
     if(!Buffer.from(content,'utf8').equals(bytes))fail('EXPORT_ENCODING',1,'Export supports UTF-8 text files only.');
     if(['package.json','package-lock.json','tsconfig.json','.gitignore'].includes(entry.path)&&content!==entry.content)fail('EXPORT_CONFIG_DRIFT',1,'Native configuration changed; this alpha exports the pinned canonical configuration only.');
     files.push({path:entry.path,content});
     fingerprints.push({path:entry.path,sha256:digestBytes(bytes),bytes:bytes.length});
   }
-  const payload={version:PLAN_VERSIONS.export,operation:'export' as const,source:root,parent,target,files:fingerprints,directories:generated.directories,excluded:skipped,writes:0,applySupported:process.platform==='linux'};
+  const payload={version:PLAN_VERSIONS.export,operation:'export' as const,source:root,parent,target,files:fingerprints,directories:generated.directories,excluded:skipped,...(governed?{governance:{projectDigest:projectDigest!,pins:governed.pins}}:{}),writes:0,applySupported:process.platform==='linux'};
   return {plan:{...payload,digest:hash(payload)},files};
 }
-export function exportPlan(source:string,destination:string):ExportPlan{return snapshotExport(source,destination).plan;}
-export function applyExport(source:string,destination:string,reviewed:string,writer:WriterFilesystem=nativeWriter):Result{
+export function exportPlan(source:string,destination:string,projectDigest?:string):ExportPlan{return snapshotExport(source,destination,projectDigest).plan;}
+export function applyExport(source:string,destination:string,reviewed:string,writer:WriterFilesystem=nativeWriter,projectDigest?:string):Result{
   if(process.platform!=='linux')fail('PLATFORM_UNVERIFIED',1,'Writes are enabled only on tested Linux; use a read-only plan elsewhere.');
-  return applyExportCore(source,destination,reviewed,writer,()=>{});
+  return applyExportCore(source,destination,reviewed,writer,()=>{},projectDigest);
 }
-function applyExportCore(source:string,destination:string,reviewed:string,writer:WriterFilesystem,checkpoint:(name:string)=>void):Result{
-  const {plan,files}=snapshotExport(source,destination);
+function applyExportCore(source:string,destination:string,reviewed:string,writer:WriterFilesystem,checkpoint:(name:string)=>void,projectDigest?:string):Result{
+  if(projectDigest&&process.platform!=='linux')fail('PLATFORM_UNVERIFIED',1,'Governed export writes are Linux-only.');
+  const {plan,files}=snapshotExport(source,destination,projectDigest);
   checkReviewedPlan(plan,reviewed);
   const sourceRoot=plan.source.path;
   const readOnly:PreflightTarget[]=[
@@ -326,3 +367,5 @@ export function withWindowsWriterPilot<T>(selected:string,ack:string,callback:(p
     return callback(Object.freeze(pilot));
   });
 }
+
+export {directory} from './core.ts';
